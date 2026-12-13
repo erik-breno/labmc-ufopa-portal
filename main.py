@@ -42,7 +42,7 @@ DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "labmc2026").strip()
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "").strip()
 
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
 GITHUB_REPO = os.getenv("GITHUB_REPO", "Breno-max-lab/labmc-ufopa-portal").strip()
@@ -103,6 +103,11 @@ class BookingDecisionRequest(BaseModel):
 
 
 def verify_admin(x_admin_token: Optional[str]):
+    if not ADMIN_PASSWORD:
+        raise HTTPException(
+            status_code=503,
+            detail="Painel administrativo desativado: defina a variável de ambiente ADMIN_PASSWORD no servidor.",
+        )
     if not x_admin_token or x_admin_token.strip() != ADMIN_PASSWORD:
         raise HTTPException(status_code=401, detail="Senha administrativa inválida ou não informada.")
 
