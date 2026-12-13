@@ -31,8 +31,8 @@
 
 ## Tecnologias
 
-Backend: Python, FastAPI, httpx, pypdf, Google Gemini API
-Frontend: HTML, Tailwind CSS, JavaScript
+- **Backend:** Python, FastAPI, httpx, pypdf, Google Gemini API
+- **Frontend:** HTML, Tailwind CSS, JavaScript
 
 ## Como rodar localmente
 
