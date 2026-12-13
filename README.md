@@ -37,7 +37,7 @@
 ## Como rodar localmente
 
 ```bash
-git clone https://github.com/Breno-max-lab/labmc-ufopa-portal.git
+git clone https://github.com/erik-breno/labmc-ufopa-portal.git
 cd labmc-ufopa-portal
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
