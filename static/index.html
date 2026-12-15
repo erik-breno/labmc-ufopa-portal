@@ -25,141 +25,25 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 
 
-  <style>
-    [data-peex][hidden] { display: none; }
-
-    /* Foco visível para quem navega pelo teclado */
-    :focus-visible {
-      outline: 3px solid #38761d !important;
-      outline-offset: 2px !important;
-    }
-    .bg-black :focus-visible,
-    .bg-lab-green :focus-visible {
-      outline-color: #ffffff !important;
-    }
-    body {
-      background-color: #ffffff;
-      color: #000000;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .nav-scrolled {
-      border-bottom-color: #d4d4d8;
-      background-color: rgba(255, 255, 255, 0.97);
-    }
-
-    .nav-link {
-      position: relative;
-    }
-    .nav-link::after {
-      content: '';
-      position: absolute;
-      bottom: -4px;
-      left: 0;
-      width: 0;
-      height: 2px;
-      background-color: #38761d;
-      transition: width 0.2s ease;
-    }
-    .nav-link:hover::after {
-      width: 100%;
-    }
-
-    .sim-canvas-bg {
-      background-color: #fafafa;
-      background-image:
-        linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
-
-    .chat-scroll::-webkit-scrollbar {
-      width: 5px;
-    }
-    .chat-scroll::-webkit-scrollbar-track {
-      background: #fafafa;
-    }
-    .chat-scroll::-webkit-scrollbar-thumb {
-      background: #d4d4d8;
-      border-radius: 2px;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 0.3; }
-      50% { opacity: 1; }
-    }
-    .typing-dot {
-      animation: pulseDot 1.2s infinite ease-in-out;
-    }
-    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
-
-    @keyframes logoReveal {
-      0% {
-        opacity: 0;
-        transform: translateY(6px) scale(0.98);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .labmc-logo-animated {
-      animation: logoReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      mix-blend-mode: multiply;
-      transition: transform 0.25s ease;
-    }
-
-    .labmc-logo-animated:hover {
-      transform: scale(1.03);
-    }
-
-    #labmcPreloader {
-      pointer-events: none;
-      animation: aberturaSai 0.35s ease 0.45s forwards;
-    }
-    .sem-abertura #labmcPreloader {
-      display: none;
-    }
-    @keyframes aberturaSai {
-      to { opacity: 0; visibility: hidden; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #labmcPreloader { display: none; }
-    }
-  </style>
   <link rel="stylesheet" href="/static/css/site.css" />
 </head>
-<body class="antialiased selection:bg-lab-green selection:text-white">
+<body class="site antialiased selection:bg-lab-green selection:text-white">
 
-  <!-- Abertura: só CSS (some sozinha) e apenas na primeira página da visita -->
-  <script>
-    try {
-      if (sessionStorage.getItem('labmc_abertura')) document.documentElement.classList.add('sem-abertura');
-      sessionStorage.setItem('labmc_abertura', '1');
-    } catch (e) { /* armazenamento bloqueado */ }
-  </script>
-  <div id="labmcPreloader" aria-hidden="true" class="fixed inset-0 z-50 bg-white flex items-center justify-center p-6">
-    <img src="/static/assets/logo.webp" alt="" width="768" height="429" class="w-72 sm:w-96 h-auto object-contain" />
-  </div>
-
-  <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:text-sm focus:font-medium">Pular para o conteúdo</a>
+  <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-lab-tinta focus:text-sm focus:font-medium">Pular para o conteúdo</a>
 
   <!-- Barra Institucional Superior -->
-  <div role="region" aria-label="Barra institucional" class="bg-black text-white text-[11px] font-mono tracking-wide border-b border-zinc-800">
+  <div role="region" aria-label="Barra institucional" class="escuro bg-lab-tinta text-white text-[13px]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between">
       <div class="flex items-center gap-3 truncate">
-        <span class="text-zinc-300">UNIVERSIDADE FEDERAL DO OESTE DO PARÁ (UFOPA)</span>
-        <span class="hidden sm:inline text-zinc-600">|</span>
-        <span class="hidden sm:inline text-zinc-400">IEG / PC&amp;T</span>
+        <span class="text-[#dcebea]"><span class="sm:hidden">UFOPA, Santarém</span><span class="hidden sm:inline">Universidade Federal do Oeste do Pará (UFOPA)</span></span>
+        <span class="hidden sm:inline text-white/40">|</span>
+        <span class="hidden sm:inline text-[#b9d3cf]">IEG / PC&amp;T</span>
       </div>
       <div class="flex items-center gap-4 shrink-0">
-        <span id="topBarLocation" class="text-zinc-400 hidden md:inline">Unidade Tapajós, Bloco 26</span>
+        <span id="topBarLocation" class="text-[#b9d3cf] hidden md:inline">Unidade Tapajós, Bloco 26</span>
         <a href="https://www.instagram.com/labmc.ufopa" target="_blank" rel="noopener noreferrer" class="text-white hover:text-zinc-300 underline underline-offset-2">
           @labmc.ufopa
         </a>
@@ -178,35 +62,35 @@
             alt="LabMC - Modelagem Computacional"
             width="170"
             height="96"
-            class="h-11 sm:h-12 w-auto object-contain labmc-logo-animated"
+            class="h-11 sm:h-12 w-auto object-contain logo"
           />
         </picture>
       </a>
 
-      <nav aria-label="Principal" class="hidden xl:flex items-center gap-7 text-[13px] font-medium text-zinc-700">
-        <a href="#inicio" class="nav-link hover:text-black transition-colors">Início</a>
-        <a href="#sobre" class="nav-link hover:text-black transition-colors">O Laboratório</a>
-        <a href="#infraestrutura" class="nav-link hover:text-black transition-colors">Infraestrutura &amp; Agendamentos</a>
-        <a href="#equipe" class="nav-link hover:text-black transition-colors">Equipe</a>
-        <a href="#projetos" class="nav-link hover:text-black transition-colors">Projetos</a>
-        <a href="/peex" data-peex hidden class="nav-link hover:text-black transition-colors">PEEx</a>
-        <a href="#producoes" class="nav-link hover:text-black transition-colors">Produções</a>
-        <a href="#eventos" class="nav-link hover:text-black transition-colors">Eventos &amp; Agenda</a>
+      <nav aria-label="Principal" class="hidden xl:flex items-center gap-6 text-[15px] font-medium text-zinc-700">
+        <a href="#inicio" class="nav-link hover:text-lab-tinta transition-colors">Início</a>
+        <a href="#sobre" class="nav-link hover:text-lab-tinta transition-colors">O Laboratório</a>
+        <a href="#infraestrutura" class="nav-link hover:text-lab-tinta transition-colors">Infraestrutura &amp; Agendamentos</a>
+        <a href="#equipe" class="nav-link hover:text-lab-tinta transition-colors">Equipe</a>
+        <a href="#projetos" class="nav-link hover:text-lab-tinta transition-colors">Projetos</a>
+        <a href="/peex" data-peex hidden class="nav-link hover:text-lab-tinta transition-colors">PEEx</a>
+        <a href="#producoes" class="nav-link hover:text-lab-tinta transition-colors">Produções</a>
+        <a href="#eventos" class="nav-link hover:text-lab-tinta transition-colors">Eventos &amp; Agenda</a>
       </nav>
 
       <div class="hidden sm:flex items-center gap-3 ml-auto mr-3 xl:mx-0">
-        <a href="#infraestrutura" onclick="switchInfraTab('agendamento')" class="px-4 py-2 text-[13px] font-medium text-white bg-lab-green hover:bg-lab-greenDark rounded-[2px] transition-colors">
+        <a href="#infraestrutura" onclick="switchInfraTab('agendamento')" class="px-4 py-2 text-[13px] font-medium text-white bg-lab-green hover:bg-lab-greenDark rounded-lg transition-colors">
           Agendar Máquina / Espaço
         </a>
       </div>
 
-      <button id="mobileMenuBtn" class="xl:hidden p-2 text-black border border-lab-border rounded-[2px]" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
+      <button id="mobileMenuBtn" class="xl:hidden p-2 text-lab-tinta border border-lab-border rounded-lg" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg>
       </button>
     </div>
 
     <nav id="mobileMenu" aria-label="Menu" class="hidden xl:hidden bg-white border-b border-lab-border px-4 py-4 space-y-2 text-sm">
-      <a href="#inicio" class="block py-1.5 font-medium text-black">Início</a>
+      <a href="#inicio" class="block py-1.5 font-medium text-lab-tinta">Início</a>
       <a href="#sobre" class="block py-1.5 text-zinc-700">O Laboratório (Bloco 26)</a>
       <a href="#infraestrutura" class="block py-1.5 text-zinc-700">Infraestrutura, Agendamentos &amp; Documentos</a>
       <a href="#equipe" class="block py-1.5 text-zinc-700">Equipe</a>
@@ -214,217 +98,134 @@
       <a href="/peex" data-peex hidden class="block py-1.5 text-zinc-700">Projeto PEEx</a>
       <a href="#producoes" class="block py-1.5 text-zinc-700">Produções</a>
       <a href="#eventos" class="block py-1.5 text-zinc-700">Eventos &amp; Agenda</a>
-      <a href="#contato" class="block py-2 mt-2 text-center font-medium text-white bg-lab-green rounded-[2px]">Contato &amp; Acesso</a>
+      <a href="#contato" class="block py-2 mt-2 text-center font-medium text-white bg-lab-green rounded-lg">Contato &amp; Acesso</a>
     </nav>
   </header>
 
   <main id="conteudo" tabindex="-1" class="focus:outline-none">
-  <!-- Hero Section -->
-  <section id="inicio" class="border-b border-lab-border bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        <div class="lg:col-span-6 space-y-6">
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-lab-greenLight border border-lab-greenBorder text-lab-green text-xs font-mono font-medium rounded-[2px]">
-            <span>PC&amp;T</span>
-            <span>•</span>
-            <span>Instituto de Engenharia e Geociências</span>
-          </div>
-
-          <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-black leading-[1.15]">
-            Laboratório de Modelagem Computacional
-          </h1>
-
-          <p class="text-base text-zinc-700 leading-relaxed">
-            Unidade de pesquisa, ensino e extensão localizada no <strong class="font-semibold text-black">Bloco 26 da Unidade Tapajós (UFOPA)</strong>. Dedicada ao desenvolvimento de simulações em <strong class="font-semibold text-black">Dinâmica dos Fluidos Computacional (DFC/CFD)</strong> e computação científica de alto desempenho com processamento paralelo via <strong class="font-semibold text-black">API CUDA (NVIDIA)</strong>.
+  <!-- Início: encontro das águas em 3D -->
+  <section id="inicio" class="inicio">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 lg:pt-14 relative z-10 pointer-events-none">
+      <div class="grid lg:grid-cols-12 gap-x-10 gap-y-6 items-end">
+        <h1 class="lg:col-span-8"><span><span>Laboratório de</span></span> <span><span>Modelagem</span></span> <span><span>Computacional</span></span></h1>
+        <div class="lg:col-span-4 pointer-events-auto">
+          <p class="text-[17px] text-zinc-800 leading-relaxed">
+            Ensino, pesquisa e extensão na UFOPA, em Santarém. Simulamos escoamentos com Dinâmica dos Fluidos Computacional (DFC/CFD) e aceleramos os cálculos em GPU com CUDA.
           </p>
-
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <a href="#infraestrutura" onclick="switchInfraTab('agendamento')" class="px-5 py-2.5 bg-lab-green hover:bg-lab-greenDark text-white text-sm font-medium rounded-[2px] transition-colors inline-flex items-center gap-2">
-              <span>Solicitar Máquina (PC) ou Espaço</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-            </a>
-            <a href="#projetos" class="px-5 py-2.5 bg-white hover:bg-lab-surface text-black border border-lab-borderStrong text-sm font-medium rounded-[2px] transition-colors">
-              Linhas e Projetos
-            </a>
-          </div>
-
-          <div class="grid grid-cols-3 gap-6 pt-6 border-t border-lab-border">
-            <div>
-              <div class="text-2xl font-bold font-mono text-black">36 m²</div>
-              <div class="text-xs text-lab-muted mt-0.5">Bloco 26, Tapajós</div>
-            </div>
-            <div>
-              <div class="text-2xl font-bold font-mono text-lab-green">DFC / CFD</div>
-              <div class="text-xs text-lab-muted mt-0.5">Escoamentos e Malhas</div>
-            </div>
-            <div>
-              <div class="text-2xl font-bold font-mono text-black">CUDA</div>
-              <div class="text-xs text-lab-muted mt-0.5">Processamento Paralelo</div>
-            </div>
+          <div class="flex flex-wrap gap-3 mt-5">
+            <a href="#infraestrutura" onclick="switchInfraTab('agendamento')" class="px-5 py-3 bg-lab-green hover:bg-lab-greenDark text-white text-[15px] font-semibold rounded-lg transition-colors">Reservar máquina ou espaço</a>
+            <a href="#projetos" class="px-5 py-3 bg-white/80 hover:bg-white border border-lab-tinta/25 text-lab-tinta text-[15px] font-semibold rounded-lg transition-colors">Ver projetos</a>
           </div>
         </div>
+      </div>
+    </div>
 
-        <!-- Bancada Numérica Interativa -->
-        <div class="lg:col-span-6">
-          <div class="border border-lab-borderStrong bg-white rounded-[2px] overflow-hidden">
-            <div class="px-4 py-2.5 bg-lab-surface border-b border-lab-border flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 bg-lab-green inline-block"></span>
-                <span class="text-xs font-mono font-medium text-black">BANCADA NUMÉRICA INTERATIVA</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <button onclick="setSimMode('cfd')" id="btn-cfd" class="sim-btn active px-2.5 py-1 text-[11px] font-mono bg-lab-green text-white rounded-[2px] transition-colors">
-                  CFD
-                </button>
-                <button onclick="setSimMode('cuda')" id="btn-cuda" class="sim-btn px-2.5 py-1 text-[11px] font-mono bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px] transition-colors">
-                  CUDA
-                </button>
-                <button onclick="setSimMode('mesh')" id="btn-mesh" class="sim-btn px-2.5 py-1 text-[11px] font-mono bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px] transition-colors">
-                  FEM
-                </button>
-                <button type="button" onclick="alternarAnimacao()" id="btn-pausa" class="px-2.5 py-1 text-[11px] font-mono bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">
-                  Pausar
-                </button>
-              </div>
-            </div>
+    <div id="palcoRio" class="palco palco-rio">
+      <img src="/static/assets/3d/abertura.webp" alt="" width="1600" height="560" fetchpriority="high" />
+      <canvas id="labCanvas" role="img" aria-label="Cena 3D interativa; a descrição está logo abaixo"></canvas>
+    </div>
 
-            <div class="relative h-[300px] sm:h-[340px] w-full sim-canvas-bg">
-              <canvas id="labCanvas" role="img" aria-label="Animação ilustrativa de simulação numérica" class="w-full h-full block cursor-crosshair touch-pan-y"></canvas>
-            </div>
-
-            <div class="px-4 py-2.5 bg-white border-t border-lab-border flex items-center justify-between text-[11px] font-mono text-lab-muted">
-              <span id="simStatusText">Modo: Escoamento laminar em torno de obstáculo (mova o cursor ou toque)</span>
-              <span id="simTelemetry" class="text-black font-medium shrink-0 ml-2">NÓS: 420 | 60 FPS</span>
-            </div>
+    <div class="escuro bg-lab-tinta text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid lg:grid-cols-12 gap-x-8 gap-y-4 items-center">
+        <div class="lg:col-span-5 flex flex-wrap items-center gap-3">
+          <div role="group" aria-label="Escolher a simulação" class="seletor">
+            <button type="button" id="btn-rio" aria-pressed="true" onclick="setSimMode('rio')">Fluidos</button>
+            <button type="button" id="btn-gpu" aria-pressed="false" onclick="setSimMode('gpu')">GPU</button>
+            <button type="button" id="btn-viga" aria-pressed="false" onclick="setSimMode('viga')">Estruturas</button>
+            <button type="button" id="btn-dados" aria-pressed="false" onclick="setSimMode('dados')">Dados</button>
           </div>
+          <button type="button" id="btn-pausa" onclick="alternarAnimacao()" class="min-h-[44px] px-3 text-[15px] font-semibold text-lab-ocre underline underline-offset-4">Pausar</button>
         </div>
+        <p id="simStatusText" aria-live="polite" class="lg:col-span-7 lg:pr-44 text-[15px] leading-relaxed text-[#dcebea] min-h-[3em]"></p>
       </div>
     </div>
   </section>
 
   <!-- 01. Conheça o LabMC -->
-  <section id="sobre" class="py-16 lg:py-20 border-b border-lab-border bg-lab-paper">
+  <section id="sobre" class="py-16 lg:py-28 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="mb-10">
-        <div class="text-xs font-mono uppercase tracking-wider text-lab-green font-semibold">01 / Institucional</div>
-        <h2 class="text-2xl sm:text-3xl font-bold text-black mt-1">Conheça o LabMC</h2>
+      <div class="grid lg:grid-cols-12 gap-x-10 gap-y-6 surge">
+        <h2 class="titulo lg:col-span-5">Conheça o LabMC</h2>
+        <div class="lg:col-span-7 space-y-5 text-[17px] text-zinc-700 leading-relaxed">
+          <p>O <strong class="font-semibold text-lab-tinta">Laboratório de Modelagem Computacional (LabMC)</strong>, localizado no <strong class="font-semibold text-lab-tinta">Bloco 26 da Unidade Tapajós</strong>, é vinculado ao <strong class="font-semibold text-lab-tinta">Programa de Ciência e Tecnologia (PC&amp;T)</strong> do <strong class="font-semibold text-lab-tinta">Instituto de Engenharia e Geociências (IEG)</strong> da UFOPA.</p>
+          <p>Ocupando uma área física dedicada de <strong class="font-semibold text-lab-tinta">36 metros quadrados</strong>, o laboratório fornece infraestrutura computacional necessária às disciplinas de programação, métodos numéricos e simulação do PC&amp;T e demais cursos do IEG, apoiando atividades de ensino, pesquisa aplicada e extensão tecnológica.</p>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-7 bg-white border border-lab-border p-6 sm:p-8 rounded-[2px] flex flex-col justify-between space-y-6">
-          <div class="space-y-4">
-            <div class="pb-5 mb-2 border-b border-lab-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <img
-                src="/static/assets/logo.webp"
-                alt="Identidade Visual LabMC UFOPA"
-                class="h-14 sm:h-16 w-auto object-contain mix-blend-multiply self-start"
-              />
-              <span class="text-[11px] font-mono text-zinc-500 uppercase">Identidade Oficial • PC&amp;T / IEG</span>
-            </div>
+      <dl class="grid sm:grid-cols-3 gap-x-10 mt-12 border-y border-lab-borderStrong divide-y sm:divide-y-0 divide-lab-borderStrong surge">
+        <div class="py-5"><dt class="text-[15px] text-zinc-600">Área do laboratório</dt><dd class="numero text-4xl sm:text-5xl text-lab-tinta mt-2">36 m²</dd></div>
+        <div class="py-5"><dt class="text-[15px] text-zinc-600">Computadores para reserva</dt><dd id="totalMaquinas" class="numero text-4xl sm:text-5xl text-lab-tinta mt-2">17</dd></div>
+        <div class="py-5"><dt class="text-[15px] text-zinc-600">De segunda a sexta</dt><dd class="numero text-4xl sm:text-5xl text-lab-tinta mt-2">8h às 21h</dd></div>
+      </dl>
 
-            <h3 class="text-lg font-semibold text-black">Missão e Vinculação Acadêmica</h3>
-            <p class="text-sm text-zinc-700 leading-relaxed">
-              O <strong class="font-semibold text-black">Laboratório de Modelagem Computacional (LabMC)</strong>, localizado no <strong class="font-semibold text-black">Bloco 26 da Unidade Tapajós</strong>, é vinculado ao <strong class="font-semibold text-black">Programa de Ciência e Tecnologia (PC&amp;T)</strong> do <strong class="font-semibold text-black">Instituto de Engenharia e Geociências (IEG)</strong> da UFOPA.
-            </p>
-            <p class="text-sm text-zinc-700 leading-relaxed">
-              Ocupando uma área física dedicada de <strong class="font-semibold text-black">36 metros quadrados</strong>, o laboratório fornece infraestrutura computacional necessária às disciplinas de programação, métodos numéricos e simulação do PC&amp;T e demais cursos do IEG, apoiando atividades de ensino, pesquisa aplicada e extensão tecnológica.
-            </p>
+      <div class="grid md:grid-cols-2 gap-6 mt-12 surge-filhos">
+        <article class="painel group relative rounded-2xl overflow-hidden bg-lab-tapajos text-white escuro">
+          <div class="vista h-56 sm:h-72"><img src="/static/assets/3d/rio.webp" alt="" loading="lazy" width="1600" height="760" /></div>
+          <div class="p-6 sm:p-8">
+            <h3 class="text-2xl font-bold" style="font-stretch:112%">Dinâmica dos Fluidos (DFC)</h3>
+            <p class="mt-2 text-[#e3f1f0] max-w-xl">Modelagem matemática, discretização de malhas e simulação numérica de fenômenos de transporte e escoamentos.</p>
           </div>
+        </article>
+        <article class="painel group relative rounded-2xl overflow-hidden bg-lab-tapajos text-white escuro">
+          <div class="vista h-56 sm:h-72"><img src="/static/assets/3d/gpu.webp" alt="" loading="lazy" width="1600" height="760" /></div>
+          <div class="p-6 sm:p-8">
+            <h3 class="text-2xl font-bold" style="font-stretch:112%">Computação paralela em CUDA</h3>
+            <p class="mt-2 text-[#e3f1f0] max-w-xl">Aceleração de algoritmos científicos e solvers numéricos em GPU, com a API CUDA da NVIDIA.</p>
+          </div>
+        </article>
+      </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-lab-border">
-            <div class="p-4 bg-lab-paper border border-lab-border rounded-[2px]">
-              <div class="flex items-center gap-2 text-xs font-mono font-semibold text-lab-green mb-1.5">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 19.6A2 2 0 1 0 14 16H2" /><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" /><path d="M9.8 4.4A2 2 0 1 1 11 8H2" /></svg>
-                <span>DINÂMICA DOS FLUIDOS (DFC)</span>
-              </div>
-              <p class="text-xs text-zinc-600 leading-relaxed">
-                Modelagem matemática, discretização de malhas e simulação numérica de fenômenos de transporte e escoamentos.
-              </p>
-            </div>
-            <div class="p-4 bg-lab-paper border border-lab-border rounded-[2px]">
-              <div class="flex items-center gap-2 text-xs font-mono font-semibold text-black mb-1.5">
-                <svg class="w-4 h-4 text-lab-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v2" /><path d="M12 2v2" /><path d="M17 20v2" /><path d="M17 2v2" /><path d="M2 12h2" /><path d="M2 17h2" /><path d="M2 7h2" /><path d="M20 12h2" /><path d="M20 17h2" /><path d="M20 7h2" /><path d="M7 20v2" /><path d="M7 2v2" /><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="8" y="8" width="8" height="8" rx="1" /></svg>
-                <span>COMPUTAÇÃO PARALELA CUDA</span>
-              </div>
-              <p class="text-xs text-zinc-600 leading-relaxed">
-                Aceleração de algoritmos científicos e solvers numéricos em arquiteturas GPU por meio da API CUDA da NVIDIA.
-              </p>
-            </div>
+      <div class="grid lg:grid-cols-2 gap-x-16 gap-y-12 mt-16">
+        <div class="surge">
+          <h3 class="text-2xl font-bold text-lab-tinta" style="font-stretch:112%">O espaço</h3>
+          <div class="mt-4 border-y border-lab-borderStrong divide-y divide-lab-borderStrong">
+            <button type="button" onclick="openPhotoModal(0)" class="group w-full text-left py-3.5 flex items-center justify-between gap-4 hover:text-lab-green transition-colors">
+              <span><span class="block font-semibold text-lab-tinta group-hover:text-lab-green">Estações de trabalho</span><span class="block text-[15px] text-zinc-600">Máquinas com GPUs</span></span>
+              <span class="transition-transform group-hover:translate-x-1.5"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
+            </button>
+            <button type="button" onclick="openPhotoModal(1)" class="group w-full text-left py-3.5 flex items-center justify-between gap-4 hover:text-lab-green transition-colors">
+              <span><span class="block font-semibold text-lab-tinta group-hover:text-lab-green">Sala de simulação</span><span class="block text-[15px] text-zinc-600">Ambiente climatizado de 36 m²</span></span>
+              <span class="transition-transform group-hover:translate-x-1.5"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
+            </button>
+            <button type="button" onclick="openPhotoModal(2)" class="group w-full text-left py-3.5 flex items-center justify-between gap-4 hover:text-lab-green transition-colors">
+              <span><span class="block font-semibold text-lab-tinta group-hover:text-lab-green">Aulas e monitoria</span><span class="block text-[15px] text-zinc-600">Apoio ao PC&amp;T</span></span>
+              <span class="transition-transform group-hover:translate-x-1.5"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
+            </button>
+            <button type="button" onclick="openPhotoModal(3)" class="group w-full text-left py-3.5 flex items-center justify-between gap-4 hover:text-lab-green transition-colors">
+              <span><span class="block font-semibold text-lab-tinta group-hover:text-lab-green">Bloco 26</span><span class="block text-[15px] text-zinc-600">Unidade Tapajós</span></span>
+              <span class="transition-transform group-hover:translate-x-1.5"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
+            </button>
           </div>
         </div>
-
-        <div class="lg:col-span-5 space-y-6">
-          <div class="bg-white border border-lab-border p-6 rounded-[2px]">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="text-sm font-semibold text-black flex items-center gap-2">
-                <svg class="w-4 h-4 text-lab-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>
-                <span>Localização Física</span>
-              </h3>
-              <span class="text-[11px] font-mono text-lab-muted">SANTARÉM, PA</span>
-            </div>
-
-            <div class="border border-lab-border bg-lab-paper p-4 mb-4 rounded-[2px]">
-              <div class="text-xs font-mono text-black font-medium">UFOPA, Campus Santarém</div>
-              <div id="instLocalBox" class="text-xs text-zinc-600 mt-1">Unidade Tapajós, Bloco 26 (Sala LabMC, 36 m²)</div>
-              <div class="text-xs text-zinc-500 mt-0.5">Rua Vera Paz, s/n, Bairro Salé, CEP 68040-255</div>
-            </div>
-
-            <a href="https://maps.google.com/?q=UFOPA+Unidade+Tapajos+Santarem+PA" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 bg-white hover:bg-lab-surface border border-lab-borderStrong text-xs font-mono font-medium text-black rounded-[2px] flex items-center justify-center gap-2 transition-colors">
-              <span>Abrir no Google Maps</span>
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-            </a>
-          </div>
-
-          <div class="bg-white border border-lab-border p-6 rounded-[2px]">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="text-sm font-semibold text-black">Registros do Espaço Físico</h3>
-              <span class="text-[11px] font-mono text-lab-muted">4 FOTOS</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button onclick="openPhotoModal(0)" class="text-left p-3 border border-lab-border hover:border-lab-green bg-lab-paper transition-colors rounded-[2px]">
-                <div class="text-[11px] font-mono text-lab-green">01</div>
-                <div class="text-xs font-medium text-black mt-1">Estações de Trabalho</div>
-                <div class="text-[11px] text-zinc-500 mt-0.5">Máquinas com GPUs</div>
-              </button>
-              <button onclick="openPhotoModal(1)" class="text-left p-3 border border-lab-border hover:border-lab-green bg-lab-paper transition-colors rounded-[2px]">
-                <div class="text-[11px] font-mono text-lab-green">02</div>
-                <div class="text-xs font-medium text-black mt-1">Sala de Simulação</div>
-                <div class="text-[11px] text-zinc-500 mt-0.5">Área de 36 m²</div>
-              </button>
-              <button onclick="openPhotoModal(2)" class="text-left p-3 border border-lab-border hover:border-lab-green bg-lab-paper transition-colors rounded-[2px]">
-                <div class="text-[11px] font-mono text-lab-green">03</div>
-                <div class="text-xs font-medium text-black mt-1">Aulas e Monitoria</div>
-                <div class="text-[11px] text-zinc-500 mt-0.5">Apoio ao PC&amp;T</div>
-              </button>
-              <button onclick="openPhotoModal(3)" class="text-left p-3 border border-lab-border hover:border-lab-green bg-lab-paper transition-colors rounded-[2px]">
-                <div class="text-[11px] font-mono text-lab-green">04</div>
-                <div class="text-xs font-medium text-black mt-1">Bloco 26</div>
-                <div class="text-[11px] text-zinc-500 mt-0.5">Unidade Tapajós</div>
-              </button>
-            </div>
-          </div>
+        <div class="surge">
+          <h3 class="text-2xl font-bold text-lab-tinta" style="font-stretch:112%">Onde fica</h3>
+          <address class="not-italic mt-4 text-[17px] leading-relaxed text-zinc-700">
+            <strong class="block text-lab-tinta">UFOPA, Campus Santarém</strong>
+            <span id="instLocalBox" class="block">Unidade Tapajós, Bloco 26 (Sala LabMC, 36 m²)</span>
+            <span class="block">Rua Vera Paz, s/n, Bairro Salé, CEP 68040-255</span>
+          </address>
+          <a href="https://maps.google.com/?q=UFOPA+Unidade+Tapajos+Santarem+PA" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 mt-6 px-5 py-3 bg-lab-tinta hover:bg-lab-tapajos text-white text-[15px] font-semibold rounded-lg transition-colors">Abrir no Google Maps <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
         </div>
       </div>
     </div>
   </section>
 
   <!-- 02. Infraestrutura, Agendamentos & Documentos -->
-  <section id="infraestrutura" class="py-16 lg:py-20 border-b border-lab-border bg-white">
+  <section id="infraestrutura" class="py-16 lg:py-28 bg-lab-ceu">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 lg:mb-14">
         <div>
-          <div class="text-xs font-mono uppercase tracking-wider text-lab-green font-semibold">02 / Recursos, Reservas e Normas</div>
-          <h2 class="text-2xl sm:text-3xl font-bold text-black mt-1">Infraestrutura &amp; Agendamentos</h2>
+          <h2 class="titulo">Infraestrutura &amp; Agendamentos</h2>
         </div>
 
-        <div role="group" aria-label="Seções de infraestrutura" class="inline-flex flex-wrap border border-lab-borderStrong rounded-[2px] bg-lab-paper p-0.5 self-start">
-          <button onclick="switchInfraTab('equipamentos')" id="tab-equipamentos" class="infra-tab px-4 py-1.5 text-xs font-medium bg-lab-green text-white rounded-[2px] transition-colors">
+        <div role="group" aria-label="Seções de infraestrutura" class="inline-flex flex-wrap lg:shrink-0 border border-lab-borderStrong rounded-lg bg-lab-paper p-0.5 self-start">
+          <button onclick="transitar(() => switchInfraTab('equipamentos'))" id="tab-equipamentos" class="infra-tab px-4 py-1.5 text-sm font-medium bg-lab-green text-white rounded-lg transition-colors">
             Equipamentos
           </button>
-          <button onclick="switchInfraTab('agendamento')" id="tab-agendamento" class="infra-tab px-4 py-1.5 text-xs font-medium text-zinc-700 hover:text-black rounded-[2px] transition-colors">
+          <button onclick="transitar(() => switchInfraTab('agendamento'))" id="tab-agendamento" class="infra-tab px-4 py-1.5 text-sm font-medium text-zinc-700 hover:text-lab-tinta rounded-lg transition-colors">
             Solicitar Máquina / Espaço
           </button>
-          <button onclick="switchInfraTab('documentos')" id="tab-documentos" class="infra-tab px-4 py-1.5 text-xs font-medium text-zinc-700 hover:text-black rounded-[2px] transition-colors">
+          <button onclick="transitar(() => switchInfraTab('documentos'))" id="tab-documentos" class="infra-tab px-4 py-1.5 text-sm font-medium text-zinc-700 hover:text-lab-tinta rounded-lg transition-colors">
             Regimento &amp; Manuais
           </button>
         </div>
@@ -432,10 +233,37 @@
 
       <!-- Aba Equipamentos -->
       <div id="panel-equipamentos" class="infra-panel">
-        <div class="border border-lab-border rounded-[2px] overflow-hidden">
+        <div class="grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7">
+            <div id="palcoSala" class="palco palco-sala">
+              <img src="/static/assets/3d/sala.webp" alt="" loading="lazy" width="1600" height="1060" />
+              <canvas role="img" aria-label="Sala do laboratório em 3D, com uma estação GPU, um computador para CFD e quinze bancadas"></canvas>
+            </div>
+            <p class="text-sm text-zinc-600 mt-2">Representação ilustrativa, não é a planta da sala. Arraste para girar e toque em um computador para reservar.</p>
+          </div>
+          <ul class="lg:col-span-5 space-y-3">
+            <li class="posto flex items-center gap-4 rounded-xl bg-white/55 p-4" data-posto="gpu" style="--tom:#e0a03c">
+              <span class="numero text-4xl text-lab-tinta w-14 text-center shrink-0" data-quantidade>1</span>
+              <span class="flex-1"><strong class="block text-lab-tinta leading-snug">Estação GPU NVIDIA</strong><span class="block text-[15px] text-zinc-600 leading-snug mt-0.5">Processamento paralelo em CUDA</span></span>
+              <button type="button" onclick="reservarPosto('gpu')" aria-label="Reservar: Estação GPU NVIDIA" class="min-h-[44px] px-4 bg-lab-green hover:bg-lab-greenDark text-white text-[15px] font-semibold rounded-lg transition-colors">Reservar</button>
+            </li>
+            <li class="posto flex items-center gap-4 rounded-xl bg-white/55 p-4" data-posto="cfd" style="--tom:#0f6f78">
+              <span class="numero text-4xl text-lab-tinta w-14 text-center shrink-0" data-quantidade>1</span>
+              <span class="flex-1"><strong class="block text-lab-tinta leading-snug">PC de simulação CFD</strong><span class="block text-[15px] text-zinc-600 leading-snug mt-0.5">OpenFOAM, ParaView e malhas</span></span>
+              <button type="button" onclick="reservarPosto('cfd')" aria-label="Reservar: PC de simulação CFD" class="min-h-[44px] px-4 bg-lab-green hover:bg-lab-greenDark text-white text-[15px] font-semibold rounded-lg transition-colors">Reservar</button>
+            </li>
+            <li class="posto flex items-center gap-4 rounded-xl bg-white/55 p-4" data-posto="bancada" style="--tom:#8dbb6f">
+              <span class="numero text-4xl text-lab-tinta w-14 text-center shrink-0" data-quantidade>15</span>
+              <span class="flex-1"><strong class="block text-lab-tinta leading-snug">PCs de bancada Linux</strong><span class="block text-[15px] text-zinc-600 leading-snug mt-0.5">Python, ciência de dados e TCC</span></span>
+              <button type="button" onclick="reservarPosto('bancada')" aria-label="Reservar: PCs de bancada Linux" class="min-h-[44px] px-4 bg-lab-green hover:bg-lab-greenDark text-white text-[15px] font-semibold rounded-lg transition-colors">Reservar</button>
+            </li>
+          </ul>
+        </div>
+        <h3 class="text-2xl font-bold text-lab-tinta mt-14 mb-4" style="font-stretch:112%">Recursos instalados</h3>
+        <div class="bg-white rounded-2xl overflow-hidden">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-lab-surface border-b border-lab-border text-[11px] font-mono uppercase text-zinc-600">
+              <tr class="bg-lab-surface border-b border-lab-border text-[13px] text-zinc-600">
                 <th scope="col" class="py-3 px-4">Recurso / Categoria</th>
                 <th scope="col" class="py-3 px-4">Especificação Técnica</th>
                 <th scope="col" class="py-3 px-4 hidden md:table-cell">Aplicação Principal</th>
@@ -444,28 +272,28 @@
             </thead>
             <tbody id="infraTableBody" class="divide-y divide-lab-border text-sm">
               <tr class="hover:bg-lab-paper">
-                <td class="py-4 px-4 font-semibold text-black">Estações GPU NVIDIA</td>
+                <td class="py-4 px-4 font-semibold text-lab-tinta">Estações GPU NVIDIA</td>
                 <td class="py-4 px-4 text-zinc-700">Workstations com GPUs NVIDIA arquitetura CUDA, processadores multi-core e memória dedicada</td>
                 <td class="py-4 px-4 text-zinc-600 hidden md:table-cell">Processamento paralelo via API CUDA (C/C++)</td>
-                <td class="py-4 px-4 text-right font-mono text-xs text-lab-green font-medium">OPERACIONAL</td>
+                <td class="py-4 px-4 text-right text-sm text-lab-green font-medium">OPERACIONAL</td>
               </tr>
               <tr class="hover:bg-lab-paper">
-                <td class="py-4 px-4 font-semibold text-black">Bancadas de Ensino</td>
+                <td class="py-4 px-4 font-semibold text-lab-tinta">Bancadas de Ensino</td>
                 <td class="py-4 px-4 text-zinc-700">Computadores com ambiente dual-boot Linux (Ubuntu) e suíte científica instalada</td>
                 <td class="py-4 px-4 text-zinc-600 hidden md:table-cell">Disciplinas do PC&amp;T, monitoria e cursos de extensão</td>
-                <td class="py-4 px-4 text-right font-mono text-xs text-lab-green font-medium">OPERACIONAL</td>
+                <td class="py-4 px-4 text-right text-sm text-lab-green font-medium">OPERACIONAL</td>
               </tr>
               <tr class="hover:bg-lab-paper">
-                <td class="py-4 px-4 font-semibold text-black">Ambiente CFD &amp; Malhas</td>
+                <td class="py-4 px-4 font-semibold text-lab-tinta">Ambiente CFD &amp; Malhas</td>
                 <td class="py-4 px-4 text-zinc-700">OpenFOAM, ParaView, Gmsh e bibliotecas de visualização científica</td>
                 <td class="py-4 px-4 text-zinc-600 hidden md:table-cell">Dinâmica dos Fluidos Computacional (DFC)</td>
-                <td class="py-4 px-4 text-right font-mono text-xs text-lab-green font-medium">INSTALADO</td>
+                <td class="py-4 px-4 text-right text-sm text-lab-green font-medium">INSTALADO</td>
               </tr>
               <tr class="hover:bg-lab-paper">
-                <td class="py-4 px-4 font-semibold text-black">Stack de Ciência de Dados</td>
+                <td class="py-4 px-4 font-semibold text-lab-tinta">Stack de Ciência de Dados</td>
                 <td class="py-4 px-4 text-zinc-700">Python 3, NumPy, SciPy, Scikit-learn, PyTorch, Jupyter e compiladores GCC/NVCC</td>
                 <td class="py-4 px-4 text-zinc-600 hidden md:table-cell">Machine Learning e métodos numéricos</td>
-                <td class="py-4 px-4 text-right font-mono text-xs text-lab-green font-medium">INSTALADO</td>
+                <td class="py-4 px-4 text-right text-sm text-lab-green font-medium">INSTALADO</td>
               </tr>
             </tbody>
           </table>
@@ -475,19 +303,19 @@
       <!-- Aba Agendamento Real (Máquina PC e Espaço Físico) -->
       <div id="panel-agendamento" class="infra-panel hidden space-y-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div class="lg:col-span-7 border border-lab-border p-6 sm:p-8 rounded-[2px] bg-lab-paper">
+          <div class="lg:col-span-7 border border-lab-border p-6 sm:p-8 rounded-lg bg-lab-paper">
             <div class="mb-4">
-              <h3 class="text-base font-bold text-black">Solicitação de Máquina (PC) ou Espaço do LabMC</h3>
-              <p class="text-xs text-zinc-600 mt-0.5">
+              <h3 class="text-base font-bold text-lab-tinta">Solicitação de Máquina (PC) ou Espaço do LabMC</h3>
+              <p class="text-sm text-zinc-600 mt-0.5">
                 Toda solicitação gera um protocolo e passa pela aprovação da coordenação no Bloco 26.
               </p>
             </div>
 
             <div role="group" aria-label="Tipo de solicitação" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-6">
-              <button type="button" onclick="selectBookingType('maquina')" id="bkTypeBtn-maquina" class="bk-type-btn py-2.5 px-3 bg-lab-green text-white text-xs font-medium rounded-[2px] text-center transition-colors">
+              <button type="button" onclick="selectBookingType('maquina')" id="bkTypeBtn-maquina" class="bk-type-btn py-2.5 px-3 bg-lab-green text-white text-sm font-medium rounded-lg text-center transition-colors">
                 Solicitação de Máquina (PC)
               </button>
-              <button type="button" onclick="selectBookingType('espaco')" id="bkTypeBtn-espaco" class="bk-type-btn py-2.5 px-3 bg-white text-zinc-700 border border-lab-borderStrong hover:text-black text-xs font-medium rounded-[2px] text-center transition-colors">
+              <button type="button" onclick="selectBookingType('espaco')" id="bkTypeBtn-espaco" class="bk-type-btn py-2.5 px-3 bg-white text-zinc-700 border border-lab-borderStrong hover:text-lab-tinta text-sm font-medium rounded-lg text-center transition-colors">
                 Solicitar Lab (Evento / Aula / Reunião)
               </button>
             </div>
@@ -496,25 +324,25 @@
               <input type="hidden" id="bkTipoSolicitacao" value="maquina" />
 
               <div>
-                <label for="bkNome" class="block text-xs font-medium text-black mb-1">Nome Completo do Responsável</label>
-                <input id="bkNome" type="text" required placeholder="Nome do discente ou docente" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
+                <label for="bkNome" class="block text-sm font-medium text-lab-tinta mb-1">Nome Completo do Responsável</label>
+                <input id="bkNome" type="text" required placeholder="Nome do discente ou docente" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
               </div>
               <div>
-                <label for="bkMatricula" class="block text-xs font-medium text-black mb-1">Matrícula / SIAPE</label>
-                <input id="bkMatricula" type="text" required placeholder="Ex: 2024001234" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
+                <label for="bkMatricula" class="block text-sm font-medium text-lab-tinta mb-1">Matrícula / SIAPE</label>
+                <input id="bkMatricula" type="text" required placeholder="Ex: 2024001234" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
               </div>
               <div>
-                <label for="bkEmail" class="block text-xs font-medium text-black mb-1">E-mail Institucional</label>
-                <input id="bkEmail" type="email" required placeholder="nome@ufopa.edu.br" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
+                <label for="bkEmail" class="block text-sm font-medium text-lab-tinta mb-1">E-mail Institucional</label>
+                <input id="bkEmail" type="email" required placeholder="nome@ufopa.edu.br" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
               </div>
               <div>
-                <label for="bkVinculo" class="block text-xs font-medium text-black mb-1">Curso, Programa ou Setor</label>
-                <input id="bkVinculo" type="text" required placeholder="Ex: PC&T / IEG / Engenharia Física" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
+                <label for="bkVinculo" class="block text-sm font-medium text-lab-tinta mb-1">Curso, Programa ou Setor</label>
+                <input id="bkVinculo" type="text" required placeholder="Ex: PC&T / IEG / Engenharia Física" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
               </div>
 
               <div id="bkMachineField" class="sm:col-span-2">
-                <label for="bkRecursoMaquina" class="block text-xs font-medium text-black mb-1">Configuração / Máquina (PC) Desejada</label>
-                <select id="bkRecursoMaquina" onchange="desenharCalendario()" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
+                <label for="bkRecursoMaquina" class="block text-sm font-medium text-lab-tinta mb-1">Configuração / Máquina (PC) Desejada</label>
+                <select id="bkRecursoMaquina" onchange="desenharCalendario()" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
                   <option value="Estação GPU NVIDIA CUDA (Processamento Paralelo)">Estação GPU NVIDIA CUDA (Processamento Paralelo)</option>
                   <option value="PC Simulação CFD (OpenFOAM / ParaView / Malhas)">PC Simulação CFD (OpenFOAM / ParaView / Malhas)</option>
                   <option value="PC Bancada Linux (Python / Ciência de Dados / TCC)">PC Bancada Linux (Python / Ciência de Dados / TCC)</option>
@@ -522,8 +350,8 @@
               </div>
 
               <div id="bkSpaceField" class="hidden sm:col-span-2">
-                <label for="bkFinalidadeEspaco" class="block text-xs font-medium text-black mb-1">Finalidade de Uso do Laboratório (Bloco 26)</label>
-                <select id="bkFinalidadeEspaco" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
+                <label for="bkFinalidadeEspaco" class="block text-sm font-medium text-lab-tinta mb-1">Finalidade de Uso do Laboratório (Bloco 26)</label>
+                <select id="bkFinalidadeEspaco" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
                   <option value="Aula Prática / Disciplina (IEG / PC&T)">Aula Prática / Disciplina (IEG / PC&T)</option>
                   <option value="Evento / Minicurso / Oficina Tecnológica">Evento / Minicurso / Oficina Tecnológica</option>
                   <option value="Reunião de Grupo de Pesquisa / Orientação">Reunião de Grupo de Pesquisa / Orientação</option>
@@ -531,73 +359,73 @@
                 </select>
               </div>
 
-              <div class="sm:col-span-2 bg-white border border-lab-border rounded-[2px] p-3 sm:p-4">
+              <div class="sm:col-span-2 bg-white border border-lab-border rounded-lg p-3 sm:p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <div>
-                    <div class="text-xs font-medium text-black">Escolha no calendário</div>
-                    <div id="calPeriodo" class="text-[11px] font-mono text-zinc-600" aria-live="polite"></div>
+                    <div class="text-sm font-medium text-lab-tinta">Escolha no calendário</div>
+                    <div id="calPeriodo" class="text-[13px] text-zinc-600" aria-live="polite"></div>
                   </div>
                   <div class="flex gap-1">
-                    <button type="button" id="calAnterior" onclick="mudarSemana(-7)" aria-label="Semana anterior" class="w-8 h-8 border border-lab-borderStrong rounded-[2px] hover:bg-lab-surface disabled:opacity-40">‹</button>
-                    <button type="button" id="calProxima" onclick="mudarSemana(7)" aria-label="Próxima semana" class="w-8 h-8 border border-lab-borderStrong rounded-[2px] hover:bg-lab-surface disabled:opacity-40">›</button>
+                    <button type="button" id="calAnterior" onclick="mudarSemana(-7)" aria-label="Semana anterior" class="w-8 h-8 border border-lab-borderStrong rounded-lg hover:bg-lab-surface disabled:opacity-40">‹</button>
+                    <button type="button" id="calProxima" onclick="mudarSemana(7)" aria-label="Próxima semana" class="w-8 h-8 border border-lab-borderStrong rounded-lg hover:bg-lab-surface disabled:opacity-40">›</button>
                   </div>
                 </div>
-                <div id="calGrade"><p class="py-6 text-center text-xs text-zinc-500">Carregando horários...</p></div>
-                <p id="calFechados" class="hidden text-[11px] text-zinc-700 font-medium mt-2"></p>
-                <p class="text-[11px] text-zinc-600 mt-2">Clique no primeiro horário e depois no último para reservar várias horas. <span class="sm:hidden">O número indica quantas máquinas estão livres. </span>Pedidos pendentes não bloqueiam o calendário.</p>
+                <div id="calGrade"><p class="py-6 text-center text-sm text-zinc-600">Carregando horários...</p></div>
+                <p id="calFechados" class="hidden text-[13px] text-zinc-700 font-medium mt-2"></p>
+                <p class="text-[13px] text-zinc-600 mt-2">Clique no primeiro horário e depois no último para reservar várias horas. <span class="sm:hidden">O número indica quantas máquinas estão livres. </span>Pedidos pendentes não bloqueiam o calendário.</p>
               </div>
 
               <div>
-                <label for="bkData" class="block text-xs font-medium text-black mb-1">Data Desejada</label>
-                <input id="bkData" type="date" onchange="aoMudarData()" required class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
+                <label for="bkData" class="block text-sm font-medium text-lab-tinta mb-1">Data Desejada</label>
+                <input id="bkData" type="date" onchange="aoMudarData()" required class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label for="bkInicio" class="block text-xs font-medium text-black mb-1">Início</label>
-                  <input id="bkInicio" type="time" onchange="desenharCalendario()" required value="08:00" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
+                  <label for="bkInicio" class="block text-sm font-medium text-lab-tinta mb-1">Início</label>
+                  <input id="bkInicio" type="time" onchange="desenharCalendario()" required value="08:00" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
                 </div>
                 <div>
-                  <label for="bkFim" class="block text-xs font-medium text-black mb-1">Término</label>
-                  <input id="bkFim" type="time" onchange="desenharCalendario()" required value="12:00" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
+                  <label for="bkFim" class="block text-sm font-medium text-lab-tinta mb-1">Término</label>
+                  <input id="bkFim" type="time" onchange="desenharCalendario()" required value="12:00" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
                 </div>
               </div>
 
               <div class="sm:col-span-2">
-                <label for="bkJustificativa" class="block text-xs font-medium text-black mb-1">Descrição da Atividade / Justificativa</label>
-                <textarea id="bkJustificativa" rows="2" required placeholder="Informe o título do projeto/disciplina, número estimado de participantes ou software que será executado..." class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green"></textarea>
+                <label for="bkJustificativa" class="block text-sm font-medium text-lab-tinta mb-1">Descrição da Atividade / Justificativa</label>
+                <textarea id="bkJustificativa" rows="2" required placeholder="Informe o título do projeto/disciplina, número estimado de participantes ou software que será executado..." class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green"></textarea>
               </div>
 
-              <p class="sm:col-span-2 text-[11px] text-zinc-500">Seus dados são usados somente pela coordenação do LabMC para avaliar e responder esta solicitação.</p>
+              <p class="sm:col-span-2 text-[13px] text-zinc-600">Seus dados são usados somente pela coordenação do LabMC para avaliar e responder esta solicitação.</p>
               <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-2">
-                <span class="text-xs text-zinc-500">Status inicial: <strong class="font-mono text-black">PENDENTE DE APROVAÇÃO</strong></span>
-                <button id="bkSubmitBtn" type="submit" class="px-5 py-2.5 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px] transition-colors">
+                <span class="text-sm text-zinc-600">Status inicial: <strong class="text-lab-tinta">PENDENTE DE APROVAÇÃO</strong></span>
+                <button id="bkSubmitBtn" type="submit" class="px-5 py-2.5 bg-lab-green hover:bg-lab-greenDark text-white text-sm font-medium rounded-lg transition-colors">
                   Enviar Solicitação
                 </button>
               </div>
             </form>
-            <div role="status"><div id="bookingFeedback" class="hidden mt-4 p-3.5 bg-lab-greenLight border border-lab-greenBorder text-lab-green text-xs font-mono rounded-[2px]"></div></div>
+            <div role="status"><div id="bookingFeedback" class="hidden mt-4 p-3.5 bg-lab-greenLight border border-lab-greenBorder text-lab-green text-sm rounded-lg"></div></div>
           </div>
 
           <!-- Coluna Direita: Consultar Protocolo + Reservas Aprovadas -->
           <div class="lg:col-span-5 space-y-6">
-            <div class="border border-lab-border p-6 rounded-[2px] bg-white">
-              <div class="text-[11px] font-mono text-lab-green font-semibold">ACOMPANHAMENTO</div>
-              <h4 class="text-sm font-bold text-black mt-0.5">Consultar Status da Solicitação</h4>
-              <p class="text-xs text-zinc-600 mt-1 mb-3">Digite o número do protocolo recebido ao enviar a solicitação (ex: LABMC-A1B2C3D4E5).</p>
+            <div class="border border-lab-border p-6 rounded-lg bg-white">
+              <div class="text-[13px] text-lab-green font-semibold">Acompanhamento</div>
+              <h4 class="text-sm font-bold text-lab-tinta mt-0.5">Consultar Status da Solicitação</h4>
+              <p class="text-sm text-zinc-600 mt-1 mb-3">Digite o número do protocolo recebido ao enviar a solicitação (ex: LABMC-A1B2C3D4E5).</p>
               <form onsubmit="checkBookingStatusForm(event)" class="flex gap-2">
-                <input id="bkLookupInput" type="text" required placeholder="Número do protocolo" aria-label="Número do protocolo" class="flex-1 px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs font-mono uppercase focus:outline-none focus:border-lab-green">
-                <button type="submit" class="px-3.5 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-mono rounded-[2px]">
+                <input id="bkLookupInput" type="text" required placeholder="Número do protocolo" aria-label="Número do protocolo" class="flex-1 px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm focus:outline-none focus:border-lab-green">
+                <button type="submit" class="px-3.5 py-2 bg-lab-tinta hover:bg-lab-tapajos text-white text-sm rounded-lg">
                   Consultar
                 </button>
               </form>
-              <div role="status"><div id="bkLookupResult" class="mt-3 space-y-2 text-xs"></div></div>
+              <div role="status"><div id="bkLookupResult" class="mt-3 space-y-2 text-sm"></div></div>
             </div>
 
-            <div class="border border-lab-border p-6 rounded-[2px] bg-white">
-              <div class="text-[11px] font-mono text-lab-green font-semibold">AGENDA CONFIRMADA</div>
-              <h4 class="text-sm font-bold text-black mt-0.5">Agendamentos Aprovados pela Coordenação</h4>
-              <div id="approvedBookingsList" class="mt-3 divide-y divide-lab-border border border-lab-border rounded-[2px] text-xs">
-                <div class="p-3 text-zinc-500 font-mono">Nenhum agendamento extra confirmado no momento.</div>
+            <div class="border border-lab-border p-6 rounded-lg bg-white">
+              <div class="text-[13px] text-lab-green font-semibold">Agenda confirmada</div>
+              <h4 class="text-sm font-bold text-lab-tinta mt-0.5">Agendamentos Aprovados pela Coordenação</h4>
+              <div id="approvedBookingsList" class="mt-3 divide-y divide-lab-border border border-lab-border rounded-lg text-sm">
+                <div class="p-3 text-zinc-600">Nenhum agendamento extra confirmado no momento.</div>
               </div>
             </div>
           </div>
@@ -612,131 +440,127 @@
   </section>
 
   <!-- 03. Equipe -->
-  <section id="equipe" class="py-16 lg:py-20 border-b border-lab-border bg-lab-paper">
+  <section id="equipe" class="py-16 lg:py-28 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 lg:mb-14">
         <div>
-          <div class="text-xs font-mono uppercase tracking-wider text-lab-green font-semibold">03 / Corpo Acadêmico</div>
-          <h2 class="text-2xl sm:text-3xl font-bold text-black mt-1">Equipe do Laboratório</h2>
+          <h2 class="titulo">Equipe do Laboratório</h2>
         </div>
 
-        <div role="group" aria-label="Filtrar equipe" class="flex flex-wrap gap-1.5">
-          <button onclick="filterTeam('todos')" class="team-filter active px-3 py-1.5 text-xs font-medium bg-lab-green text-white rounded-[2px]">Todos</button>
-          <button onclick="filterTeam('pesquisadores')" class="team-filter px-3 py-1.5 text-xs font-medium bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">Pesquisadores</button>
-          <button onclick="filterTeam('tecnicos')" class="team-filter px-3 py-1.5 text-xs font-medium bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">Técnicos</button>
-          <button onclick="filterTeam('graduacao')" class="team-filter px-3 py-1.5 text-xs font-medium bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">Graduação</button>
-          <button onclick="filterTeam('pos')" class="team-filter px-3 py-1.5 text-xs font-medium bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">Pós-Graduação</button>
-          <button onclick="filterTeam('egressos')" class="team-filter px-3 py-1.5 text-xs font-medium bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">Egressos</button>
+        <div role="group" aria-label="Filtrar equipe" class="lg:shrink-0 flex flex-wrap gap-1.5">
+          <button onclick="filterTeam('todos')" class="team-filter active px-3 py-1.5 text-sm font-medium bg-lab-green text-white rounded-lg">Todos</button>
+          <button onclick="filterTeam('pesquisadores')" class="team-filter px-3 py-1.5 text-sm font-medium bg-white text-zinc-700 border border-lab-border hover:text-lab-tinta rounded-lg">Pesquisadores</button>
+          <button onclick="filterTeam('tecnicos')" class="team-filter px-3 py-1.5 text-sm font-medium bg-white text-zinc-700 border border-lab-border hover:text-lab-tinta rounded-lg">Técnicos</button>
+          <button onclick="filterTeam('graduacao')" class="team-filter px-3 py-1.5 text-sm font-medium bg-white text-zinc-700 border border-lab-border hover:text-lab-tinta rounded-lg">Graduação</button>
+          <button onclick="filterTeam('pos')" class="team-filter px-3 py-1.5 text-sm font-medium bg-white text-zinc-700 border border-lab-border hover:text-lab-tinta rounded-lg">Pós-Graduação</button>
+          <button onclick="filterTeam('egressos')" class="team-filter px-3 py-1.5 text-sm font-medium bg-white text-zinc-700 border border-lab-border hover:text-lab-tinta rounded-lg">Egressos</button>
         </div>
       </div>
 
       <!-- Coordenação -->
-      <div class="bg-white border border-lab-border border-l-4 border-l-lab-green p-6 rounded-[2px] mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="surge bg-lab-ceu p-7 sm:p-10 rounded-2xl mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div id="coordCargo" class="text-[11px] font-mono text-lab-green font-semibold uppercase">Coordenação do LabMC</div>
-          <h3 id="coordNome" class="text-lg font-bold text-black mt-0.5">Prof. Dr. Josecley Fialho Góes</h3>
-          <p id="coordDesc" class="text-xs text-zinc-600 mt-1">
+          <div id="coordCargo" class="text-[13px] text-lab-green font-semibold">Coordenação do LabMC</div>
+          <h3 id="coordNome" class="text-3xl sm:text-4xl font-bold text-lab-tinta mt-1" style="font-stretch:112%">Prof. Dr. Josecley Fialho Góes</h3>
+          <p id="coordDesc" class="text-[17px] text-zinc-700 mt-3 max-w-3xl leading-relaxed">
             Docente do Instituto de Engenharia e Geociências (IEG / UFOPA). Linhas de pesquisa: Dinâmica dos Fluidos Computacional (DFC), Métodos Numéricos e Computação Paralela em GPU (CUDA).
           </p>
         </div>
-        <a id="coordLattes" href="http://lattes.cnpq.br/" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 bg-white hover:bg-lab-surface border border-lab-borderStrong text-xs font-mono font-medium text-black rounded-[2px] inline-flex items-center gap-1.5">
+        <a id="coordLattes" href="http://lattes.cnpq.br/" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 bg-white hover:bg-lab-surface border border-lab-borderStrong text-sm font-medium text-lab-tinta rounded-lg inline-flex items-center gap-1.5">
           <span>Currículo Lattes</span>
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
         </a>
       </div>
 
-      <div id="teamGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <div id="teamGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 surge-filhos"></div>
     </div>
   </section>
 
   <!-- 04. Projetos -->
-  <section id="projetos" class="py-16 lg:py-20 border-b border-lab-border bg-white">
+  <section id="projetos" class="py-16 lg:py-28 escuro bg-lab-tinta">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 lg:mb-14">
         <div>
-          <div class="text-xs font-mono uppercase tracking-wider text-lab-green font-semibold">04 / Pesquisa Aplicada</div>
-          <h2 class="text-2xl sm:text-3xl font-bold text-black mt-1">Projetos e Linhas de Atuação</h2>
+          <h2 class="titulo">Projetos e Linhas de Atuação</h2>
         </div>
 
-        <div role="group" aria-label="Filtrar projetos" class="flex flex-wrap gap-1.5">
-          <button onclick="filterProjects('todos')" class="proj-filter active px-3 py-1.5 text-xs font-medium bg-lab-green text-white rounded-[2px]">Todos</button>
-          <button onclick="filterProjects('cfd')" class="proj-filter px-3 py-1.5 text-xs font-medium bg-lab-paper text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">CFD / Fluidos</button>
-          <button onclick="filterProjects('cuda')" class="proj-filter px-3 py-1.5 text-xs font-medium bg-lab-paper text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">NVIDIA CUDA</button>
-          <button onclick="filterProjects('ml')" class="proj-filter px-3 py-1.5 text-xs font-medium bg-lab-paper text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">Machine Learning</button>
+        <div role="group" aria-label="Filtrar projetos" class="lg:shrink-0 flex flex-wrap gap-1.5">
+          <button onclick="filterProjects('todos')" class="proj-filter active px-3 py-1.5 text-sm font-medium bg-lab-green text-white rounded-lg">Todos</button>
+          <button onclick="filterProjects('cfd')" class="proj-filter px-3 py-1.5 text-sm font-medium bg-lab-paper text-zinc-700 border border-lab-border hover:text-lab-tinta rounded-lg">CFD / Fluidos</button>
+          <button onclick="filterProjects('cuda')" class="proj-filter px-3 py-1.5 text-sm font-medium bg-lab-paper text-zinc-700 border border-lab-border hover:text-lab-tinta rounded-lg">NVIDIA CUDA</button>
+          <button onclick="filterProjects('ml')" class="proj-filter px-3 py-1.5 text-sm font-medium bg-lab-paper text-zinc-700 border border-lab-border hover:text-lab-tinta rounded-lg">Machine Learning</button>
         </div>
       </div>
 
-      <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+      <div id="projectsGrid" class="cena-cartoes grid md:grid-cols-2 gap-6 surge-filhos"></div>
     </div>
   </section>
 
   <!-- 05. Produções -->
-  <section id="producoes" class="py-16 lg:py-20 border-b border-lab-border bg-lab-paper">
+  <section id="producoes" class="py-16 lg:py-28 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 lg:mb-14">
         <div>
-          <div class="text-xs font-mono uppercase tracking-wider text-lab-green font-semibold">05 / Produção Científica</div>
-          <h2 class="text-2xl sm:text-3xl font-bold text-black mt-1">Produções Acadêmicas</h2>
+          <h2 class="titulo">Produções Acadêmicas</h2>
         </div>
         <div class="w-full sm:w-72">
-          <input id="pubSearch" type="search" aria-label="Filtrar produções por título, autor ou ano" oninput="renderPublications()" placeholder="Filtrar por título, autor ou ano..." class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-xs text-black focus:outline-none focus:border-lab-green">
+          <input id="pubSearch" type="search" aria-label="Filtrar produções por título, autor ou ano" oninput="renderPublications()" placeholder="Filtrar por título, autor ou ano..." class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
         </div>
       </div>
 
-      <div id="publicationsList" class="bg-white border border-lab-border rounded-[2px] divide-y divide-lab-border"></div>
+      <div id="publicationsList" class="border-y border-lab-borderStrong divide-y divide-lab-borderStrong"></div>
     </div>
   </section>
 
   <!-- 06. Eventos & Agenda -->
-  <section id="eventos" class="py-16 lg:py-20 border-b border-lab-border bg-white">
+  <section id="eventos" class="py-16 lg:py-28 bg-lab-paper">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="mb-8">
-        <div class="text-xs font-mono uppercase tracking-wider text-lab-green font-semibold">06 / Ensino, Extensão e Oportunidades</div>
-        <h2 class="text-2xl sm:text-3xl font-bold text-black mt-1">Eventos, Cursos &amp; Agenda</h2>
+        <h2 class="titulo">Eventos, Cursos &amp; Agenda</h2>
       </div>
 
-      <div id="eventsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10"></div>
+      <div id="eventsGrid" class="grid lg:grid-cols-3 gap-6 mb-12 surge-filhos"></div>
 
       <!-- Agenda Semanal -->
-      <div class="border border-lab-border rounded-[2px] p-6 bg-white">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-lab-border">
-          <h3 class="text-sm font-bold text-black">Agenda Regular de Uso do Laboratório (Bloco 26)</h3>
-          <span id="agendaHorarioGeral" class="text-[11px] font-mono text-zinc-500">SEGUNDA A SEXTA, 08H00 ÀS 21H00</span>
+      <div class="surge">
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-4 mb-4 border-b border-lab-border">
+          <h3 class="text-2xl font-bold text-lab-tinta" style="font-stretch:112%">Agenda Regular de Uso do Laboratório (Bloco 26)</h3>
+          <span id="agendaHorarioGeral" class="text-[13px] text-zinc-600">SEGUNDA A SEXTA, 08H00 ÀS 21H00</span>
         </div>
-        <div id="agendaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-          <div class="p-3 bg-lab-paper border border-lab-border rounded-[2px]">
-            <div class="font-mono font-semibold text-lab-green">SEGUNDA</div>
-            <div class="text-black font-medium mt-1">08h00 - 12h00</div>
+        <div id="agendaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+          <div class="p-4 bg-white rounded-xl">
+            <div class="font-semibold text-lab-green">SEGUNDA</div>
+            <div class="text-lab-tinta font-medium mt-1">08h00 - 12h00</div>
             <div class="text-zinc-600">Monitoria PC&amp;T</div>
-            <div class="text-black font-medium mt-2">14h00 - 18h00</div>
+            <div class="text-lab-tinta font-medium mt-2">14h00 - 18h00</div>
             <div class="text-zinc-600">Pesquisa CFD / IC</div>
           </div>
-          <div class="p-3 bg-lab-paper border border-lab-border rounded-[2px]">
-            <div class="font-mono font-semibold text-lab-green">TERÇA</div>
-            <div class="text-black font-medium mt-1">08h00 - 12h00</div>
+          <div class="p-4 bg-white rounded-xl">
+            <div class="font-semibold text-lab-green">TERÇA</div>
+            <div class="text-lab-tinta font-medium mt-1">08h00 - 12h00</div>
             <div class="text-zinc-600">Aulas Práticas IEG</div>
-            <div class="text-black font-medium mt-2">14h00 - 18h00</div>
+            <div class="text-lab-tinta font-medium mt-2">14h00 - 18h00</div>
             <div class="text-zinc-600">Computação GPU CUDA</div>
           </div>
-          <div class="p-3 bg-lab-paper border border-lab-border rounded-[2px]">
-            <div class="font-mono font-semibold text-lab-green">QUARTA</div>
-            <div class="text-black font-medium mt-1">08h00 - 12h00</div>
+          <div class="p-4 bg-white rounded-xl">
+            <div class="font-semibold text-lab-green">QUARTA</div>
+            <div class="text-lab-tinta font-medium mt-1">08h00 - 12h00</div>
             <div class="text-zinc-600">Monitoria PC&amp;T</div>
-            <div class="text-black font-medium mt-2">14h00 - 18h00</div>
+            <div class="text-lab-tinta font-medium mt-2">14h00 - 18h00</div>
             <div class="text-zinc-600">Orientação de TCC</div>
           </div>
-          <div class="p-3 bg-lab-paper border border-lab-border rounded-[2px]">
-            <div class="font-mono font-semibold text-lab-green">QUINTA</div>
-            <div class="text-black font-medium mt-1">08h00 - 12h00</div>
+          <div class="p-4 bg-white rounded-xl">
+            <div class="font-semibold text-lab-green">QUINTA</div>
+            <div class="text-lab-tinta font-medium mt-1">08h00 - 12h00</div>
             <div class="text-zinc-600">Aulas Práticas IEG</div>
-            <div class="text-black font-medium mt-2">14h00 - 18h00</div>
+            <div class="text-lab-tinta font-medium mt-2">14h00 - 18h00</div>
             <div class="text-zinc-600">Seminários Internos</div>
           </div>
-          <div class="p-3 bg-lab-paper border border-lab-border rounded-[2px]">
-            <div class="font-mono font-semibold text-lab-green">SEXTA</div>
-            <div class="text-black font-medium mt-1">08h00 - 12h00</div>
+          <div class="p-4 bg-white rounded-xl">
+            <div class="font-semibold text-lab-green">SEXTA</div>
+            <div class="text-lab-tinta font-medium mt-1">08h00 - 12h00</div>
             <div class="text-zinc-600">Oficinas &amp; Extensão</div>
-            <div class="text-black font-medium mt-2">14h00 - 18h00</div>
+            <div class="text-lab-tinta font-medium mt-2">14h00 - 18h00</div>
             <div class="text-zinc-600">Manutenção de Cluster</div>
           </div>
         </div>
@@ -745,66 +569,65 @@
   </section>
 
   <!-- 07. Contato -->
-  <section id="contato" class="py-16 lg:py-20 bg-lab-paper">
+  <section id="contato" class="py-16 lg:py-28 escuro bg-lab-tapajos">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div class="lg:col-span-5 space-y-5">
           <div>
-            <div class="text-xs font-mono uppercase tracking-wider text-lab-green font-semibold">07 / Comunicação</div>
-            <h2 class="text-2xl sm:text-3xl font-bold text-black mt-1">Contato Institucional</h2>
+            <h2 class="titulo">Contato Institucional</h2>
           </div>
-          <p class="text-sm text-zinc-700 leading-relaxed">
+          <p class="text-[17px] text-[#e3f1f0] leading-relaxed">
             Para dúvidas sobre projetos de iniciação científica, orientação de TCC, uso das máquinas GPU ou parcerias acadêmicas, entre em contato com a coordenação do laboratório.
           </p>
 
-          <div class="space-y-3 pt-2 text-xs">
-            <div class="p-3.5 bg-white border border-lab-border rounded-[2px]">
-              <div class="font-mono text-zinc-500">ENDEREÇO</div>
-              <div id="contactAddressBox" class="text-black font-medium mt-0.5">Bloco 26, Unidade Tapajós, UFOPA, Santarém, PA</div>
+          <div class="text-[15px]">
+            <div class="py-4 border-t border-white/25">
+              <div class="text-[#eef7f6]">Endereço</div>
+              <div id="contactAddressBox" class="text-white text-lg font-semibold">Bloco 26, Unidade Tapajós, UFOPA, Santarém, PA</div>
             </div>
-            <div class="p-3.5 bg-white border border-lab-border rounded-[2px]">
-              <div class="font-mono text-zinc-500">VINCULAÇÃO</div>
-              <div class="text-black font-medium mt-0.5">Programa de Ciência e Tecnologia (PC&amp;T) / IEG</div>
+            <div class="py-4 border-t border-white/25">
+              <div class="text-[#eef7f6]">Vinculação</div>
+              <div class="text-white text-lg font-semibold">Programa de Ciência e Tecnologia (PC&amp;T) / IEG</div>
             </div>
-            <div class="p-3.5 bg-white border border-lab-border rounded-[2px] flex items-center justify-between">
+            <div class="py-4 border-t border-white/25 flex items-center justify-between">
               <div>
-                <div class="font-mono text-zinc-500">INSTAGRAM OFICIAL</div>
-                <div class="text-black font-medium mt-0.5">@labmc.ufopa</div>
+                <div class="text-[#eef7f6]">Instagram oficial</div>
+                <div class="text-white text-lg font-semibold">@labmc.ufopa</div>
               </div>
-              <a href="https://www.instagram.com/labmc.ufopa" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-lab-green text-white font-mono rounded-[2px]">
+              <a href="https://www.instagram.com/labmc.ufopa" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 bg-lab-ocre text-lab-tinta font-semibold rounded-lg">
                 Acessar
               </a>
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-7 bg-white border border-lab-border p-6 sm:p-8 rounded-[2px]">
-          <h3 class="text-base font-bold text-black mb-4">Enviar Mensagem à Coordenação</h3>
+        <div class="lg:col-span-7 bg-white text-zinc-700 p-6 sm:p-10 rounded-2xl surge claro">
+          <h3 class="text-2xl font-bold text-lab-tinta mb-6" style="font-stretch:112%">Enviar Mensagem à Coordenação</h3>
           <form onsubmit="handleContactSubmit(event)" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="ctNome" class="block text-xs font-medium text-black mb-1">Nome</label>
-                <input id="ctNome" maxlength="200" type="text" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
+                <label for="ctNome" class="block text-sm font-medium text-lab-tinta mb-1">Nome</label>
+                <input id="ctNome" maxlength="200" type="text" required class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
               </div>
               <div>
-                <label for="ctEmail" class="block text-xs font-medium text-black mb-1">E-mail Institucional</label>
-                <input id="ctEmail" maxlength="254" type="email" required placeholder="nome@discente.ufopa.edu.br" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
+                <label for="ctEmail" class="block text-sm font-medium text-lab-tinta mb-1">E-mail Institucional</label>
+                <input id="ctEmail" maxlength="254" type="email" required placeholder="nome@discente.ufopa.edu.br" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
               </div>
             </div>
             <div>
-              <label for="ctAssunto" class="block text-xs font-medium text-black mb-1">Assunto</label>
-              <input id="ctAssunto" maxlength="200" type="text" required placeholder="Ex: Iniciação Científica / Uso de GPU / Monitoria" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
+              <label for="ctAssunto" class="block text-sm font-medium text-lab-tinta mb-1">Assunto</label>
+              <input id="ctAssunto" maxlength="200" type="text" required placeholder="Ex: Iniciação Científica / Uso de GPU / Monitoria" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green">
             </div>
             <div>
-              <label for="ctMensagem" class="block text-xs font-medium text-black mb-1">Mensagem</label>
-              <textarea id="ctMensagem" maxlength="5000" rows="4" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green"></textarea>
+              <label for="ctMensagem" class="block text-sm font-medium text-lab-tinta mb-1">Mensagem</label>
+              <textarea id="ctMensagem" maxlength="5000" rows="4" required class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green"></textarea>
             </div>
-            <p class="text-[11px] text-zinc-500">Seus dados são usados somente pela coordenação do LabMC para responder esta mensagem.</p>
-            <button id="ctSubmitBtn" type="submit" class="px-5 py-2.5 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px] transition-colors">
+            <p class="text-[13px] text-zinc-600">Seus dados são usados somente pela coordenação do LabMC para responder esta mensagem.</p>
+            <button id="ctSubmitBtn" type="submit" class="px-5 py-2.5 bg-lab-green hover:bg-lab-greenDark text-white text-sm font-medium rounded-lg transition-colors">
               Enviar Mensagem
             </button>
           </form>
-          <div role="status"><div id="contactFeedback" class="hidden mt-4 p-3 bg-lab-greenLight border border-lab-greenBorder text-lab-green text-xs font-mono rounded-[2px]"></div></div>
+          <div role="status"><div id="contactFeedback" class="hidden mt-4 p-3 bg-lab-greenLight border border-lab-greenBorder text-lab-green text-sm rounded-lg"></div></div>
         </div>
       </div>
     </div>
@@ -813,39 +636,39 @@
   </main>
 
   <!-- Rodapé -->
-  <footer class="bg-black text-white border-t border-zinc-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+  <footer class="escuro bg-lab-tinta text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <div class="bg-white px-3 py-1.5 rounded-[2px]">
+        <div class="bg-white px-3 py-1.5 rounded-lg">
           <img src="/static/assets/logo.webp" alt="LabMC UFOPA" class="h-10 w-auto object-contain" />
         </div>
         <div>
           <div class="font-bold text-sm tracking-tight text-white">Laboratório de Modelagem Computacional</div>
-          <p class="text-xs text-zinc-400 mt-1">
+          <p class="text-sm text-[#b9d3cf] mt-1">
             Programa de Ciência e Tecnologia (PC&amp;T) • Instituto de Engenharia e Geociências (IEG) • UFOPA
           </p>
         </div>
       </div>
-      <div class="flex flex-col sm:items-end gap-1.5 text-xs font-mono text-zinc-400">
+      <div class="flex flex-col sm:items-end gap-1.5 text-sm text-[#b9d3cf]">
         <span>Bloco 26, Unidade Tapajós • Santarém, PA</span>
       </div>
     </div>
   </footer>
 
   <!-- Modal Detalhes -->
-  <dialog id="infoModal" aria-labelledby="modalTitle" aria-describedby="modalBody" class="m-auto bg-white border border-black max-w-lg w-[calc(100%-2rem)] p-6 rounded-[2px] shadow-xl backdrop:bg-black/60">
+  <dialog id="infoModal" aria-labelledby="modalTitle" aria-describedby="modalBody" class="m-auto bg-white border border-lab-tinta/20 max-w-lg w-[calc(100%-2rem)] p-6 rounded-lg shadow-xl backdrop:bg-black/60">
     <div class="flex items-start justify-between gap-4 pb-3 border-b border-lab-border">
       <div>
-        <div id="modalTag" class="text-[11px] font-mono text-lab-green font-semibold uppercase">INFORMAÇÃO</div>
-        <h2 id="modalTitle" class="text-base font-bold text-black mt-0.5">Título</h2>
+        <div id="modalTag" class="text-[13px] text-lab-green font-semibold">INFORMAÇÃO</div>
+        <h2 id="modalTitle" class="text-base font-bold text-lab-tinta mt-0.5">Título</h2>
       </div>
-      <button type="button" onclick="closeInfoModal()" aria-label="Fechar" class="p-1 text-zinc-600 hover:text-black">
+      <button type="button" onclick="closeInfoModal()" aria-label="Fechar" class="p-1 text-zinc-600 hover:text-lab-tinta">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
       </button>
     </div>
     <p id="modalBody" class="text-sm text-zinc-700 leading-relaxed mt-4"></p>
     <div class="mt-6 pt-3 border-t border-lab-border flex justify-end">
-      <button onclick="closeInfoModal()" class="px-4 py-1.5 bg-lab-green text-white text-xs font-medium rounded-[2px]">
+      <button onclick="closeInfoModal()" class="px-4 py-1.5 bg-lab-green text-white text-sm font-medium rounded-lg">
         Fechar
       </button>
     </div>
@@ -853,68 +676,69 @@
 
   <!-- Assistente Virtual com Identidade Visual Própria -->
   <div class="fixed bottom-5 right-5 z-40">
-    <div id="chatWindow" role="dialog" aria-label="Assistente LabMC" class="hidden mb-3 w-[calc(100vw-2.5rem)] max-w-[390px] bg-white border border-black rounded-[2px] shadow-2xl overflow-hidden flex flex-col">
+    <div id="chatWindow" role="dialog" aria-label="Assistente LabMC" class="hidden mb-3 w-[calc(100vw-2.5rem)] max-w-[390px] bg-white border border-lab-tinta/20 rounded-lg shadow-2xl overflow-hidden flex flex-col">
       <!-- 2. Cabeçalho com Avatar -->
       <div class="bg-lab-green text-white px-3.5 py-2.5 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <img src="/static/assets/assistente.webp" alt="" class="w-8 h-8 rounded-full object-cover border border-white/40 bg-black shrink-0" />
           <div>
-            <div class="text-xs font-bold leading-none">Assistente LabMC</div>
-            <div id="chatModeBadge" class="text-[10px] font-mono text-zinc-100 mt-0.5">Online • Assistente Institucional</div>
+            <div class="text-sm font-bold leading-none">Assistente LabMC</div>
+            <div id="chatModeBadge" class="text-[13px] text-zinc-100 mt-0.5">Online • Assistente Institucional</div>
           </div>
         </div>
         <div class="flex items-center gap-1">
-          <button onclick="clearChatHistory()" title="Limpar conversa" aria-label="Limpar conversa" class="p-1 hover:bg-lab-greenDark rounded-[2px] text-white/90 hover:text-white">
+          <button onclick="clearChatHistory()" title="Limpar conversa" aria-label="Limpar conversa" class="p-1 hover:bg-lab-greenDark rounded-lg text-white/90 hover:text-white">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
           </button>
-          <button onclick="toggleChat()" title="Fechar" aria-label="Fechar assistente" class="p-1 hover:bg-lab-greenDark rounded-[2px]">
+          <button onclick="toggleChat()" title="Fechar" aria-label="Fechar assistente" class="p-1 hover:bg-lab-greenDark rounded-lg">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
           </button>
         </div>
       </div>
 
       <!-- 3. Área de Mensagens com Boas-vindas Animadas -->
-      <div id="chatMessages" role="log" aria-label="Conversa" tabindex="0" class="p-4 h-80 overflow-y-auto space-y-3 bg-lab-paper chat-scroll text-xs">
-        <div class="bg-white border border-lab-border p-3.5 rounded-[2px] text-zinc-800 leading-relaxed flex items-center gap-3">
+      <div id="chatMessages" role="log" aria-label="Conversa" tabindex="0" class="p-4 h-80 overflow-y-auto space-y-3 bg-lab-paper chat-scroll text-sm">
+        <div class="bg-white border border-lab-border p-3.5 rounded-lg text-zinc-800 leading-relaxed flex items-center gap-3">
           <img src="/static/assets/assistente-acenando.webp" loading="lazy" alt="" class="w-16 h-20 object-contain shrink-0" />
           <div>
-            Olá! Sou o assistente virtual do <strong class="text-black">LabMC (UFOPA)</strong>. Posso ajudar com dúvidas sobre o Bloco 26, solicitação de máquinas (PC/GPU) ou espaço para eventos/aulas, editais e conceitos de CFD e CUDA.
+            Olá! Sou o assistente virtual do <strong class="text-lab-tinta">LabMC (UFOPA)</strong>. Posso ajudar com dúvidas sobre o Bloco 26, solicitação de máquinas (PC/GPU) ou espaço para eventos/aulas, editais e conceitos de CFD e CUDA.
           </div>
         </div>
       </div>
 
       <!-- Sugestões Rápidas -->
       <div class="px-3 py-2 bg-white border-t border-lab-border flex flex-wrap gap-1.5">
-        <button onclick="sendQuickQuestion('Como funciona o laboratório?')" class="px-2 py-1 text-[11px] bg-lab-paper hover:bg-lab-greenLight hover:text-lab-green border border-lab-border rounded-[2px] text-zinc-700 transition-colors">
+        <button onclick="sendQuickQuestion('Como funciona o laboratório?')" class="px-2 py-1 text-[13px] bg-lab-paper hover:bg-lab-greenLight hover:text-lab-green border border-lab-border rounded-lg text-zinc-700 transition-colors">
           Como funciona o lab?
         </button>
-        <button onclick="sendQuickQuestion('Como solicitar máquina PC ou espaço?')" class="px-2 py-1 text-[11px] bg-lab-paper hover:bg-lab-greenLight hover:text-lab-green border border-lab-border rounded-[2px] text-zinc-700 transition-colors">
+        <button onclick="sendQuickQuestion('Como solicitar máquina PC ou espaço?')" class="px-2 py-1 text-[13px] bg-lab-paper hover:bg-lab-greenLight hover:text-lab-green border border-lab-border rounded-lg text-zinc-700 transition-colors">
           Solicitar PC / Espaço
         </button>
-        <button onclick="sendQuickQuestion('Equipamentos e GPUs CUDA')" class="px-2 py-1 text-[11px] bg-lab-paper hover:bg-lab-greenLight hover:text-lab-green border border-lab-border rounded-[2px] text-zinc-700 transition-colors">
+        <button onclick="sendQuickQuestion('Equipamentos e GPUs CUDA')" class="px-2 py-1 text-[13px] bg-lab-paper hover:bg-lab-greenLight hover:text-lab-green border border-lab-border rounded-lg text-zinc-700 transition-colors">
           Equipamentos CUDA
         </button>
-        <button onclick="sendQuickQuestion('Edital de monitoria')" class="px-2 py-1 text-[11px] bg-lab-paper hover:bg-lab-greenLight hover:text-lab-green border border-lab-border rounded-[2px] text-zinc-700 transition-colors">
+        <button onclick="sendQuickQuestion('Edital de monitoria')" class="px-2 py-1 text-[13px] bg-lab-paper hover:bg-lab-greenLight hover:text-lab-green border border-lab-border rounded-lg text-zinc-700 transition-colors">
           Monitoria
         </button>
       </div>
 
       <!-- Campo de Envio -->
       <form onsubmit="handleChatSubmit(event)" class="p-2.5 bg-white border-t border-lab-border flex gap-2">
-        <input id="chatInput" type="text" aria-label="Sua pergunta" maxlength="2000" placeholder="Digite sua dúvida sobre o LabMC..." class="flex-1 px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs text-black focus:outline-none focus:border-lab-green" autocomplete="off" />
-        <button id="chatSendBtn" type="submit" class="px-3.5 py-2 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px] transition-colors shrink-0">
+        <input id="chatInput" type="text" aria-label="Sua pergunta" maxlength="2000" placeholder="Digite sua dúvida sobre o LabMC..." class="flex-1 px-3 py-2 bg-white border border-lab-borderStrong rounded-lg text-sm text-lab-tinta focus:outline-none focus:border-lab-green" autocomplete="off" />
+        <button id="chatSendBtn" type="submit" class="px-3.5 py-2 bg-lab-green hover:bg-lab-greenDark text-white text-sm font-medium rounded-lg transition-colors shrink-0">
           Enviar
         </button>
       </form>
     </div>
 
     <!-- 1. Botão Flutuante (Launcher) com Avatar do Robô -->
-    <button onclick="toggleChat()" id="chatLauncher" aria-expanded="false" aria-controls="chatWindow" class="ml-auto flex items-center gap-2.5 pl-2 pr-4 py-2 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-full shadow-lg border border-black/15 transition-transform hover:scale-[1.02]">
+    <button onclick="toggleChat()" id="chatLauncher" aria-expanded="false" aria-controls="chatWindow" class="ml-auto flex items-center gap-2.5 p-2 sm:pr-4 bg-lab-green hover:bg-lab-greenDark text-white text-sm font-medium rounded-full shadow-lg border border-lab-tinta/20/15 transition-transform hover:scale-[1.02]">
       <img src="/static/assets/assistente.webp" alt="" class="w-8 h-8 rounded-full object-cover bg-black border border-white/40" />
-      <span>Assistente LabMC</span>
+      <span class="sr-only sm:not-sr-only">Assistente LabMC</span>
     </button>
   </div>
 
+  <script src="/static/js/site.js" data-cenas="/static/js/cenas3d.js"></script>
   <script>
 
     /* =====================================================================
@@ -1116,12 +940,10 @@
       const grid = document.getElementById('teamGrid');
       const filtered = filter === 'todos' ? teamData : teamData.filter(m => m.category === filter);
       grid.innerHTML = filtered.map(member => `
-        <div class="bg-white border border-lab-border p-4 rounded-[2px] flex flex-col justify-between">
-          <div>
-            <div class="text-[11px] font-mono text-lab-green font-medium uppercase">${escapeHtml(member.role)}</div>
-            <h4 class="text-sm font-bold text-black mt-1">${escapeHtml(member.name)}</h4>
-          </div>
-          <p class="text-xs text-zinc-600 mt-3 pt-3 border-t border-lab-border">${escapeHtml(member.area)}</p>
+        <div class="py-6 border-b border-lab-borderStrong">
+          <h3 class="text-lg font-bold text-lab-tinta leading-snug">${escapeHtml(member.name)}</h3>
+          <p class="text-[15px] text-lab-green font-semibold mt-1">${escapeHtml(member.role)}</p>
+          <p class="text-[15px] text-zinc-600 mt-2">${escapeHtml(member.area)}</p>
         </div>
       `).join('');
     }
@@ -1133,23 +955,29 @@
       });
       event.target.classList.remove('bg-white', 'text-zinc-700', 'border', 'border-lab-border');
       event.target.classList.add('bg-lab-green', 'text-white');
-      renderTeam(category);
+      transitar(() => renderTeam(category));
+    }
+
+    // Imagem 3D de cada linha de atuação (as mesmas cenas da bancada do início).
+    function cenaDoProjeto(proj) {
+      if (/ensino/i.test(proj.tag)) return '/static/assets/3d/viga.webp';
+      return { cuda: '/static/assets/3d/gpu.webp', ml: '/static/assets/3d/dados.webp' }[proj.category] || '/static/assets/3d/rio.webp';
     }
 
     function renderProjects(filter = 'todos') {
       const grid = document.getElementById('projectsGrid');
       const filtered = filter === 'todos' ? projectsData : projectsData.filter(p => p.category === filter);
       grid.innerHTML = filtered.map(proj => `
-        <div class="border border-lab-border p-6 rounded-[2px] bg-lab-paper flex flex-col justify-between">
-          <div>
-            <div class="text-[11px] font-mono text-lab-green font-semibold">${escapeHtml(proj.tag)}</div>
-            <h3 class="text-base font-bold text-black mt-1.5 leading-snug">${escapeHtml(proj.title)}</h3>
-            <p class="text-xs text-zinc-600 mt-2.5 leading-relaxed">${escapeHtml(proj.summary)}</p>
+        <article data-inclina class="bg-white text-zinc-700 rounded-2xl">
+          <div class="vista h-48 sm:h-60 rounded-t-2xl"><img src="${cenaDoProjeto(proj)}" alt="" loading="lazy" width="1600" height="760" /></div>
+          <div class="corpo p-6 sm:p-7">
+            <h3 class="text-xl font-bold text-lab-tinta leading-snug">${escapeHtml(proj.title)}</h3>
+            <p class="mt-3 text-[15px] leading-relaxed">${escapeHtml(proj.summary)}</p>
+            <ul class="flex flex-wrap gap-x-4 gap-y-1 mt-5 text-[15px] font-semibold text-lab-green">
+              ${(proj.tools || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+            </ul>
           </div>
-          <div class="flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-lab-border">
-            ${(proj.tools || []).map(t => `<span class="px-2 py-0.5 bg-white border border-lab-border text-[11px] font-mono text-zinc-700 rounded-[2px]">${escapeHtml(t)}</span>`).join('')}
-          </div>
-        </div>
+        </article>
       `).join('');
     }
 
@@ -1160,7 +988,7 @@
       });
       event.target.classList.remove('bg-lab-paper', 'text-zinc-700', 'border', 'border-lab-border');
       event.target.classList.add('bg-lab-green', 'text-white');
-      renderProjects(category);
+      transitar(() => renderProjects(category));
     }
 
     function renderPublications() {
@@ -1173,22 +1001,19 @@
       );
 
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="p-6 text-xs text-zinc-500 font-mono">Nenhum registro encontrado para "${escapeHtml(query)}".</div>`;
+        list.innerHTML = `<div class="p-6 text-sm text-zinc-600">Nenhum registro encontrado para "${escapeHtml(query)}".</div>`;
         return;
       }
 
       list.innerHTML = filtered.map(pub => `
-        <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-lab-paper transition-colors">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2 text-[11px] font-mono">
-              <span class="text-lab-green font-semibold">${escapeHtml(pub.year)}</span>
-              <span class="text-zinc-400">•</span>
-              <span class="text-zinc-600 uppercase">${escapeHtml(pub.type)}</span>
-            </div>
-            <h3 class="text-sm font-bold text-black">${escapeHtml(pub.title)}</h3>
-            <div class="text-xs text-zinc-600">${escapeHtml(pub.authors)} (${escapeHtml(pub.venue)})</div>
+        <div class="surge group py-6 grid sm:grid-cols-[7rem_1fr_auto] gap-x-6 gap-y-3 items-start">
+          <div class="numero text-3xl text-lab-tapajos">${escapeHtml(pub.year)}</div>
+          <div>
+            <h3 class="text-lg font-bold text-lab-tinta leading-snug">${escapeHtml(pub.title)}</h3>
+            <div class="text-[15px] text-zinc-600 mt-1">${escapeHtml(pub.authors)} (${escapeHtml(pub.venue)})</div>
+            <div class="text-[15px] text-lab-green font-semibold mt-1">${escapeHtml(pub.type)}</div>
           </div>
-          <button onclick="copyCitation(${publicationsData.indexOf(pub)})" class="shrink-0 px-3 py-1.5 bg-white hover:bg-lab-surface border border-lab-borderStrong text-[11px] font-mono text-black rounded-[2px] transition-colors">
+          <button onclick="copyCitation(${publicationsData.indexOf(pub)})" class="shrink-0 px-3 py-1.5 bg-white hover:bg-lab-surface border border-lab-borderStrong text-[13px] text-lab-tinta rounded-lg transition-colors">
             Copiar Citação
           </button>
         </div>
@@ -1200,21 +1025,21 @@
       if (!grid || documentsData.length === 0) return;
 
       grid.innerHTML = documentsData.map((doc, idx) => `
-        <div class="border border-lab-border p-6 rounded-[2px] flex flex-col justify-between bg-lab-paper">
+        <div class="p-7 rounded-2xl flex flex-col justify-between bg-white">
           <div>
-            <div class="text-[11px] font-mono text-lab-green font-semibold mb-2">${escapeHtml(doc.tag)}</div>
-            <h3 class="text-base font-bold text-black">${escapeHtml(doc.titulo)}</h3>
-            <p class="text-xs text-zinc-600 mt-2 leading-relaxed">${escapeHtml(doc.descricao)}</p>
+            <div class="text-[13px] text-lab-green font-semibold mb-2">${escapeHtml(doc.tag)}</div>
+            <h3 class="text-xl font-bold text-lab-tinta leading-snug">${escapeHtml(doc.titulo)}</h3>
+            <p class="text-sm text-zinc-600 mt-2 leading-relaxed">${escapeHtml(doc.descricao)}</p>
           </div>
           <div class="mt-6 flex gap-2">
-            <button onclick="openDocModal(${idx})" class="flex-1 py-2 px-3 bg-white hover:bg-lab-surface border border-lab-borderStrong text-xs font-mono font-medium text-black rounded-[2px] flex items-center justify-between transition-colors">
+            <button onclick="openDocModal(${idx})" class="flex-1 py-2 px-3 bg-white hover:bg-lab-surface border border-lab-borderStrong text-sm font-medium text-lab-tinta rounded-lg flex items-center justify-between transition-colors">
               <span>Resumo</span>
               <svg class="w-3.5 h-3.5 text-lab-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>
             </button>
-            ${doc.disponivel ? `<a href="${escapeHtml(doc.arquivo_pdf)}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-mono font-medium rounded-[2px] flex items-center gap-1 transition-colors" title="Baixar PDF">
+            ${doc.disponivel ? `<a href="${escapeHtml(doc.arquivo_pdf)}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-lab-green hover:bg-lab-greenDark text-white text-sm font-medium rounded-lg flex items-center gap-1 transition-colors" title="Baixar PDF">
               <span>PDF</span>
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
-            </a>` : `<span class="py-2 px-3 bg-lab-surface border border-lab-border text-zinc-600 text-xs font-mono rounded-[2px]">PDF em breve</span>`}
+            </a>` : `<span class="py-2 px-3 bg-lab-surface border border-lab-border text-zinc-600 text-sm rounded-lg">PDF em breve</span>`}
           </div>
         </div>
       `).join('');
@@ -1225,16 +1050,16 @@
       if (!grid || eventsData.length === 0) return;
 
       grid.innerHTML = eventsData.map((ev, idx) => `
-        <article class="border border-lab-border p-6 rounded-[2px] flex flex-col justify-between bg-lab-paper">
+        <article class="p-7 rounded-2xl flex flex-col justify-between bg-white transition-transform duration-300 hover:-translate-y-1.5">
           <div>
-            <div class="flex items-center justify-between text-[11px] font-mono mb-3">
-              <span class="px-2 py-0.5 ${ev.badge_dark ? 'bg-black' : 'bg-lab-green'} text-white rounded-[2px]">${escapeHtml(ev.badge)}</span>
-              <span class="text-zinc-500">${escapeHtml(ev.local)}</span>
+            <div class="flex items-center justify-between text-[13px] mb-3">
+              <span class="px-2 py-0.5 ${ev.badge_dark ? 'bg-lab-tinta' : 'bg-lab-green'} text-white rounded-lg">${escapeHtml(ev.badge)}</span>
+              <span class="text-zinc-600">${escapeHtml(ev.local)}</span>
             </div>
-            <h3 class="text-base font-bold text-black">${escapeHtml(ev.titulo)}</h3>
-            <p class="text-xs text-zinc-600 mt-2 leading-relaxed">${escapeHtml(ev.descricao)}</p>
+            <h3 class="text-xl font-bold text-lab-tinta leading-snug">${escapeHtml(ev.titulo)}</h3>
+            <p class="text-sm text-zinc-600 mt-2 leading-relaxed">${escapeHtml(ev.descricao)}</p>
           </div>
-          <button onclick="openEventModal(${idx})" class="mt-5 text-xs font-mono font-medium text-lab-green hover:underline inline-flex items-center gap-1">
+          <button onclick="openEventModal(${idx})" class="mt-5 text-sm font-medium text-lab-green hover:underline inline-flex items-center gap-1">
             <span>${escapeHtml(ev.cta)}</span>
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
           </button>
@@ -1246,16 +1071,16 @@
       const container = document.getElementById('approvedBookingsList');
       if (!container) return;
       if (!Array.isArray(list) || list.length === 0) {
-        container.innerHTML = '<div class="p-3 text-zinc-500 font-mono">Nenhum agendamento extra confirmado no momento.</div>';
+        container.innerHTML = '<div class="p-3 text-zinc-600">Nenhum agendamento extra confirmado no momento.</div>';
         return;
       }
       container.innerHTML = list.map(b => `
         <div class="p-3 bg-lab-paper">
-          <div class="flex items-center justify-between font-mono text-[11px]">
+          <div class="flex items-center justify-between text-[13px]">
             <span class="text-lab-green font-semibold">${escapeHtml(b.data_desejada)} • ${escapeHtml(b.horario_inicio)}-${escapeHtml(b.horario_fim)}</span>
-            <span class="text-zinc-500 uppercase">${b.tipo_solicitacao === 'maquina' ? 'MÁQUINA (PC)' : 'ESPAÇO LAB'}</span>
+            <span class="text-zinc-600">${b.tipo_solicitacao === 'maquina' ? 'MÁQUINA (PC)' : 'ESPAÇO LAB'}</span>
           </div>
-          <div class="font-medium text-black mt-0.5">${escapeHtml(b.recurso_ou_finalidade)}</div>
+          <div class="font-medium text-lab-tinta mt-0.5">${escapeHtml(b.recurso_ou_finalidade)}</div>
         </div>
       `).join('');
     }
@@ -1292,10 +1117,10 @@
           if (tbody) {
             tbody.innerHTML = data.infraestrutura.map(item => `
               <tr class="hover:bg-lab-paper">
-                <td class="py-4 px-4 font-semibold text-black">${escapeHtml(item.recurso)}</td>
+                <td class="py-4 px-4 font-semibold text-lab-tinta">${escapeHtml(item.recurso)}</td>
                 <td class="py-4 px-4 text-zinc-700">${escapeHtml(item.especificacao)}</td>
                 <td class="py-4 px-4 text-zinc-600 hidden md:table-cell">${escapeHtml(item.aplicacao)}</td>
-                <td class="py-4 px-4 text-right font-mono text-xs text-lab-green font-medium">${escapeHtml(item.status)}</td>
+                <td class="py-4 px-4 text-right text-sm text-lab-green font-medium">${escapeHtml(item.status)}</td>
               </tr>
             `).join('');
           }
@@ -1305,11 +1130,11 @@
           const ag = document.getElementById('agendaGrid');
           if (ag) {
             ag.innerHTML = data.agenda.map(d => `
-              <div class="p-3 bg-lab-paper border border-lab-border rounded-[2px]">
-                <div class="font-mono font-semibold text-lab-green">${escapeHtml(d.dia)}</div>
-                <div class="text-black font-medium mt-1">${escapeHtml(d.manha_horario)}</div>
+              <div class="p-4 bg-white rounded-xl">
+                <div class="font-semibold text-lab-green">${escapeHtml(d.dia)}</div>
+                <div class="text-lab-tinta font-medium mt-1">${escapeHtml(d.manha_horario)}</div>
                 <div class="text-zinc-600">${escapeHtml(d.manha_atividade)}</div>
-                <div class="text-black font-medium mt-2">${escapeHtml(d.tarde_horario)}</div>
+                <div class="text-lab-tinta font-medium mt-2">${escapeHtml(d.tarde_horario)}</div>
                 <div class="text-zinc-600">${escapeHtml(d.tarde_atividade)}</div>
               </div>
             `).join('');
@@ -1335,6 +1160,7 @@
           eventsData = data.eventos;
         }
 
+        if (Array.isArray(data.reservas?.maquinas)) atualizarPostos(data.reservas.maquinas);
         renderTeam();
         renderProjects();
         renderPublications();
@@ -1369,6 +1195,7 @@
       document.querySelectorAll('.infra-panel').forEach(panel => panel.classList.add('hidden'));
       const activePanel = document.getElementById(`panel-${tabName}`);
       if (activePanel) activePanel.classList.remove('hidden');
+      sincronizarSelecao();
     }
 
     function selectBookingType(tipo) {
@@ -1413,7 +1240,7 @@
       } catch (err) {
         if (pedido !== calPedido) return;
         calendario = null;
-        grade.innerHTML = `<p class="py-6 text-center text-xs text-red-700">${escapeHtml(err instanceof TypeError ? 'Não foi possível carregar os horários.' : err.message)}</p>`;
+        grade.innerHTML = `<p class="py-6 text-center text-sm text-red-700">${escapeHtml(err instanceof TypeError ? 'Não foi possível carregar os horários.' : err.message)}</p>`;
       }
     }
 
@@ -1463,7 +1290,7 @@
         const faixa = dia.faixas[f];
         const vagas = vagasNaFaixa(faixa);
         const quando = `${nomes[d]} ${curta(dia.data)}, ${faixa.inicio} às ${faixa.fim}`;
-        const base = 'w-full h-7 text-[11px] rounded-[2px] border ';
+        const base = 'w-full h-7 text-[13px] rounded-lg border ';
         if (!vagas) {
           const [texto, descricao] = {
             passado: ['–', 'horário encerrado'],
@@ -1483,12 +1310,12 @@
       const grade = document.getElementById('calGrade');
       grade.innerHTML = `
         <table class="w-full table-fixed">
-          <thead><tr class="text-[11px] font-mono text-zinc-600">
+          <thead><tr class="text-[13px] text-zinc-600">
             <th class="w-10 sm:w-12"><span class="sr-only">Horário</span></th>
             ${dias.map((dia, d) => `<th scope="col" class="pb-1 font-medium">${nomes[d]}<br>${curta(dia.data)}</th>`).join('')}
           </tr></thead>
           <tbody>
-            ${dias[0].faixas.map((faixa, f) => `<tr><th scope="row" class="text-[11px] font-mono font-normal text-zinc-600 text-left">${faixa.inicio}</th>${dias.map((dia, d) => celula(dia, d, f)).join('')}</tr>`).join('')}
+            ${dias[0].faixas.map((faixa, f) => `<tr><th scope="row" class="text-[13px] font-normal text-zinc-600 text-left">${faixa.inicio}</th>${dias.map((dia, d) => celula(dia, d, f)).join('')}</tr>`).join('')}
           </tbody>
         </table>`;
       if (foco) grade.querySelector(`[data-dia="${foco.dia}"][data-faixa="${foco.faixa}"]`)?.focus({ preventScroll: true });
@@ -1560,7 +1387,7 @@
           return;
         }
         const data = await res.json();
-        fb.innerHTML = `Solicitação registrada! Guarde seu protocolo de acompanhamento: <strong class="underline text-black">${escapeHtml(data.protocolo)}</strong> (Status atual: PENDENTE DE APROVAÇÃO).`;
+        fb.innerHTML = `Solicitação registrada! Guarde seu protocolo de acompanhamento: <strong class="underline text-lab-tinta">${escapeHtml(data.protocolo)}</strong> (Status atual: PENDENTE DE APROVAÇÃO).`;
         fb.classList.remove('hidden');
         e.target.reset();
         selectBookingType(tipo);
@@ -1580,16 +1407,16 @@
       const box = document.getElementById('bkLookupResult');
       if (!q) return;
 
-      box.innerHTML = '<div class="text-zinc-500 font-mono">Consultando...</div>';
+      box.innerHTML = '<div class="text-zinc-600">Consultando...</div>';
       try {
         const res = await fetch(`/api/bookings/status/${encodeURIComponent(q)}`);
         if (!res.ok) {
-          box.innerHTML = `<div class="text-red-700 font-mono">${escapeHtml(await mensagemDeErro(res, 'Erro ao consultar status.'))}</div>`;
+          box.innerHTML = `<div class="text-red-700">${escapeHtml(await mensagemDeErro(res, 'Erro ao consultar status.'))}</div>`;
           return;
         }
         const data = await res.json();
         if (!data.results || data.results.length === 0) {
-          box.innerHTML = '<div class="p-2.5 bg-lab-paper border border-lab-border text-zinc-600 font-mono">Nenhum registro encontrado para este protocolo.</div>';
+          box.innerHTML = '<div class="p-2.5 bg-lab-paper border border-lab-border text-zinc-600">Nenhum registro encontrado para este protocolo.</div>';
           return;
         }
         box.innerHTML = data.results.map(r => {
@@ -1597,19 +1424,19 @@
           if (r.status === 'APROVADO') color = 'text-lab-green bg-lab-greenLight border-lab-greenBorder';
           if (r.status === 'RECUSADO') color = 'text-red-700 bg-red-50 border-red-200';
           return `
-            <div class="p-3 bg-lab-paper border border-lab-border rounded-[2px] space-y-1">
-              <div class="flex items-center justify-between font-mono">
-                <span class="font-bold text-black">${escapeHtml(r.protocolo)}</span>
-                <span class="px-2 py-0.5 border rounded-[2px] font-semibold ${color}">${escapeHtml(r.status)}</span>
+            <div class="p-3 bg-lab-paper border border-lab-border rounded-lg space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-lab-tinta">${escapeHtml(r.protocolo)}</span>
+                <span class="px-2 py-0.5 border rounded-lg font-semibold ${color}">${escapeHtml(r.status)}</span>
               </div>
-              <div class="font-medium text-black">${escapeHtml(r.recurso_ou_finalidade)}</div>
-              <div class="text-zinc-600 font-mono">Data: ${escapeHtml(r.data_desejada)} (${escapeHtml(r.horario_inicio)} - ${escapeHtml(r.horario_fim)})</div>
+              <div class="font-medium text-lab-tinta">${escapeHtml(r.recurso_ou_finalidade)}</div>
+              <div class="text-zinc-600">Data: ${escapeHtml(r.data_desejada)} (${escapeHtml(r.horario_inicio)} - ${escapeHtml(r.horario_fim)})</div>
               ${r.observacao_admin ? `<div class="text-zinc-700 pt-1 border-t border-lab-border"><strong>Parecer Coordenação:</strong> ${escapeHtml(r.observacao_admin)}</div>` : ''}
             </div>
           `;
         }).join('');
       } catch (err) {
-        box.innerHTML = '<div class="text-red-700 font-mono">Erro ao consultar status.</div>';
+        box.innerHTML = '<div class="text-red-700">Erro ao consultar status.</div>';
       }
     }
 
@@ -1697,10 +1524,10 @@
       chatHistory.length = 0;
       const box = document.getElementById('chatMessages');
       box.innerHTML = `
-        <div class="bg-white border border-lab-border p-3.5 rounded-[2px] text-zinc-800 leading-relaxed flex items-center gap-3">
+        <div class="bg-white border border-lab-border p-3.5 rounded-lg text-zinc-800 leading-relaxed flex items-center gap-3">
           <img src="/static/assets/assistente-acenando.webp" loading="lazy" alt="" class="w-16 h-20 object-contain shrink-0" />
           <div>
-            Histórico reiniciado. Como posso auxiliar com informações sobre o <strong class="text-black">LabMC (UFOPA)</strong> ou temas técnicos de modelagem computacional?
+            Histórico reiniciado. Como posso auxiliar com informações sobre o <strong class="text-lab-tinta">LabMC (UFOPA)</strong> ou temas técnicos de modelagem computacional?
           </div>
         </div>
       `;
@@ -1728,9 +1555,9 @@
 
     function formatAssistantText(rawText) {
       let safe = escapeHtml(rawText);
-      safe = safe.replace(/```([\s\S]*?)```/g, '<pre class="my-2 p-2.5 bg-zinc-900 text-zinc-100 font-mono text-[11px] rounded-[2px] overflow-x-auto">$1</pre>');
-      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 bg-lab-surface border border-lab-border font-mono text-[11px] text-black rounded-[2px]">$1</code>');
-      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-black">$1</strong>');
+      safe = safe.replace(/```([\s\S]*?)```/g, '<pre class="my-2 p-2.5 bg-zinc-900 text-zinc-100 text-[13px] rounded-lg overflow-x-auto">$1</pre>');
+      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 bg-lab-surface border border-lab-border text-[13px] text-lab-tinta rounded-lg">$1</code>');
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-lab-tinta">$1</strong>');
       safe = safe.replace(/\n/g, '<br>');
       return safe;
     }
@@ -1741,10 +1568,10 @@
       const div = document.createElement('div');
 
       if (sender === 'user') {
-        div.className = 'ml-8 bg-lab-green text-white p-3 rounded-[2px] leading-relaxed';
+        div.className = 'ml-8 bg-lab-green text-white p-3 rounded-lg leading-relaxed';
         div.textContent = text;
       } else {
-        div.className = 'mr-3 bg-white border border-lab-border p-3 rounded-[2px] text-zinc-800 leading-relaxed space-y-2';
+        div.className = 'mr-3 bg-white border border-lab-border p-3 rounded-lg text-zinc-800 leading-relaxed space-y-2';
         let html = `
           <div class="flex items-start gap-2.5">
             <img src="/static/assets/assistente.webp" alt="" class="w-6 h-6 rounded-full object-cover bg-black shrink-0 mt-0.5" />
@@ -1752,10 +1579,10 @@
           </div>
         `;
         if (meta && meta.actionLabel && meta.actionHref) {
-          html += `<div class="pl-8"><a href="${meta.actionHref}" onclick="toggleChat()" class="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-lab-green hover:underline">${escapeHtml(meta.actionLabel)} →</a></div>`;
+          html += `<div class="pl-8"><a href="${meta.actionHref}" onclick="toggleChat()" class="inline-flex items-center gap-1 text-[13px] font-medium text-lab-green hover:underline">${escapeHtml(meta.actionLabel)} →</a></div>`;
         }
         if (meta && meta.source) {
-          html += `<div class="pl-8 pt-1.5 border-t border-lab-border text-[10px] font-mono text-zinc-600">Fonte: ${escapeHtml(meta.source)}</div>`;
+          html += `<div class="pl-8 pt-1.5 border-t border-lab-border text-[13px] text-zinc-600">Fonte: ${escapeHtml(meta.source)}</div>`;
         }
         div.innerHTML = html;
       }
@@ -1770,14 +1597,14 @@
       const id = 'typing-' + Date.now();
       const div = document.createElement('div');
       div.id = id;
-      div.className = 'mr-8 bg-white border border-lab-border p-2.5 rounded-[2px] flex items-center gap-2.5';
+      div.className = 'mr-8 bg-white border border-lab-border p-2.5 rounded-lg flex items-center gap-2.5';
       div.innerHTML = `
         <img src="/static/assets/assistente-acenando.webp" loading="lazy" alt="" class="w-8 h-9 object-contain shrink-0" />
         <div class="flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 bg-lab-green rounded-full typing-dot"></span>
           <span class="w-1.5 h-1.5 bg-lab-green rounded-full typing-dot"></span>
           <span class="w-1.5 h-1.5 bg-lab-green rounded-full typing-dot"></span>
-          <span class="text-[11px] font-mono text-zinc-500 ml-1">Analisando...</span>
+          <span class="text-[13px] text-zinc-600 ml-1">Analisando...</span>
         </div>
       `;
       box.appendChild(div);
@@ -2019,232 +1846,65 @@
     }
 
     /* =====================================================================
-       BANCADA NUMÉRICA INTERATIVA (MOUSE + TOUCH MOBILE)
+       CENAS 3D (static/js/site.js carrega; static-src/3d contém as cenas)
        ===================================================================== */
-    const canvas = document.getElementById('labCanvas');
-    const ctx = canvas.getContext('2d');
-    let simMode = 'cfd';
-    let width, height;
-    let pointer = { x: -999, y: -999, active: false };
+    const TEXTOS_CENA = {
+      rio: 'Encontro das águas do Tapajós e do Amazonas. As ondas são calculadas agora, no seu navegador. Toque na água para guiar o barco.',
+      gpu: 'Cada bloco é uma tarefa, e a GPU faz centenas ao mesmo tempo. Toque para disparar um cálculo.',
+      viga: 'Viga presa em uma ponta: as cores quentes mostram onde a tensão é maior. Mova o ponteiro para deslocar a carga.',
+      dados: 'Descida do gradiente: cada esfera procura o ponto de menor erro, como um modelo que aprende. Toque para soltar uma.'
+    };
+    const bancada = ligarCena(document.getElementById('palcoRio'), 'rio');
 
-    function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      width = canvas.width = rect.width;
-      height = canvas.height = rect.height;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    canvas.addEventListener('mousemove', e => {
-      const rect = canvas.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
-      pointer.active = true;
-    });
-    canvas.addEventListener('mouseleave', () => { pointer.active = false; });
-
-    function updatePointerFromTouch(e) {
-      if (e.touches && e.touches.length > 0) {
-        const rect = canvas.getBoundingClientRect();
-        pointer.x = e.touches[0].clientX - rect.left;
-        pointer.y = e.touches[0].clientY - rect.top;
-        pointer.active = true;
-      }
-    }
-
-    // Passivos: deslizar na vertical sobre a animação continua rolando a página.
-    canvas.addEventListener('touchstart', updatePointerFromTouch, { passive: true });
-    canvas.addEventListener('touchmove', updatePointerFromTouch, { passive: true });
-    canvas.addEventListener('touchcancel', () => { pointer.active = false; });
-
-    canvas.addEventListener('touchend', () => {
-      pointer.active = false;
-    });
-
-    // A animação só roda quando está visível e não foi pausada.
-    let quadro = 0;
-    let simVisivel = true;
-    let simPausada = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function atualizarBotaoPausa() {
-      document.getElementById('btn-pausa').textContent = simPausada ? 'Animar' : 'Pausar';
+    function setSimMode(modo) {
+      bancada.mostrar(modo);
+      Object.keys(TEXTOS_CENA).forEach(m => document.getElementById(`btn-${m}`).setAttribute('aria-pressed', String(m === modo)));
+      document.getElementById('simStatusText').textContent = TEXTOS_CENA[modo];
     }
 
     function alternarAnimacao() {
-      simPausada = !simPausada;
+      bancada.alternar();
       atualizarBotaoPausa();
-      if (!quadro) animateCanvas();
     }
 
-    function setSimMode(mode) {
-      simMode = mode;
-      document.querySelectorAll('.sim-btn').forEach(btn => {
-        btn.classList.remove('bg-lab-green', 'text-white');
-        btn.classList.add('bg-white', 'text-zinc-700', 'border', 'border-lab-border');
-      });
-      const active = document.getElementById(`btn-${mode}`);
-      active.classList.remove('bg-white', 'text-zinc-700', 'border', 'border-lab-border');
-      active.classList.add('bg-lab-green', 'text-white');
-
-      const status = document.getElementById('simStatusText');
-      const tel = document.getElementById('simTelemetry');
-      if (mode === 'cfd') {
-        status.textContent = 'Modo: Escoamento laminar em torno de obstáculo (mova o cursor ou toque)';
-        tel.textContent = 'NÓS: 420 | 60 FPS';
-      } else if (mode === 'cuda') {
-        status.textContent = 'Modo: Grade de threads e blocos paralelos NVIDIA CUDA';
-        tel.textContent = 'THREADS: 256 | GPU';
-      } else {
-        status.textContent = 'Modo: Malha estrutural deformável (Elementos Finitos)';
-        tel.textContent = 'MALHA: 18x10 | FEM';
-      }
-      if (!quadro) animateCanvas();
+    function atualizarBotaoPausa() {
+      document.getElementById('btn-pausa').textContent = bancada.rodando ? 'Pausar' : 'Animar';
     }
-
-    const particles = Array.from({ length: 140 }, () => ({
-      x: Math.random() * 600,
-      y: Math.random() * 340,
-      vx: 1.6 + Math.random() * 1.2,
-      vy: 0
-    }));
-
-    let time = 0;
-    function animateCanvas() {
-      time += 0.03;
-      ctx.clearRect(0, 0, width, height);
-
-      if (simMode === 'cfd') {
-        const obsX = pointer.active ? pointer.x : width * 0.42;
-        const obsY = pointer.active ? pointer.y : height * 0.5;
-        const obsR = 26;
-
-        ctx.beginPath();
-        ctx.arc(obsX, obsY, obsR, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = '#000000';
-        ctx.stroke();
-
-        particles.forEach(p => {
-          const dx = p.x - obsX;
-          const dy = p.y - obsY;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist < obsR + 38 && dist > 1) {
-            const force = (obsR + 38 - dist) / (obsR + 38);
-            p.vy += (dy / dist) * force * 0.85;
-            p.vx += (dx / dist) * force * 0.25;
-          }
-
-          p.vx += (2.1 - p.vx) * 0.05;
-          p.vy *= 0.92;
-          p.x += p.vx;
-          p.y += p.vy;
-
-          if (p.x > width) {
-            p.x = 0;
-            p.y = Math.random() * height;
-          }
-          if (p.y < 0) p.y = height;
-          if (p.y > height) p.y = 0;
-
-          ctx.beginPath();
-          ctx.moveTo(p.x - p.vx * 4, p.y - p.vy * 4);
-          ctx.lineTo(p.x, p.y);
-          ctx.strokeStyle = dist < obsR + 55 ? '#38761d' : '#52525b';
-          ctx.lineWidth = dist < obsR + 55 ? 1.6 : 1;
-          ctx.stroke();
-        });
-      } else if (simMode === 'cuda') {
-        const cols = 16;
-        const rows = 9;
-        const padX = 36;
-        const padY = 32;
-        const cellW = (width - padX * 2) / cols;
-        const cellH = (height - padY * 2) / rows;
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const x = padX + c * cellW + 3;
-            const y = padY + r * cellH + 3;
-            const w = cellW - 6;
-            const h = cellH - 6;
-            const cx = x + w / 2;
-            const cy = y + h / 2;
-
-            const dist = pointer.active ? Math.hypot(cx - pointer.x, cy - pointer.y) : 999;
-            const wave = Math.sin(time * 2 - (c * 0.4 + r * 0.3)) > 0.65;
-            const active = dist < 75 || wave;
-
-            ctx.fillStyle = active ? '#38761d' : '#ffffff';
-            ctx.fillRect(x, y, w, h);
-            ctx.strokeStyle = active ? '#2b5c16' : '#d4d4d8';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(x, y, w, h);
-          }
-        }
-      } else if (simMode === 'mesh') {
-        const cols = 16;
-        const rows = 9;
-        const stepX = width / (cols - 1);
-        const stepY = height / (rows - 1);
-        const pts = [];
-
-        for (let r = 0; r < rows; r++) {
-          pts[r] = [];
-          for (let c = 0; c < cols; c++) {
-            let bx = c * stepX;
-            let by = r * stepY;
-            const waveY = Math.sin(time + c * 0.45) * 5;
-            by += waveY;
-
-            if (pointer.active && r > 0 && r < rows - 1 && c > 0 && c < cols - 1) {
-              const dx = bx - pointer.x;
-              const dy = by - pointer.y;
-              const dist = Math.hypot(dx, dy);
-              if (dist < 90) {
-                const push = (90 - dist) / 90;
-                bx += (dx / (dist || 1)) * push * 18;
-                by += (dy / (dist || 1)) * push * 18;
-              }
-            }
-            pts[r][c] = { x: bx, y: by };
-          }
-        }
-
-        ctx.strokeStyle = '#a1a1aa';
-        ctx.lineWidth = 1;
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            if (c < cols - 1) {
-              ctx.beginPath();
-              ctx.moveTo(pts[r][c].x, pts[r][c].y);
-              ctx.lineTo(pts[r][c + 1].x, pts[r][c + 1].y);
-              ctx.stroke();
-            }
-            if (r < rows - 1) {
-              ctx.beginPath();
-              ctx.moveTo(pts[r][c].x, pts[r][c].y);
-              ctx.lineTo(pts[r + 1][c].x, pts[r + 1][c].y);
-              ctx.stroke();
-            }
-            ctx.fillStyle = '#38761d';
-            ctx.fillRect(pts[r][c].x - 2, pts[r][c].y - 2, 4, 4);
-          }
-        }
-      }
-
-      quadro = simVisivel && !simPausada ? requestAnimationFrame(animateCanvas) : 0;
-    }
+    document.getElementById('simStatusText').textContent = TEXTOS_CENA.rio;
     atualizarBotaoPausa();
-    animateCanvas();
 
-    new IntersectionObserver(([entrada]) => {
-      simVisivel = entrada.isIntersecting;
-      if (simVisivel && !quadro) animateCanvas();
-    }).observe(canvas);
-    window.addEventListener('resize', () => { if (!quadro) animateCanvas(); });
+    // Sala em 3D: a lista ao lado destaca os postos e vice-versa.
+    const FILTRO_POSTO = { gpu: /GPU/i, cfd: /CFD/i, bancada: /Bancada/i };
+    const sala = ligarCena(document.getElementById('palcoSala'), 'sala', {
+      aoAbrir: palco => palco.cena.escolher(reservarPosto)
+    });
+    document.querySelectorAll('[data-posto]').forEach(item => {
+      const destacar = sim => sala.palco?.cena.destacar(sim ? item.dataset.posto : null);
+      item.addEventListener('pointerenter', () => destacar(true));
+      item.addEventListener('pointerleave', () => destacar(false));
+      item.addEventListener('focusin', () => destacar(true));
+      item.addEventListener('focusout', () => destacar(false));
+    });
+
+    function reservarPosto(tipo) {
+      switchInfraTab('agendamento');
+      selectBookingType('maquina');
+      const select = document.getElementById('bkRecursoMaquina');
+      const opcao = [...select.options].find(o => FILTRO_POSTO[tipo].test(o.value));
+      if (opcao) select.value = opcao.value;
+      desenharCalendario();
+      sincronizarSelecao();
+      document.getElementById('bookingForm').scrollIntoView({ block: 'center' });
+      document.getElementById('bkNome').focus({ preventScroll: true });
+    }
+
+    function atualizarPostos(maquinas) {
+      document.getElementById('totalMaquinas').textContent = maquinas.reduce((s, m) => s + Number(m.quantidade || 0), 0);
+      document.querySelectorAll('[data-posto]').forEach(item => {
+        const m = maquinas.find(x => FILTRO_POSTO[item.dataset.posto].test(x.nome));
+        if (m) item.querySelector('[data-quantidade]').textContent = m.quantidade;
+      });
+    }
 
     const menuBtn = document.getElementById('mobileMenuBtn');
     const menu = document.getElementById('mobileMenu');
@@ -2267,7 +1927,7 @@
 
     // Informa ao leitor de tela qual opção de cada grupo está selecionada.
     function sincronizarSelecao() {
-      document.querySelectorAll('.infra-tab, .bk-type-btn, .team-filter, .proj-filter, .sim-btn').forEach(btn => {
+      document.querySelectorAll('.infra-tab, .bk-type-btn, .team-filter, .proj-filter').forEach(btn => {
         btn.setAttribute('aria-pressed', String(btn.classList.contains('bg-lab-green')));
       });
     }

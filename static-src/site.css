@@ -1,3 +1,106 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Identidade das páginas públicas. O painel usa só o Tailwind acima. */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: 0.28s; }
+
+.site { font-size: 16px; line-height: 1.6; }
+.site :focus-visible { outline: 3px solid #38761d !important; outline-offset: 3px !important; }
+.site .escuro :focus-visible { outline-color: #ecc27f !important; }
+
+/* Títulos largos, na mesma família do texto */
+.titulo {
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.25rem);
+  font-stretch: 116%;
+  font-weight: 720;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  color: #0b2a2c;
+  text-wrap: balance;
+}
+.escuro .titulo { color: #fff; }
+.numero { font-stretch: 120%; font-weight: 720; letter-spacing: -0.02em; line-height: 1; }
+
+/* Menu */
+.nav-link { position: relative; padding-block: 6px; }
+.nav-link::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: #c98a3a; transform: scaleX(0); transform-origin: left; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nav-link:hover::after, .nav-link.ativo::after, .nav-link[aria-current]::after { transform: scaleX(1); }
+.nav-link.ativo { color: #0b2a2c; }
+#navbar { view-transition-name: menu; transition: box-shadow 0.3s; }
+#navbar.nav-scrolled { box-shadow: 0 8px 30px -18px rgba(11, 42, 44, 0.5); }
+.logo { mix-blend-mode: multiply; transition: transform 0.3s; }
+.logo:hover { transform: scale(1.04); }
+
+/* Abertura da página */
+.inicio { background: linear-gradient(#fff 0%, #f1f7f5 34%, #dcebea 62%); overflow: clip; }
+.inicio h1 {
+  font-size: clamp(2.35rem, 1.2rem + 4.1vw, 4.5rem);
+  font-stretch: 122%; font-weight: 760; line-height: 0.98; letter-spacing: -0.025em; color: #0b2a2c;
+}
+.inicio h1 span { display: block; overflow: clip; overflow-clip-margin: 0.25em; }
+@media (prefers-reduced-motion: no-preference) {
+  .inicio h1 span > span { animation: sobe 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .inicio h1 span:nth-child(2) > span { animation-delay: 0.08s; }
+  .inicio h1 span:nth-child(3) > span { animation-delay: 0.16s; }
+}
+@keyframes sobe { from { transform: translateY(105%); } }
+
+/* Área das cenas 3D: a imagem fica por baixo até o canvas assumir */
+.palco { position: relative; overflow: hidden; }
+.palco canvas, .palco img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.palco img { object-fit: cover; object-position: 50% 100%; }
+.palco canvas { opacity: 0; transition: opacity 0.35s; touch-action: pan-y; }
+.palco.pronto canvas { opacity: 1; }
+.palco.pronto img { opacity: 0; transition: opacity 0.35s; }
+.palco-rio { height: clamp(330px, 49vh, 620px); margin-top: -16px; }
+.palco-sala { height: clamp(300px, 38vw, 500px); background: linear-gradient(#f1f7f5, #d8e9e7); border-radius: 14px; cursor: grab; }
+.palco-robo { height: clamp(320px, 48vw, 620px); cursor: grab; }
+
+/* Seletor de cenas e demais grupos de opções */
+.seletor { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 10px; background: rgba(255, 255, 255, 0.1); }
+.seletor button { min-height: 40px; padding: 0 16px; border-radius: 7px; font-size: 15px; font-weight: 600; color: #dcebea; transition: background 0.2s, color 0.2s; }
+.seletor button:hover { background: rgba(255, 255, 255, 0.12); }
+.seletor button[aria-pressed='true'] { background: #ecc27f; color: #0b2a2c; }
+
+/* Cartões com perspectiva */
+.cena-cartoes { perspective: 1400px; }
+[data-inclina] {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+}
+[data-inclina]:hover { box-shadow: 0 30px 50px -28px rgba(0, 0, 0, 0.55); }
+[data-inclina] > .corpo { transform: translateZ(28px); }
+.vista { overflow: hidden; background: linear-gradient(#f1f7f5, #cfe3e0); }
+.vista img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+:is([data-inclina], .painel):hover .vista img { transform: scale(1.06); }
+
+.posto { transition: background 0.2s, transform 0.25s; }
+.posto:is(:hover, :focus-within, .ativo) { background: #fff; transform: translateX(-6px); }
+.posto::before { content: ''; align-self: stretch; width: 6px; border-radius: 3px; background: var(--tom); flex: none; }
+
+.deslizador { width: 100%; height: 40px; accent-color: #ecc27f; cursor: pointer; }
+
+/* Entrada ao rolar: feita só com CSS, então nada depende de script para aparecer */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .surge, .surge-filhos > * { animation: surge linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    .surge-filhos > :nth-child(3n + 2) { animation-range: entry 8% entry 55%; }
+    .surge-filhos > :nth-child(3n) { animation-range: entry 16% entry 65%; }
+    /* Cartões que inclinam usam translate, para não disputar a propriedade transform. */
+    @keyframes surge { from { opacity: 0.15; translate: 0 44px; } }
+  }
+}
+
+/* Conversa */
+.chat-scroll::-webkit-scrollbar { width: 6px; }
+.chat-scroll::-webkit-scrollbar-thumb { background: #b9cbc8; border-radius: 3px; }
+.typing-dot { animation: pulsa 1.2s infinite ease-in-out; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulsa { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+[data-peex][hidden] { display: none; }

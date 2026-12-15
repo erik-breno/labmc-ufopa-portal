@@ -20,8 +20,9 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - name: Confere se o CSS compilado está atualizado
+      - name: Confere se o CSS e as cenas 3D compilados estão atualizados
         run: |
           npm ci
           npm run css
-          git diff --exit-code static/css/site.css
+          npm run 3d
+          git diff --exit-code static/css/site.css static/js/cenas3d.js
