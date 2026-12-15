@@ -182,32 +182,86 @@ def _horas(regras: Regras) -> List[tuple]:
     return faixas
 
 
+def _faixa(regras: Regras, dia: date, inicio: str, fim: str, aprovados: List[dict]) -> dict:
+    """Situação de um intervalo do dia, sem nenhum dado de quem reservou."""
+    faixa = {"inicio": inicio, "fim": fim, "situacao": "aberto", "espaco": False,
+             "maquinas": {nome: 0 for nome in regras.maquinas}}
+    fixo = _bloqueio_fixo(regras, dia, inicio, fim)
+    if _fechado(regras, dia):
+        faixa["situacao"] = "fechado"
+    elif fixo:
+        faixa.update(situacao="fixo", atividade=fixo.atividade)
+    else:
+        reservas = _no_intervalo(dia.isoformat(), inicio, fim, aprovados)
+        faixa["espaco"] = not reservas
+        if not any(r["tipo_solicitacao"] == "espaco" for r in reservas):
+            faixa["maquinas"] = {
+                nome: max(0, total - _ocupadas(nome, inicio, fim, reservas))
+                for nome, total in regras.maquinas.items()
+            }
+    return faixa
+
+
 def semana(regras: Regras, referencia: date, aprovados: List[dict], agora: datetime) -> dict:
-    """Disponibilidade de segunda a sexta, hora a hora, sem nenhum dado de quem reservou."""
+    """Disponibilidade de segunda a sexta, hora a hora, para o calendário de pedidos."""
     segunda = referencia - timedelta(days=referencia.weekday())
     dias = []
     for i in range(5):
         dia = segunda + timedelta(days=i)
-        fechado = _fechado(regras, dia)
         faixas = []
         for inicio, fim in _horas(regras):
-            faixa = {"inicio": inicio, "fim": fim, "situacao": "aberto", "espaco": False,
-                     "maquinas": {nome: 0 for nome in regras.maquinas}}
-            fixo = _bloqueio_fixo(regras, dia, inicio, fim)
             if (dia.isoformat(), inicio) <= (agora.date().isoformat(), agora.strftime("%H:%M")):
-                faixa["situacao"] = "passado"
-            elif fechado:
-                faixa["situacao"] = "fechado"
-            elif fixo:
-                faixa.update(situacao="fixo", atividade=fixo.atividade)
+                faixas.append({"inicio": inicio, "fim": fim, "situacao": "passado", "espaco": False,
+                               "maquinas": {nome: 0 for nome in regras.maquinas}})
             else:
-                reservas = _no_intervalo(dia.isoformat(), inicio, fim, aprovados)
-                faixa["espaco"] = not reservas
-                if not any(r["tipo_solicitacao"] == "espaco" for r in reservas):
-                    faixa["maquinas"] = {
-                        nome: max(0, total - _ocupadas(nome, inicio, fim, reservas))
-                        for nome, total in regras.maquinas.items()
-                    }
-            faixas.append(faixa)
-        dias.append({"data": dia.isoformat(), "fechado": fechado, "faixas": faixas})
+                faixas.append(_faixa(regras, dia, inicio, fim, aprovados))
+        dias.append({"data": dia.isoformat(), "fechado": _fechado(regras, dia), "faixas": faixas})
     return {"maquinas": regras.maquinas, "dias": dias}
+
+
+def _momento(regras: Regras, aprovados: List[dict], agora: datetime) -> dict:
+    """O que está acontecendo no laboratório neste minuto."""
+    dia, hora = agora.date(), agora.strftime("%H:%M")
+    momento = {"data": dia.isoformat(), "hora": hora, "situacao": "fechado", "atividade": None, "ate": None,
+               "maquinas": {nome: 0 for nome in regras.maquinas}}
+    if dia.weekday() > 4 or _fechado(regras, dia) or not regras.abertura <= hora < regras.fechamento:
+        return momento
+    # O minuto atual é o intervalo [hora, hora + 1 min).
+    fim = (agora + timedelta(minutes=1)).strftime("%H:%M") if hora < "23:59" else "24:00"
+    fixo = _bloqueio_fixo(regras, dia, hora, fim)
+    evento = next((r for r in _no_intervalo(dia.isoformat(), hora, fim, aprovados)
+                   if r["tipo_solicitacao"] == "espaco"), None)
+    if fixo:
+        momento.update(situacao="atividade", atividade=fixo.atividade, ate=fixo.fim)
+    elif evento:
+        momento.update(situacao="atividade", atividade="Espaço reservado", ate=evento["horario_fim"])
+    else:
+        momento.update(situacao="aberto", ate=regras.fechamento,
+                       maquinas=_faixa(regras, dia, hora, fim, aprovados)["maquinas"])
+    return momento
+
+
+def ocupacao(regras: Regras, aprovados: List[dict], agora: datetime) -> dict:
+    """Situação atual, próxima abertura, próximo horário livre e os próximos cinco dias úteis."""
+    hoje, hora = agora.date(), agora.strftime("%H:%M")
+    aprovados = [r for r in aprovados if r["data_desejada"] >= hoje.isoformat()]
+    dias, abre, proximo = [], None, None
+    for i in range(90):
+        dia = hoje + timedelta(days=i)
+        horas = [(a, b) for a, b in _horas(regras) if dia > hoje or b > hora]
+        if dia.weekday() > 4 or not horas:
+            continue
+        fechado = _fechado(regras, dia)
+        faixas = [{**_faixa(regras, dia, a, b, aprovados), "em_curso": dia == hoje and a <= hora} for a, b in horas]
+        if len(dias) < 5:
+            dias.append({"data": dia.isoformat(), "fechado": fechado, "faixas": faixas})
+        if not abre and not fechado and not faixas[0]["em_curso"]:
+            abre = {"data": dia.isoformat(), "hora": faixas[0]["inicio"]}
+        if not proximo:
+            livre = next((f for f in faixas if not f["em_curso"] and any(f["maquinas"].values())), None)
+            if livre:
+                proximo = {"data": dia.isoformat(), **{c: livre[c] for c in ("inicio", "fim", "maquinas")}}
+        if len(dias) == 5 and abre and proximo:
+            break
+    return {"agora": _momento(regras, aprovados, agora), "abre": abre, "proximo": proximo,
+            "maquinas": regras.maquinas, "dias": dias}
