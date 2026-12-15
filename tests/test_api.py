@@ -218,7 +218,7 @@ def test_robots_e_sitemap(client):
     assert "Sitemap: " in client.get("/robots.txt").text
     raiz = ElementTree.fromstring(client.get("/sitemap.xml").content)
     enderecos = [loc.text for loc in raiz.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    assert enderecos == [f"{main.SITE_URL}/", f"{main.SITE_URL}/static/docs/regimento.pdf"]
+    assert enderecos == [f"{main.SITE_URL}/", f"{main.SITE_URL}/peex", f"{main.SITE_URL}/static/docs/regimento.pdf"]
 
 
 def test_so_a_pagina_publica_e_indexada(client):
@@ -228,7 +228,7 @@ def test_so_a_pagina_publica_e_indexada(client):
     assert client.head("/").status_code == 200
 
 
-@pytest.mark.parametrize("rota", ["/", "/admin"])
+@pytest.mark.parametrize("rota", ["/", "/peex", "/admin"])
 def test_todo_campo_tem_rotulo(client, rota):
     pagina = client.get(rota).text
     rotulados = set(re.findall(r'<label[^>]*\bfor="([^"]+)"', pagina))
@@ -249,3 +249,16 @@ def test_peex_publicado_aparece_no_assistente(client, admin):
     conteudo["peex"]["visivel"] = False
     assert client.put("/api/admin/content", json=conteudo, headers=admin).status_code == 200
     assert not any(c["source"] == "Projeto PEEx" for c in main.load_knowledge_chunks())
+
+
+def test_pagina_do_peex_segue_a_visibilidade(client, admin):
+    pagina = client.get("/peex")
+    assert pagina.status_code == 200
+    assert f'<link rel="canonical" href="{main.SITE_URL}/peex" />' in pagina.text
+
+    conteudo = client.get("/api/content").json()
+    conteudo["peex"]["visivel"] = False
+    client.put("/api/admin/content", json=conteudo, headers=admin)
+    resposta = client.get("/peex", follow_redirects=False)
+    assert (resposta.status_code, resposta.headers["location"]) == (302, "/")
+    assert "/peex" not in client.get("/sitemap.xml").text

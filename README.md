@@ -16,7 +16,7 @@
 
 **Para estudantes e visitantes**
 - Apresentação do laboratório, equipe, projetos, produções acadêmicas e agenda.
-- Aba do Projeto PEEx, com atividades, edições e equipe editáveis no painel (aba 6).
+- Página do Projeto PEEx (`/peex`), com atividades, edições e equipe editáveis no painel (aba 6).
 - **Agendamento de máquinas (PCs) e do espaço físico**, com calendário de horários livres e consulta de status por protocolo.
 - **Assistente institucional com RAG:** responde dúvidas com base nos editais e documentos oficiais enviados e explica temas técnicos (CFD, OpenFOAM, CUDA, Python científico).
 
