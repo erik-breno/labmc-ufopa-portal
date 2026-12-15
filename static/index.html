@@ -853,6 +853,8 @@
     const projectsData = [
       {
         title: 'Simulação Numérica de Escoamentos em Dinâmica dos Fluidos Computacional (DFC)',
+        slug: 'simulacao-de-escoamentos',
+        cena: 'rio',
         category: 'cfd',
         tag: 'DFC / CFD',
         summary: 'Desenvolvimento e validação de modelos numéricos para escoamentos laminares e turbulentos aplicados a problemas de engenharia na região amazônica.',
@@ -860,6 +862,8 @@
       },
       {
         title: 'Aceleração de Solvers Numéricos em Arquitetura Paralela NVIDIA CUDA',
+        slug: 'solvers-em-gpu-cuda',
+        cena: 'gpu',
         category: 'cuda',
         tag: 'GPU CUDA',
         summary: 'Implementação de algoritmos paralelos em C/C++ utilizando a API CUDA da NVIDIA para redução do tempo computacional em malhas de alta densidade.',
@@ -867,6 +871,8 @@
       },
       {
         title: 'Métodos Computacionais Aplicados ao Ensino de Engenharia no PC&T',
+        slug: 'ensino-de-engenharia',
+        cena: 'viga',
         category: 'cfd',
         tag: 'ENSINO & MONITORIA',
         summary: 'Produção de roteiros práticos, códigos-fonte didáticos e suporte computacional às disciplinas de programação e cálculo numérico do IEG.',
@@ -874,6 +880,8 @@
       },
       {
         title: 'Modelagem Preditiva e Aprendizado de Máquina para Dados Científicos',
+        slug: 'aprendizado-de-maquina',
+        cena: 'dados',
         category: 'ml',
         tag: 'MACHINE LEARNING',
         summary: 'Aplicação de técnicas de aprendizado de máquina e redes neurais para análise de séries temporais ambientais e redução de ordem de modelos físicos.',
@@ -995,24 +1003,25 @@
       transitar(() => renderTeam(category));
     }
 
-    // Imagem 3D de cada linha de atuação (as mesmas cenas da bancada do início).
-    function cenaDoProjeto(proj) {
-      if (/ensino/i.test(proj.tag)) return '/static/assets/3d/viga.webp';
-      return { cuda: '/static/assets/3d/gpu.webp', ml: '/static/assets/3d/dados.webp' }[proj.category] || '/static/assets/3d/rio.webp';
-    }
+    // Imagem da cena 3D de cada projeto.
+    const IMAGEM_CENA = {
+      rio: '/static/assets/3d/rio.webp', gpu: '/static/assets/3d/gpu.webp',
+      viga: '/static/assets/3d/viga.webp', dados: '/static/assets/3d/dados.webp'
+    };
 
     function renderProjects(filter = 'todos') {
       const grid = document.getElementById('projectsGrid');
       const filtered = filter === 'todos' ? projectsData : projectsData.filter(p => p.category === filter);
       grid.innerHTML = filtered.map(proj => `
-        <article data-inclina class="bg-white text-zinc-700 rounded-2xl">
-          <div class="vista h-48 sm:h-60 rounded-t-2xl"><img src="${cenaDoProjeto(proj)}" alt="" loading="lazy" width="1600" height="760" /></div>
+        <article data-inclina class="group relative bg-white text-zinc-700 rounded-2xl">
+          <div class="vista h-48 sm:h-60 rounded-t-2xl"><img src="${IMAGEM_CENA[proj.cena] || IMAGEM_CENA.rio}" alt="" loading="lazy" width="1600" height="760" /></div>
           <div class="corpo p-6 sm:p-7">
-            <h3 class="text-xl font-bold text-lab-tinta leading-snug">${escapeHtml(proj.title)}</h3>
+            <h3 class="text-xl font-bold text-lab-tinta leading-snug"><a href="/projetos/${encodeURIComponent(proj.slug)}" class="after:absolute after:inset-0 after:rounded-2xl group-hover:text-lab-green transition-colors">${escapeHtml(proj.title)}</a></h3>
             <p class="mt-3 text-[15px] leading-relaxed">${escapeHtml(proj.summary)}</p>
             <ul class="flex flex-wrap gap-x-4 gap-y-1 mt-5 text-[15px] font-semibold text-lab-green">
               ${(proj.tools || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}
             </ul>
+            <p aria-hidden="true" class="mt-5 text-[15px] font-semibold text-lab-tinta underline underline-offset-4 group-hover:text-lab-green">Conhecer o projeto</p>
           </div>
         </article>
       `).join('');
@@ -1885,12 +1894,6 @@
     /* =====================================================================
        CENAS 3D (static/js/site.js carrega; static-src/3d contém as cenas)
        ===================================================================== */
-    const TEXTOS_CENA = {
-      rio: 'Encontro das águas do Tapajós e do Amazonas. As ondas são calculadas agora, no seu navegador. Toque na água para guiar o barco.',
-      gpu: 'Cada bloco é uma tarefa, e a GPU faz centenas ao mesmo tempo. Toque para disparar um cálculo.',
-      viga: 'Viga presa em uma ponta: as cores quentes mostram onde a tensão é maior. Mova o ponteiro para deslocar a carga.',
-      dados: 'Descida do gradiente: cada esfera procura o ponto de menor erro, como um modelo que aprende. Toque para soltar uma.'
-    };
     const bancada = ligarCena(document.getElementById('palcoRio'), 'rio');
 
     function setSimMode(modo) {
