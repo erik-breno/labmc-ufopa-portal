@@ -7,6 +7,18 @@
   <link rel="icon" type="image/png" href="/static/assets/favicon.png" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/site.css" />
+  <meta name="robots" content="noindex" />
+  <style>
+    /* Foco visível para quem navega pelo teclado */
+    :focus-visible {
+      outline: 3px solid #38761d !important;
+      outline-offset: 2px !important;
+    }
+    .bg-black :focus-visible,
+    .bg-lab-green :focus-visible {
+      outline-color: #ffffff !important;
+    }
+  </style>
 </head>
 <body class="bg-lab-paper text-black font-sans antialiased">
 
@@ -35,14 +47,14 @@
 
       <form onsubmit="handleAdminLogin(event)" class="mt-6 space-y-4">
         <div>
-          <label class="block text-xs font-medium mb-1">Senha Administrativa</label>
+          <label for="adminPasswordInput" class="block text-xs font-medium mb-1">Senha Administrativa</label>
           <input id="adminPasswordInput" type="password" required placeholder="••••••••" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm focus:outline-none focus:border-lab-green" />
         </div>
         <button type="submit" class="w-full py-2.5 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px] transition-colors">
           Entrar no Painel
         </button>
       </form>
-      <div id="loginError" class="hidden mt-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-mono rounded-[2px]"></div>
+      <div id="loginError" role="alert" class="hidden mt-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-mono rounded-[2px]"></div>
     </div>
   </main>
 
@@ -63,7 +75,7 @@
     </div>
 
     <!-- Toast Global de Feedback -->
-    <div id="globalToast" class="hidden p-3 bg-lab-greenLight border border-lab-greenBorder text-lab-green text-xs font-mono rounded-[2px]"></div>
+    <div id="globalToast" role="status" class="hidden p-3 bg-lab-greenLight border border-lab-greenBorder text-lab-green text-xs font-mono rounded-[2px]"></div>
 
     <!-- Navegação por Abas -->
     <div class="flex flex-wrap gap-1.5 border-b border-lab-border pb-3">
@@ -87,21 +99,21 @@
 
         <form onsubmit="handleDocUpload(event)" class="space-y-3">
           <div>
-            <label class="block text-xs font-medium mb-1">Arquivo Oficial (.pdf, .md, .txt)</label>
+            <label for="docFile" class="block text-xs font-medium mb-1">Arquivo Oficial (.pdf, .md, .txt)</label>
             <input id="docFile" type="file" accept=".pdf,.md,.txt" required class="w-full text-xs text-zinc-700 file:mr-3 file:py-2 file:px-3 file:rounded-[2px] file:border-0 file:text-xs file:font-mono file:bg-lab-surface file:text-black border border-lab-borderStrong rounded-[2px] p-1" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium mb-1">Título no Portal</label>
+              <label for="docTitle" class="block text-xs font-medium mb-1">Título no Portal</label>
               <input id="docTitle" type="text" placeholder="Ex: Edital Monitoria 2026.2" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Categoria</label>
+              <label for="docTag" class="block text-xs font-medium mb-1">Categoria</label>
               <input id="docTag" type="text" value="EDITAL / NORMA" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs font-mono" />
             </div>
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Resumo Curto</label>
+            <label for="docDesc" class="block text-xs font-medium mb-1">Resumo Curto</label>
             <textarea id="docDesc" rows="2" placeholder="Descrição exibida na aba Regimento & Manuais..." class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs"></textarea>
           </div>
           <label class="flex items-center gap-2 text-xs text-zinc-700 cursor-pointer">
@@ -129,7 +141,7 @@
         <form onsubmit="handleEventCreate(event)" class="space-y-3">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium mb-1">Selo (Badge)</label>
+              <label for="evBadge" class="block text-xs font-medium mb-1">Selo (Badge)</label>
               <select id="evBadge" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs">
                 <option value="SELEÇÃO">SELEÇÃO</option>
                 <option value="EXTENSÃO">EXTENSÃO</option>
@@ -138,20 +150,20 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Local / Modalidade</label>
+              <label for="evLocal" class="block text-xs font-medium mb-1">Local / Modalidade</label>
               <input id="evLocal" type="text" required placeholder="Ex: BLOCO 26 ou ONLINE" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
             </div>
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Título</label>
+            <label for="evTitle" class="block text-xs font-medium mb-1">Título</label>
             <input id="evTitle" type="text" required placeholder="Ex: Seleção de Monitores Voluntários 2026" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Descrição no Card</label>
+            <label for="evDesc" class="block text-xs font-medium mb-1">Descrição no Card</label>
             <textarea id="evDesc" rows="2" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs"></textarea>
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Detalhes Completos (Ementa / Prazos / Requisitos)</label>
+            <label for="evDetails" class="block text-xs font-medium mb-1">Detalhes Completos (Ementa / Prazos / Requisitos)</label>
             <textarea id="evDetails" rows="2" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs"></textarea>
           </div>
           <button type="submit" class="px-4 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded-[2px]">
@@ -179,28 +191,28 @@
 
         <form onsubmit="saveCoordAndInst(event)" class="space-y-3">
           <div>
-            <label class="block text-xs font-medium mb-1">Nome do Coordenador(a)</label>
+            <label for="editCoordNome" class="block text-xs font-medium mb-1">Nome do Coordenador(a)</label>
             <input id="editCoordNome" type="text" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Cargo / Título</label>
+            <label for="editCoordCargo" class="block text-xs font-medium mb-1">Cargo / Título</label>
             <input id="editCoordCargo" type="text" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Descrição / Linhas da Coordenação</label>
+            <label for="editCoordDesc" class="block text-xs font-medium mb-1">Descrição / Linhas da Coordenação</label>
             <textarea id="editCoordDesc" rows="3" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs"></textarea>
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Link Currículo Lattes</label>
+            <label for="editCoordLattes" class="block text-xs font-medium mb-1">Link Currículo Lattes</label>
             <input id="editCoordLattes" type="url" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
           </div>
           <hr class="border-lab-border" />
           <div>
-            <label class="block text-xs font-medium mb-1">Horário Geral de Funcionamento</label>
+            <label for="editInstHorario" class="block text-xs font-medium mb-1">Horário Geral de Funcionamento</label>
             <input id="editInstHorario" type="text" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs font-mono" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Localização Física</label>
+            <label for="editInstLocal" class="block text-xs font-medium mb-1">Localização Física</label>
             <input id="editInstLocal" type="text" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
           </div>
           <button type="submit" class="px-4 py-2 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px]">
@@ -219,11 +231,11 @@
         <form onsubmit="addTeamMember(event)" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium mb-1">Nome Completo ou Grupo</label>
+              <label for="teamName" class="block text-xs font-medium mb-1">Nome Completo ou Grupo</label>
               <input id="teamName" type="text" required placeholder="Ex: João Silva (Monitor PC&T)" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Categoria de Filtro</label>
+              <label for="teamCategory" class="block text-xs font-medium mb-1">Categoria de Filtro</label>
               <select id="teamCategory" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs">
                 <option value="pesquisadores">Pesquisadores</option>
                 <option value="tecnicos">Técnicos</option>
@@ -235,11 +247,11 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium mb-1">Função / Vínculo</label>
+              <label for="teamRole" class="block text-xs font-medium mb-1">Função / Vínculo</label>
               <input id="teamRole" type="text" required placeholder="Ex: Bolsista PIBIC / Graduação" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Área de Atuação</label>
+              <label for="teamArea" class="block text-xs font-medium mb-1">Área de Atuação</label>
               <input id="teamArea" type="text" required placeholder="Ex: Simulação CFD e OpenFOAM" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
             </div>
           </div>
@@ -268,12 +280,12 @@
 
         <form onsubmit="addProject(event)" class="space-y-3">
           <div>
-            <label class="block text-xs font-medium mb-1">Título do Projeto</label>
+            <label for="projTitle" class="block text-xs font-medium mb-1">Título do Projeto</label>
             <input id="projTitle" type="text" required placeholder="Ex: Modelagem Hidrodinâmica no Rio Tapajós" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium mb-1">Filtro</label>
+              <label for="projCategory" class="block text-xs font-medium mb-1">Filtro</label>
               <select id="projCategory" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs">
                 <option value="cfd">CFD / Fluidos</option>
                 <option value="cuda">NVIDIA CUDA</option>
@@ -281,16 +293,16 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Etiqueta (Tag)</label>
+              <label for="projTag" class="block text-xs font-medium mb-1">Etiqueta (Tag)</label>
               <input id="projTag" type="text" required placeholder="Ex: DFC / CFD" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs font-mono" />
             </div>
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Resumo do Projeto</label>
+            <label for="projSummary" class="block text-xs font-medium mb-1">Resumo do Projeto</label>
             <textarea id="projSummary" rows="2" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs"></textarea>
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Ferramentas / Tecnologias (separadas por vírgula)</label>
+            <label for="projTools" class="block text-xs font-medium mb-1">Ferramentas / Tecnologias (separadas por vírgula)</label>
             <input id="projTools" type="text" required placeholder="Ex: OpenFOAM, Python, CUDA" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs font-mono" />
           </div>
           <button type="submit" class="px-4 py-2 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px]">
@@ -314,11 +326,11 @@
         <form onsubmit="addPublication(event)" class="space-y-3">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium mb-1">Ano</label>
+              <label for="pubYear" class="block text-xs font-medium mb-1">Ano</label>
               <input id="pubYear" type="text" required value="2026" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs font-mono" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Tipo de Produção</label>
+              <label for="pubType" class="block text-xs font-medium mb-1">Tipo de Produção</label>
               <select id="pubType" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs">
                 <option value="Artigo em Periódico">Artigo em Periódico</option>
                 <option value="Trabalho em Evento">Trabalho em Evento</option>
@@ -329,15 +341,15 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Título Completo</label>
+            <label for="pubTitle" class="block text-xs font-medium mb-1">Título Completo</label>
             <input id="pubTitle" type="text" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Autores (Formato citação)</label>
+            <label for="pubAuthors" class="block text-xs font-medium mb-1">Autores (Formato citação)</label>
             <input id="pubAuthors" type="text" required placeholder="Ex: GÓES, J. F.; SILVA, A. B." class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Revista, Evento ou Instituição</label>
+            <label for="pubVenue" class="block text-xs font-medium mb-1">Revista, Evento ou Instituição</label>
             <input id="pubVenue" type="text" required placeholder="Ex: Instituto de Engenharia e Geociências, UFOPA" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
           </div>
           <button type="submit" class="px-4 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded-[2px]">
@@ -366,11 +378,11 @@
         <form onsubmit="addInfraItem(event)" class="space-y-3">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium mb-1">Recurso / Categoria</label>
+              <label for="infRecurso" class="block text-xs font-medium mb-1">Recurso / Categoria</label>
               <input id="infRecurso" type="text" required placeholder="Ex: Servidor GPU RTX" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Status</label>
+              <label for="infStatus" class="block text-xs font-medium mb-1">Status</label>
               <select id="infStatus" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs font-mono">
                 <option value="OPERACIONAL">OPERACIONAL</option>
                 <option value="INSTALADO">INSTALADO</option>
@@ -379,11 +391,11 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Especificação Técnica</label>
+            <label for="infSpec" class="block text-xs font-medium mb-1">Especificação Técnica</label>
             <input id="infSpec" type="text" required placeholder="Ex: Ubuntu 24.04, CUDA 12, 64GB RAM" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Aplicação Principal</label>
+            <label for="infApp" class="block text-xs font-medium mb-1">Aplicação Principal</label>
             <input id="infApp" type="text" required placeholder="Ex: Simulações paralelas e treinamento de modelos" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" />
           </div>
           <button type="submit" class="px-4 py-2 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px]">
@@ -780,10 +792,10 @@
         <div class="p-3 bg-lab-paper border border-lab-border rounded-[2px] space-y-2">
           <div class="font-mono text-xs font-bold text-lab-green">${escapeHtml(diaObj.dia)}</div>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <input type="text" data-agenda-idx="${idx}" data-field="manha_horario" value="${escapeHtml(diaObj.manha_horario)}" class="px-2 py-1 bg-white border border-lab-borderStrong rounded-[2px] font-mono" />
-            <input type="text" data-agenda-idx="${idx}" data-field="manha_atividade" value="${escapeHtml(diaObj.manha_atividade)}" class="px-2 py-1 bg-white border border-lab-borderStrong rounded-[2px]" />
-            <input type="text" data-agenda-idx="${idx}" data-field="tarde_horario" value="${escapeHtml(diaObj.tarde_horario)}" class="px-2 py-1 bg-white border border-lab-borderStrong rounded-[2px] font-mono" />
-            <input type="text" data-agenda-idx="${idx}" data-field="tarde_atividade" value="${escapeHtml(diaObj.tarde_atividade)}" class="px-2 py-1 bg-white border border-lab-borderStrong rounded-[2px]" />
+            <input type="text" data-agenda-idx="${idx}" data-field="manha_horario" aria-label="Horário da manhã, ${escapeHtml(diaObj.dia)}" value="${escapeHtml(diaObj.manha_horario)}" class="px-2 py-1 bg-white border border-lab-borderStrong rounded-[2px] font-mono" />
+            <input type="text" data-agenda-idx="${idx}" data-field="manha_atividade" aria-label="Atividade da manhã, ${escapeHtml(diaObj.dia)}" value="${escapeHtml(diaObj.manha_atividade)}" class="px-2 py-1 bg-white border border-lab-borderStrong rounded-[2px]" />
+            <input type="text" data-agenda-idx="${idx}" data-field="tarde_horario" aria-label="Horário da tarde, ${escapeHtml(diaObj.dia)}" value="${escapeHtml(diaObj.tarde_horario)}" class="px-2 py-1 bg-white border border-lab-borderStrong rounded-[2px] font-mono" />
+            <input type="text" data-agenda-idx="${idx}" data-field="tarde_atividade" aria-label="Atividade da tarde, ${escapeHtml(diaObj.dia)}" value="${escapeHtml(diaObj.tarde_atividade)}" class="px-2 py-1 bg-white border border-lab-borderStrong rounded-[2px]" />
             ${['manha', 'tarde'].map(turno => `
               <label class="flex items-center gap-2 text-zinc-700">
                 <input type="checkbox" data-agenda-idx="${idx}" data-field="${turno}_bloqueia" ${diaObj[`${turno}_bloqueia`] === false ? '' : 'checked'} class="accent-lab-green" />

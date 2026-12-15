@@ -1,4 +1,6 @@
+import json
 import re
+from xml.etree import ElementTree
 
 import pytest
 from sqlalchemy import create_engine
@@ -189,3 +191,51 @@ def test_arquivos_das_paginas_existem_e_ficam_em_cache(client, rota):
 
 def test_arquivo_sem_versao_e_revalidado(client):
     assert client.get("/static/css/site.css").headers["cache-control"] == "no-cache"
+
+
+def test_pagina_tem_metadados_para_buscadores(client, monkeypatch):
+    monkeypatch.setattr(main, "SITE_URL", "https://labmc.exemplo.br")
+    monkeypatch.setattr(main, "GOOGLE_SITE_VERIFICATION", 'abc"><script>')
+    pagina = client.get("/").text
+    assert '<link rel="canonical" href="https://labmc.exemplo.br/" />' in pagina
+    assert "onrender.com" not in pagina
+    assert 'content="abc&quot;&gt;&lt;script&gt;"' in pagina
+    [bloco] = re.findall(r'<script type="application/ld\+json">(.*?)</script>', pagina)
+    dados = json.loads(bloco)
+    assert dados["address"]["addressLocality"] == "Santarém"
+    assert dados["url"] == "https://labmc.exemplo.br/"
+
+
+def test_texto_do_painel_nao_quebra_os_dados_estruturados(client, admin):
+    conteudo = client.get("/api/content").json()
+    conteudo["institucional"]["titulo"] = "</script><script>alert(1)</script>"
+    client.put("/api/admin/content", json=conteudo, headers=admin)
+    assert "</script><script>alert(1)" not in client.get("/").text
+
+
+def test_robots_e_sitemap(client):
+    (main.DOCS_DIR / "regimento.pdf").write_bytes(b"%PDF-1.4")
+    assert "Sitemap: " in client.get("/robots.txt").text
+    raiz = ElementTree.fromstring(client.get("/sitemap.xml").content)
+    enderecos = [loc.text for loc in raiz.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+    assert enderecos == [f"{main.SITE_URL}/", f"{main.SITE_URL}/static/docs/regimento.pdf"]
+
+
+def test_so_a_pagina_publica_e_indexada(client):
+    assert "x-robots-tag" not in client.get("/").headers
+    for rota in ("/admin", "/api/content", "/docs"):
+        assert client.get(rota).headers["x-robots-tag"] == "noindex"
+    assert client.head("/").status_code == 200
+
+
+@pytest.mark.parametrize("rota", ["/", "/admin"])
+def test_todo_campo_tem_rotulo(client, rota):
+    pagina = client.get(rota).text
+    rotulados = set(re.findall(r'<label[^>]*\bfor="([^"]+)"', pagina))
+    # Campos dentro do próprio <label> já estão associados.
+    sem_labels = re.sub(r"<label(?![^>]*\bfor=).*?</label>", "", pagina, flags=re.S)
+    for campo in re.findall(r"<(?:input|select|textarea)\b[^>]*>", sem_labels):
+        if 'type="hidden"' in campo or "aria-label=" in campo:
+            continue
+        m = re.search(r'\bid="([^"]+)"', campo)
+        assert m and m.group(1) in rotulados, campo
