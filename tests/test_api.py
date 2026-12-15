@@ -239,3 +239,13 @@ def test_todo_campo_tem_rotulo(client, rota):
             continue
         m = re.search(r'\bid="([^"]+)"', campo)
         assert m and m.group(1) in rotulados, campo
+
+
+def test_peex_publicado_aparece_no_assistente(client, admin):
+    conteudo = client.get("/api/content").json()
+    assert conteudo["peex"]["visivel"] is True
+    assert any(c["source"] == "Projeto PEEx" for c in main.load_knowledge_chunks())
+
+    conteudo["peex"]["visivel"] = False
+    assert client.put("/api/admin/content", json=conteudo, headers=admin).status_code == 200
+    assert not any(c["source"] == "Projeto PEEx" for c in main.load_knowledge_chunks())

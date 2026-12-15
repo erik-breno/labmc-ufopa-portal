@@ -84,6 +84,7 @@
       <button onclick="switchAdminTab('projetos-prod')" id="tabBtn-projetos-prod" class="admin-tab px-3.5 py-2 text-xs font-medium bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">3. Projetos &amp; Produções</button>
       <button onclick="switchAdminTab('infra-agenda')" id="tabBtn-infra-agenda" class="admin-tab px-3.5 py-2 text-xs font-medium bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">4. Equipamentos &amp; Agenda</button>
       <button onclick="switchAdminTab('solicitacoes')" id="tabBtn-solicitacoes" class="admin-tab px-3.5 py-2 text-xs font-medium bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">5. Agendamentos &amp; Mensagens <span id="pendentesBadge"></span></button>
+      <button onclick="switchAdminTab('peex')" id="tabBtn-peex" class="admin-tab px-3.5 py-2 text-xs font-medium bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">6. Projeto PEEx</button>
     </div>
 
     <!-- ===================================================================
@@ -472,6 +473,63 @@
       </div>
     </section>
 
+    <!-- ===================================================================
+         ABA 6: PROJETO PEEx
+         =================================================================== -->
+    <section id="tabPanel-peex" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-6 space-y-8">
+        <div class="bg-white border border-lab-border p-6 rounded-[2px] space-y-3">
+          <h3 class="text-base font-bold">Apresentação do projeto</h3>
+          <form onsubmit="savePeex(event)" class="space-y-3">
+            <label class="flex items-center gap-2 text-xs"><input id="peexVisivel" type="checkbox" class="accent-lab-green" /><span>Mostrar a aba PEEx no site</span></label>
+            <div><label for="peexTitulo" class="block text-xs font-medium mb-1">Título do projeto</label><input id="peexTitulo" type="text" required maxlength="300" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div>
+            <div><label for="peexResumo" class="block text-xs font-medium mb-1">Resumo</label><textarea id="peexResumo" rows="6" required maxlength="3000" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs"></textarea></div>
+            <div><label for="peexEdital" class="block text-xs font-medium mb-1">Edital</label><input id="peexEdital" type="text" maxlength="300" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div>
+            <div><label for="peexSituacao" class="block text-xs font-medium mb-1">Resultado ou situação</label><input id="peexSituacao" type="text" maxlength="300" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div>
+            <div><label for="peexPublico" class="block text-xs font-medium mb-1">Onde atua</label><input id="peexPublico" type="text" maxlength="300" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div>
+            <div><label for="peexBolsas" class="block text-xs font-medium mb-1">Bolsas</label><input id="peexBolsas" type="text" maxlength="300" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div>
+            <div><label for="peexEixos" class="block text-xs font-medium mb-1">Eixos de trabalho (um por linha)</label><textarea id="peexEixos" rows="3"  class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs"></textarea></div>
+            <button type="submit" class="px-4 py-2 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px]">Salvar Apresentação</button>
+          </form>
+        </div>
+        <div class="bg-white border border-lab-border p-6 rounded-[2px] space-y-3">
+          <h3 class="text-sm font-bold">Equipe do projeto</h3>
+          <div id="peexLista-equipe" class="divide-y divide-lab-border border border-lab-border rounded-[2px] text-xs"></div>
+          <form onsubmit="addPeexItem(event, 'equipe')" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3"><div><label for="peexEquipeNome" class="block text-xs font-medium mb-1">Nome</label><input id="peexEquipeNome" type="text" required maxlength="300" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div><div><label for="peexEquipePapel" class="block text-xs font-medium mb-1">Função</label><input id="peexEquipePapel" type="text" required maxlength="300" placeholder="Ex: Vice-coordenadora" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div></div><p class="text-[11px] text-zinc-600">Só publique nomes de estudantes com autorização. Para menores de idade, a autorização é do responsável.</p>
+            <button type="submit" class="px-4 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded-[2px]">Adicionar Pessoa</button>
+          </form>
+        </div>
+      </div>
+      <div class="lg:col-span-6 space-y-8">
+        <div class="bg-white border border-lab-border p-6 rounded-[2px] space-y-3">
+          <h3 class="text-sm font-bold">Atividades</h3>
+          <div id="peexLista-atividades" class="divide-y divide-lab-border border border-lab-border rounded-[2px] text-xs"></div>
+          <form onsubmit="addPeexItem(event, 'atividades')" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3"><div><label for="peexAtivInicio" class="block text-xs font-medium mb-1">Primeiro dia</label><input id="peexAtivInicio" type="date" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div><div><label for="peexAtivFim" class="block text-xs font-medium mb-1">Último dia (opcional)</label><input id="peexAtivFim" type="date" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div></div><div><label for="peexAtivQuando" class="block text-xs font-medium mb-1">Data por extenso (opcional)</label><input id="peexAtivQuando" type="text" maxlength="100" placeholder="Ex: 25 e 27/11 e 02/12/2026" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div><div><label for="peexAtivTitulo" class="block text-xs font-medium mb-1">Título</label><input id="peexAtivTitulo" type="text" required maxlength="300" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div><div><label for="peexAtivDescricao" class="block text-xs font-medium mb-1">Descrição</label><textarea id="peexAtivDescricao" rows="2" required maxlength="1000" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs"></textarea></div><p class="text-[11px] text-zinc-600">O site separa sozinho as próximas das realizadas, pela data.</p>
+            <button type="submit" class="px-4 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded-[2px]">Adicionar Atividade</button>
+          </form>
+        </div>
+        <div class="bg-white border border-lab-border p-6 rounded-[2px] space-y-3">
+          <h3 class="text-sm font-bold">Edições do projeto</h3>
+          <div id="peexLista-edicoes" class="divide-y divide-lab-border border border-lab-border rounded-[2px] text-xs"></div>
+          <form onsubmit="addPeexItem(event, 'edicoes')" class="space-y-3">
+            <div class="grid grid-cols-4 gap-3"><div><label for="peexEdAno" class="block text-xs font-medium mb-1">Ano</label><input id="peexEdAno" type="text" required maxlength="4" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div><div class="col-span-3"><label for="peexEdTitulo" class="block text-xs font-medium mb-1">Título</label><input id="peexEdTitulo" type="text" required maxlength="300" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div></div><div><label for="peexEdDetalhe" class="block text-xs font-medium mb-1">Edital e período</label><input id="peexEdDetalhe" type="text" maxlength="300" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div>
+            <button type="submit" class="px-4 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded-[2px]">Adicionar Edição</button>
+          </form>
+        </div>
+        <div class="bg-white border border-lab-border p-6 rounded-[2px] space-y-3">
+          <h3 class="text-sm font-bold">Links</h3>
+          <div id="peexLista-links" class="divide-y divide-lab-border border border-lab-border rounded-[2px] text-xs"></div>
+          <form onsubmit="addPeexItem(event, 'links')" class="space-y-3">
+            <div><label for="peexLinkTexto" class="block text-xs font-medium mb-1">Texto do botão</label><input id="peexLinkTexto" type="text" required maxlength="100" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div><div><label for="peexLinkUrl" class="block text-xs font-medium mb-1">Endereço</label><input id="peexLinkUrl" type="url" required pattern="https?://.+" placeholder="https://" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs" /></div>
+            <button type="submit" class="px-4 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded-[2px]">Adicionar Link</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+
   </main>
 
   <script>
@@ -695,6 +753,21 @@
       await refreshSolicitacoes();
     }
 
+    // Campos do formulário PEEx: id do campo -> chave no conteúdo.
+    const CAMPOS_PEEX = {
+      peexTitulo: 'titulo', peexResumo: 'resumo', peexEdital: 'edital',
+      peexSituacao: 'situacao', peexPublico: 'publico', peexBolsas: 'bolsas'
+    };
+    const LISTAS_PEEX = {
+      equipe: { campos: { peexEquipeNome: 'nome', peexEquipePapel: 'papel' }, resumo: m => [m.papel, m.nome] },
+      atividades: {
+        campos: { peexAtivInicio: 'inicio', peexAtivFim: 'fim', peexAtivQuando: 'quando', peexAtivTitulo: 'titulo', peexAtivDescricao: 'descricao' },
+        resumo: a => [a.quando || a.inicio.split('-').reverse().join('/'), a.titulo]
+      },
+      edicoes: { campos: { peexEdAno: 'ano', peexEdTitulo: 'titulo', peexEdDetalhe: 'detalhe' }, resumo: d => [d.ano, d.titulo] },
+      links: { campos: { peexLinkTexto: 'texto', peexLinkUrl: 'url' }, resumo: l => [l.texto, l.url] }
+    };
+
     function renderAllAdminSections() {
       // Eventos
       const eventos = portalData.eventos || [];
@@ -766,6 +839,22 @@
           <button onclick="removeItem('infraestrutura', ${idx}, 'remove equipamento')" class="text-red-700 hover:underline font-mono shrink-0">Excluir</button>
         </div>
       `).join('');
+
+      // Projeto PEEx
+      const peex = portalData.peex || {};
+      document.getElementById('peexVisivel').checked = Boolean(peex.visivel);
+      for (const [id, campo] of Object.entries(CAMPOS_PEEX)) document.getElementById(id).value = peex[campo] || '';
+      document.getElementById('peexEixos').value = (peex.eixos || []).join('\n');
+      for (const [chave, item] of Object.entries(LISTAS_PEEX)) {
+        document.getElementById(`peexLista-${chave}`).innerHTML = (peex[chave] || []).map((registro, idx) => {
+          const [destaque, texto] = item.resumo(registro);
+          return `
+          <div class="p-2.5 flex items-center justify-between gap-2 bg-lab-paper">
+            <span><span class="font-mono text-lab-green">${escapeHtml(destaque)}</span> ${escapeHtml(texto)}</span>
+            <button type="button" onclick="removePeexItem('${chave}', ${idx})" class="text-red-700 hover:underline font-mono shrink-0">Excluir</button>
+          </div>`;
+        }).join('') || '<div class="p-2.5 text-zinc-600 font-mono">Nenhum item cadastrado.</div>';
+      }
 
       // Regras de reserva
       const regras = portalData.reservas || { abertura: '08:00', fechamento: '21:00', maquinas: [] };
@@ -931,6 +1020,40 @@
       });
       e.target.reset();
       await savePortalData('feat(admin): adiciona producao cientifica');
+    }
+
+    /* Handlers Aba 6 (Projeto PEEx) */
+    async function savePeex(e) {
+      e.preventDefault();
+      const anterior = portalData.peex;
+      portalData.peex = { ...anterior, visivel: document.getElementById('peexVisivel').checked };
+      for (const [id, campo] of Object.entries(CAMPOS_PEEX)) portalData.peex[campo] = document.getElementById(id).value.trim();
+      portalData.peex.eixos = document.getElementById('peexEixos').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!await savePortalData('chore(admin): atualiza projeto PEEx')) portalData.peex = anterior;
+    }
+
+    async function addPeexItem(e, chave) {
+      e.preventDefault();
+      const novo = {};
+      for (const [id, campo] of Object.entries(LISTAS_PEEX[chave].campos)) novo[campo] = document.getElementById(id).value.trim();
+      if (chave === 'atividades') {
+        novo.fim = novo.fim || novo.inicio;
+        if (novo.fim < novo.inicio) return alert('O último dia deve ser igual ou posterior ao primeiro.');
+      }
+      const anterior = portalData.peex;
+      const itens = [...((anterior || {})[chave] || []), novo];
+      if (chave === 'atividades') itens.sort((x, y) => x.inicio.localeCompare(y.inicio));
+      if (chave === 'edicoes') itens.sort((x, y) => y.ano.localeCompare(x.ano));
+      portalData.peex = { ...anterior, [chave]: itens };
+      if (await savePortalData('chore(admin): atualiza projeto PEEx')) e.target.reset();
+      else portalData.peex = anterior;
+    }
+
+    async function removePeexItem(chave, idx) {
+      if (!confirm('Excluir este item do projeto PEEx?')) return;
+      const anterior = portalData.peex;
+      portalData.peex = { ...anterior, [chave]: anterior[chave].filter((_, i) => i !== idx) };
+      if (!await savePortalData('chore(admin): atualiza projeto PEEx')) portalData.peex = anterior;
     }
 
     /* Handlers Aba 4 */

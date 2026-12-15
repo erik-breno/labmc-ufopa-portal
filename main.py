@@ -303,6 +303,18 @@ def load_knowledge_chunks() -> List[dict]:
                     "source": "Projetos de Pesquisa",
                     "text": f"Projeto ({proj.get('tag', '')}): {proj.get('title', '')}. {proj.get('summary', '')} Ferramentas: {', '.join(proj.get('tools', []))}."
                 })
+            peex = data.get("peex") or {}
+            if peex.get("visivel"):
+                equipe = "; ".join(f"{p.get('nome', '')} ({p.get('papel', '')})" for p in peex.get("equipe", []))
+                chunks.append({
+                    "source": "Projeto PEEx",
+                    "text": f"Projeto PEEx do LabMC: {peex.get('titulo', '')}. {peex.get('resumo', '')} Edital: {peex.get('edital', '')}. Situação: {peex.get('situacao', '')}. Onde atua: {peex.get('publico', '')}. Bolsas: {peex.get('bolsas', '')}. Equipe: {equipe}."
+                })
+                for at in peex.get("atividades", []):
+                    chunks.append({
+                        "source": "Projeto PEEx",
+                        "text": f"Atividade do projeto PEEx ({at.get('quando') or at.get('inicio', '')}): {at.get('titulo', '')}. {at.get('descricao', '')}"
+                    })
             for doc in data.get("documentos", []):
                 chunks.append({
                     "source": "Normas e Manuais",
