@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from sqlalchemy import create_engine
 
@@ -171,3 +173,19 @@ def test_chat_sem_chave_da_ia(client):
 def test_paginas(client):
     assert client.get("/").status_code == 200
     assert client.get("/admin").status_code == 200
+
+
+@pytest.mark.parametrize("rota", ["/", "/admin"])
+def test_arquivos_das_paginas_existem_e_ficam_em_cache(client, rota):
+    html = client.get(rota).text
+    arquivos = set(re.findall(r"/static/(?:css|assets)/[^\s\"'`)]+", html))
+    assert any("site.css" in a for a in arquivos)
+    for arquivo in arquivos:
+        assert "?v=" in arquivo
+        r = client.get(arquivo)
+        assert r.status_code == 200, arquivo
+        assert "immutable" in r.headers["cache-control"]
+
+
+def test_arquivo_sem_versao_e_revalidado(client):
+    assert client.get("/static/css/site.css").headers["cache-control"] == "no-cache"

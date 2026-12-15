@@ -1,4 +1,5 @@
 import base64
+import hashlib
 import hmac
 import json
 import logging
@@ -12,7 +13,7 @@ from typing import Annotated, Any, Dict, List, Literal, Optional
 import httpx
 from dotenv import load_dotenv
 from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 from pypdf import PdfReader
@@ -645,8 +646,34 @@ async def chat_endpoint(payload: ChatRequest, request: Request):
         raise HTTPException(status_code=500, detail="Falha interna ao processar a resposta do assistente.") from exc
 
 
+class ArquivosEstaticos(StaticFiles):
+    """Arquivos pedidos com ?v=<hash> nunca mudam; os demais são revalidados a cada visita."""
+
+    async def get_response(self, path: str, scope):
+        resposta = await super().get_response(path, scope)
+        if resposta.status_code in {200, 304}:
+            versionado = scope.get("query_string", b"").startswith(b"v=")
+            resposta.headers["Cache-Control"] = (
+                "public, max-age=31536000, immutable" if versionado else "no-cache"
+            )
+        return resposta
+
+
+def pagina(arquivo: Path) -> HTMLResponse:
+    """Serve o HTML acrescentando a versão (hash do conteúdo) aos arquivos de CSS e imagem."""
+
+    def versionar(m: re.Match) -> str:
+        alvo = STATIC_DIR / m.group(1)
+        if not alvo.is_file():
+            return m.group(0)
+        return f"{m.group(0)}?v={hashlib.sha256(alvo.read_bytes()).hexdigest()[:10]}"
+
+    html = re.sub(r"/static/((?:css|assets)/[\w.-]+)", versionar, arquivo.read_text(encoding="utf-8"))
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
+
+
 if STATIC_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    app.mount("/static", ArquivosEstaticos(directory=str(STATIC_DIR)), name="static")
 
 
 @app.get("/")
@@ -654,7 +681,7 @@ async def serve_index():
     index_file = STATIC_DIR / "index.html"
     if not index_file.exists():
         raise HTTPException(status_code=404, detail="Arquivo static/index.html não encontrado.")
-    return FileResponse(str(index_file))
+    return pagina(index_file)
 
 
 @app.get("/admin")
@@ -665,4 +692,4 @@ async def serve_admin():
     admin_file = STATIC_DIR / "admin.html"
     if not admin_file.exists():
         raise HTTPException(status_code=404, detail="Arquivo static/admin.html não encontrado.")
-    return FileResponse(str(admin_file))
+    return pagina(admin_file)
