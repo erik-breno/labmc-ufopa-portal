@@ -88,6 +88,7 @@ As imagens originais ficam em `docs/originais/`; o site usa as versões reduzida
 
 - Só pedidos aprovados ocupam horário, e o sistema recusa aprovações sem vaga.
 - A agenda semanal fixa bloqueia reservas; cada turno pode ser liberado no painel.
+- Feriados e recessos cadastrados no painel, aba 4, aparecem como "Fechado" e não aceitam reservas.
 - Reservar o espaço impede o uso avulso das máquinas no mesmo horário, e vice-versa.
 - Horário de funcionamento e quantidade de máquinas são editados no painel, aba 4.
 

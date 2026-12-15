@@ -1,6 +1,6 @@
 """Regras de disponibilidade das máquinas e do espaço do laboratório.
 
-Só pedidos APROVADOS ocupam horário. A agenda semanal fixa também bloqueia, e uma
+Só pedidos APROVADOS ocupam horário. A agenda semanal fixa e as datas fechadas também bloqueiam, e uma
 reserva do espaço inteiro (aula, evento) impede o uso avulso das máquinas, e vice-versa.
 Horários são textos "HH:MM", que podem ser comparados diretamente.
 """
@@ -19,6 +19,7 @@ PADRAO = {
         {"nome": "PC Simulação CFD (OpenFOAM / ParaView / Malhas)", "quantidade": 1},
         {"nome": "PC Bancada Linux (Python / Ciência de Dados / TCC)", "quantidade": 15},
     ],
+    "fechamentos": [],
 }
 DIAS = ("segunda", "terca", "quarta", "quinta", "sexta")
 
@@ -32,11 +33,19 @@ class Bloqueio:
 
 
 @dataclass(frozen=True)
+class Fechamento:
+    inicio: date
+    fim: date
+    motivo: str
+
+
+@dataclass(frozen=True)
 class Regras:
     abertura: str
     fechamento: str
     maquinas: Dict[str, int]
     bloqueios: List[Bloqueio]
+    fechamentos: List[Fechamento]
 
 
 def _hora(texto: str) -> str:
@@ -64,6 +73,20 @@ def _dia(nome: str) -> int:
     raise ValueError(f'Dia inválido na agenda: "{nome}".')
 
 
+def _fechamento(item: dict) -> Fechamento:
+    motivo = str(item.get("motivo") or "").strip()
+    if not motivo or len(motivo) > 100:
+        raise ValueError("Informe o motivo da data fechada (até 100 caracteres).")
+    try:
+        inicio = date.fromisoformat(item["inicio"])
+        fim = date.fromisoformat(item.get("fim") or item["inicio"])
+    except (KeyError, TypeError, ValueError):
+        raise ValueError(f'Data inválida em "{motivo}".') from None
+    if fim < inicio:
+        raise ValueError(f'Em "{motivo}", a data final deve ser igual ou posterior à inicial.')
+    return Fechamento(inicio, fim, motivo)
+
+
 def carregar_regras(conteudo: dict) -> Regras:
     """Lê as regras do conteúdo do portal. Lança ValueError se algo estiver inválido."""
     cfg = {**PADRAO, **(conteudo.get("reservas") or {})}
@@ -85,7 +108,8 @@ def carregar_regras(conteudo: dict) -> Regras:
             atividade = str(dia.get(f"{turno}_atividade") or "").strip()
             if horario and atividade and dia.get(f"{turno}_bloqueia", True):
                 bloqueios.append(Bloqueio(_dia(dia.get("dia")), *_intervalo(horario), atividade))
-    return Regras(abertura, fechamento, maquinas, bloqueios)
+    fechamentos = [_fechamento(f) for f in cfg["fechamentos"] or []]
+    return Regras(abertura, fechamento, maquinas, bloqueios, fechamentos)
 
 
 def _sobrepoe(inicio: str, fim: str, outro_inicio: str, outro_fim: str) -> bool:
@@ -112,12 +136,19 @@ def _bloqueio_fixo(regras: Regras, dia: date, inicio: str, fim: str) -> Optional
     )
 
 
+def _fechado(regras: Regras, dia: date) -> Optional[str]:
+    return next((f.motivo for f in regras.fechamentos if f.inicio <= dia <= f.fim), None)
+
+
 def motivo_indisponivel(regras: Regras, pedido: dict, aprovados: List[dict]) -> Optional[str]:
     """Explica por que o pedido não cabe na agenda, ou devolve None se couber."""
     dia = date.fromisoformat(pedido["data_desejada"])
     inicio, fim = pedido["horario_inicio"], pedido["horario_fim"]
     if dia.weekday() > 4:
         return "O laboratório funciona de segunda a sexta-feira."
+    fechado = _fechado(regras, dia)
+    if fechado:
+        return f"O laboratório estará fechado nesta data: {fechado}."
     if inicio < regras.abertura or fim > regras.fechamento:
         return f"O laboratório funciona das {regras.abertura} às {regras.fechamento}."
     fixo = _bloqueio_fixo(regras, dia, inicio, fim)
@@ -157,6 +188,7 @@ def semana(regras: Regras, referencia: date, aprovados: List[dict], agora: datet
     dias = []
     for i in range(5):
         dia = segunda + timedelta(days=i)
+        fechado = _fechado(regras, dia)
         faixas = []
         for inicio, fim in _horas(regras):
             faixa = {"inicio": inicio, "fim": fim, "situacao": "aberto", "espaco": False,
@@ -164,6 +196,8 @@ def semana(regras: Regras, referencia: date, aprovados: List[dict], agora: datet
             fixo = _bloqueio_fixo(regras, dia, inicio, fim)
             if (dia.isoformat(), inicio) <= (agora.date().isoformat(), agora.strftime("%H:%M")):
                 faixa["situacao"] = "passado"
+            elif fechado:
+                faixa["situacao"] = "fechado"
             elif fixo:
                 faixa.update(situacao="fixo", atividade=fixo.atividade)
             else:
@@ -175,5 +209,5 @@ def semana(regras: Regras, referencia: date, aprovados: List[dict], agora: datet
                         for nome, total in regras.maquinas.items()
                     }
             faixas.append(faixa)
-        dias.append({"data": dia.isoformat(), "faixas": faixas})
+        dias.append({"data": dia.isoformat(), "fechado": fechado, "faixas": faixas})
     return {"maquinas": regras.maquinas, "dias": dias}
