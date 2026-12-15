@@ -137,3 +137,45 @@ def test_painel_recusa_regras_invalidas(client, admin, estragar):
     assert r.status_code == 422
     assert isinstance(r.json()["detail"], str)
     assert main.DATA_FILE.read_bytes() == antes
+
+
+def fechar(client, admin, inicio, fim=None, motivo="Recesso"):
+    conteudo = client.get("/api/content").json()
+    conteudo["reservas"]["fechamentos"] = [{"inicio": inicio, "fim": fim, "motivo": motivo}]
+    return client.put("/api/admin/content", json=conteudo, headers=admin)
+
+
+def test_data_fechada_bloqueia_pedido_aprovacao_e_calendario(client, pedido, admin):
+    segunda = proxima_segunda()
+    pendente = pedir(client, pedido).json()["protocolo"]
+    aprovado = aprovar_novo(client, admin, pedido, horario_inicio="12:00", horario_fim="13:00")
+    assert fechar(client, admin, segunda.isoformat(), (segunda + timedelta(days=2)).isoformat()).status_code == 200
+
+    r = pedir(client, pedido)
+    assert r.status_code == 409
+    assert "fechado nesta data: Recesso" in r.json()["detail"]
+    assert decidir(client, admin, pendente).status_code == 409
+
+    # Quem já estava aprovado aparece com aviso, para a coordenação decidir.
+    lista = {p["protocolo"]: p for p in client.get("/api/admin/bookings", headers=admin).json()["results"]}
+    assert lista[aprovado]["status"] == "APROVADO"
+    assert "Recesso" in lista[aprovado]["conflito"]
+
+    dias = client.get("/api/availability", params={"data": segunda.isoformat()}).json()["dias"]
+    assert [d["fechado"] for d in dias] == ["Recesso"] * 3 + [None] * 2
+    assert {f["situacao"] for f in dias[0]["faixas"]} == {"fechado"}
+    assert pedir(client, pedido, data_desejada=(segunda + timedelta(days=3)).isoformat()).status_code == 200
+
+
+def test_data_fechada_de_um_dia_so(client, pedido, admin):
+    assert fechar(client, admin, proxima_segunda().isoformat()).status_code == 200
+    assert pedir(client, pedido).status_code == 409
+    terca = (proxima_segunda() + timedelta(days=1)).isoformat()
+    assert pedir(client, pedido, data_desejada=terca).status_code == 200
+
+
+@pytest.mark.parametrize("inicio, fim, motivo", [
+    ("2027-13-01", None, "X"), ("2027-02-10", "2027-02-01", "X"), ("2027-02-10", None, " "), (None, None, "X"),
+])
+def test_data_fechada_invalida(client, admin, inicio, fim, motivo):
+    assert fechar(client, admin, inicio, fim, motivo).status_code == 422

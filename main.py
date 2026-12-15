@@ -461,14 +461,14 @@ async def admin_login():
 
 @app.get("/api/admin/bookings", dependencies=[Depends(verify_admin)])
 def admin_list_bookings():
-    """Lista os pedidos; nos pendentes futuros, `conflito` explica por que não podem ser aprovados."""
+    """Lista os pedidos; em `conflito`, por que um pedido futuro não cabe (ou não cabe mais) na agenda."""
     regras = regras_reserva()
     pedidos = storage.listar_agendamentos()
     aprovados = [p for p in pedidos if p["status"] == "APROVADO"]
     hoje = datetime.now(FUSO_SANTAREM).date().isoformat()
     for p in pedidos:
-        pendente = p["status"] == "PENDENTE" and p["data_desejada"] >= hoje
-        p["conflito"] = reservas.motivo_indisponivel(regras, p, aprovados) if pendente else None
+        verificar = p["status"] != "RECUSADO" and p["data_desejada"] >= hoje
+        p["conflito"] = reservas.motivo_indisponivel(regras, p, aprovados) if verificar else None
     return {"results": pedidos}
 
 

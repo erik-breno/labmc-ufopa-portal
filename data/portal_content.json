@@ -64,6 +64,10 @@
         "nome": "PC Bancada Linux (Python / Ciência de Dados / TCC)",
         "quantidade": 15
       }
+    ],
+    "fechamentos": [
+      { "inicio": "2026-12-25", "fim": "2026-12-25", "motivo": "Natal" },
+      { "inicio": "2027-01-01", "fim": "2027-01-01", "motivo": "Confraternização Universal" }
     ]
   },
   "equipe": [

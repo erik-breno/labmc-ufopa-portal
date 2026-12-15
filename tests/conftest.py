@@ -1,3 +1,4 @@
+import json
 import shutil
 from datetime import date, timedelta
 from pathlib import Path
@@ -19,6 +20,10 @@ def client(tmp_path, monkeypatch):
     """Cliente da API usando uma cópia dos dados, sem tocar no arquivo real nem no GitHub."""
     dados = tmp_path / "portal_content.json"
     shutil.copy(RAIZ / "data" / "portal_content.json", dados)
+    # Feriados reais não podem interferir nas datas usadas pelos testes.
+    conteudo = json.loads(dados.read_text(encoding="utf-8"))
+    conteudo["reservas"]["fechamentos"] = []
+    dados.write_text(json.dumps(conteudo, ensure_ascii=False), encoding="utf-8")
     docs = tmp_path / "docs"
     docs.mkdir()
 

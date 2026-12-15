@@ -415,6 +415,17 @@
           <button type="submit" class="px-4 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded-[2px]">Salvar Regras</button>
         </form>
 
+        <form onsubmit="addFechamento(event)" class="space-y-3 text-xs pb-4 border-b border-lab-border">
+          <h4 class="font-bold">Datas fechadas (feriados e recessos)</h4>
+          <div id="fechamentosList" class="divide-y divide-lab-border border border-lab-border rounded-[2px]"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <label>Primeiro dia<input id="fechInicio" type="date" required class="w-full mt-1 px-2 py-1 bg-lab-paper border border-lab-borderStrong rounded-[2px] font-mono" /></label>
+            <label>Último dia (opcional)<input id="fechFim" type="date" class="w-full mt-1 px-2 py-1 bg-lab-paper border border-lab-borderStrong rounded-[2px] font-mono" /></label>
+          </div>
+          <label class="block">Motivo (aparece no site)<input id="fechMotivo" type="text" required maxlength="100" placeholder="Ex: Recesso de fim de ano" class="w-full mt-1 px-2 py-1 bg-lab-paper border border-lab-borderStrong rounded-[2px]" /></label>
+          <button type="submit" class="px-4 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded-[2px]">Adicionar Data Fechada</button>
+        </form>
+
         <form onsubmit="saveAgenda(event)" class="space-y-3">
           <div id="agendaEditorList" class="space-y-3"></div>
           <button type="submit" class="px-4 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded-[2px]">
@@ -551,6 +562,7 @@
       } else {
         alert(await mensagemDeErro(res, 'Erro ao salvar alterações. Verifique sua sessão.'));
       }
+      return res.ok;
     }
 
     async function refreshAdminData() {
@@ -632,7 +644,7 @@
           <div class="font-mono text-lab-green">${escapeHtml(bk.data_desejada.split('-').reverse().join('/'))}, ${escapeHtml(bk.horario_inicio)} às ${escapeHtml(bk.horario_fim)}</div>
           <div class="text-zinc-600">${escapeHtml(bk.solicitante_nome)} • ${escapeHtml(bk.matricula_siape)} • ${escapeHtml(bk.vinculo_curso)} • ${escapeHtml(bk.email)}</div>
           <p class="whitespace-pre-wrap break-words">${escapeHtml(bk.justificativa)}</p>
-          ${bk.conflito ? `<div class="p-2 bg-amber-50 border border-amber-200 text-amber-800">Não pode ser aprovado agora: ${escapeHtml(bk.conflito)}</div>` : ''}
+          ${bk.conflito ? `<div class="p-2 bg-amber-50 border border-amber-200 text-amber-800">${bk.status === 'APROVADO' ? 'Aprovado, mas não cabe mais na agenda' : 'Não pode ser aprovado agora'}: ${escapeHtml(bk.conflito)}</div>` : ''}
           <input type="text" maxlength="2000" aria-label="Parecer da coordenação" placeholder="Parecer (o solicitante verá na consulta)" value="${escapeHtml(bk.observacao_admin)}" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px]" />
           <div class="flex flex-wrap items-center gap-2">
             ${bk.status !== 'APROVADO' ? botao('APROVADO', 'Aprovar', 'bg-lab-green') : ''}
@@ -753,6 +765,14 @@
           <input type="number" min="0" max="500" required data-maquina-idx="${idx}" value="${escapeHtml(maq.quantidade)}" class="w-20 px-2 py-1 bg-lab-paper border border-lab-borderStrong rounded-[2px] font-mono" />
         </label>
       `).join('');
+
+      const dataBr = iso => iso.split('-').reverse().join('/');
+      document.getElementById('fechamentosList').innerHTML = (regras.fechamentos || []).map((f, idx) => `
+        <div class="p-2.5 flex items-center justify-between gap-2 bg-lab-paper">
+          <span><span class="font-mono text-lab-green">${escapeHtml(dataBr(f.inicio))}${f.fim && f.fim !== f.inicio ? ` a ${escapeHtml(dataBr(f.fim))}` : ''}</span> ${escapeHtml(f.motivo)}</span>
+          <button type="button" onclick="removeFechamento(${idx})" class="text-red-700 hover:underline font-mono shrink-0">Excluir</button>
+        </div>
+      `).join('') || '<div class="p-2.5 text-zinc-500 font-mono">Nenhuma data fechada.</div>';
 
       // Agenda
       const agenda = portalData.agenda || [];
@@ -924,6 +944,24 @@
         portalData.reservas.maquinas[Number(input.dataset.maquinaIdx)].quantidade = Number(input.value);
       });
       await savePortalData('chore(admin): atualiza regras de reserva');
+    }
+
+    async function addFechamento(e) {
+      e.preventDefault();
+      const inicio = document.getElementById('fechInicio').value;
+      const fim = document.getElementById('fechFim').value || inicio;
+      if (fim < inicio) return alert('O último dia deve ser igual ou posterior ao primeiro.');
+      const anteriores = portalData.reservas.fechamentos || [];
+      const novo = { inicio, fim, motivo: document.getElementById('fechMotivo').value.trim() };
+      portalData.reservas.fechamentos = [...anteriores, novo].sort((x, y) => x.inicio.localeCompare(y.inicio));
+      if (await savePortalData('chore(admin): adiciona data fechada')) e.target.reset();
+      else portalData.reservas.fechamentos = anteriores;
+    }
+
+    async function removeFechamento(idx) {
+      if (!confirm('Reabrir esta data para reservas?')) return;
+      portalData.reservas.fechamentos.splice(idx, 1);
+      await savePortalData('chore(admin): remove data fechada');
     }
 
     async function saveAgenda(e) {
