@@ -22,6 +22,7 @@ from sqlalchemy.exc import SQLAlchemyError
 load_dotenv()
 
 import limites  # noqa: E402  (lê variáveis do .env)
+import reservas  # noqa: E402
 import storage  # noqa: E402
 
 logger = logging.getLogger("labmc")
@@ -85,7 +86,7 @@ DADOS INSTITUCIONAIS FIXOS DO LABMC (UFOPA):
 - Vinculação institucional: Programa de Ciência e Tecnologia (PC&T) e Instituto de Engenharia e Geociências (IEG) da Universidade Federal do Oeste do Pará (UFOPA).
 - Localização física: Bloco 26, Unidade Tapajós, Santarém, Pará. Área física dedicada: 36 metros quadrados.
 - Coordenação: Prof. Dr. Josecley Fialho Góes.
-- Funcionamento regular: Segunda a sexta-feira, das 08h00 às 18h00.
+- Funcionamento regular: Segunda a sexta-feira, das 08h00 às 21h00. Os horários da agenda semanal fixa não aceitam reservas; a disponibilidade está no calendário da aba Solicitar Máquina / Espaço.
 - Canais oficiais: E-mail labmc@ufopa.edu.br e Instagram @labmc.ufopa.
 """
 
@@ -362,6 +363,10 @@ async def health_check():
     }
 
 
+def regras_reserva() -> reservas.Regras:
+    return reservas.carregar_regras(json.loads(DATA_FILE.read_text(encoding="utf-8-sig")))
+
+
 def agenda_aprovada() -> List[dict]:
     """Agenda pública: sem nome, contato ou protocolo de quem solicitou."""
     campos = ("tipo_solicitacao", "recurso_ou_finalidade", "data_desejada", "horario_inicio", "horario_fim")
@@ -383,6 +388,7 @@ def get_portal_content():
         data = limpar_conteudo(json.loads(DATA_FILE.read_text(encoding="utf-8-sig")))
         for doc in data.get("documentos", []):
             doc["disponivel"] = documento_disponivel(doc)
+        data.setdefault("reservas", reservas.PADRAO)
         data["agendamentos_aprovados"] = agenda_aprovada()
         return data
     except Exception as exc:
@@ -394,7 +400,7 @@ def create_booking_request(payload: BookingCreateRequest, request: Request):
     """Recebe uma solicitação pública de Máquina (PC) ou Espaço Físico (Evento/Reunião/Aula) com status PENDENTE."""
     limites.agendamentos.consumir(limites.ip_cliente(request))
     protocolo = f"LABMC-{secrets.token_hex(5).upper()}"
-    storage.criar_agendamento({
+    registro = {
         **payload.model_dump(),
         "data_desejada": payload.data_desejada.isoformat(),
         "horario_inicio": payload.horario_inicio.strftime("%H:%M"),
@@ -403,8 +409,24 @@ def create_booking_request(payload: BookingCreateRequest, request: Request):
         "status": "PENDENTE",
         "observacao_admin": "",
         "criado_em": agora(),
-    })
+    }
+    motivo = reservas.motivo_indisponivel(regras_reserva(), registro, storage.listar_agendamentos("APROVADO"))
+    if motivo:
+        raise HTTPException(status_code=409, detail=motivo)
+    storage.criar_agendamento(registro)
     return {"status": "ok", "protocolo": protocolo, "situacao": "PENDENTE"}
+
+
+@app.get("/api/availability")
+def get_availability(data: Optional[date] = None):
+    """Disponibilidade da semana (segunda a sexta) que contém a data informada."""
+    agora_local = datetime.now(FUSO_SANTAREM)
+    hoje = agora_local.date()
+    # No fim de semana, a semana útil que interessa é a próxima.
+    data = data or (hoje + timedelta(days=7 - hoje.weekday()) if hoje.weekday() > 4 else hoje)
+    if not hoje - timedelta(days=7) <= data <= hoje + timedelta(days=400):
+        raise HTTPException(status_code=400, detail="Data fora do período disponível para consulta.")
+    return reservas.semana(regras_reserva(), data, storage.listar_agendamentos("APROVADO"), agora_local)
 
 
 @app.get("/api/bookings/status/{protocolo}")
@@ -439,7 +461,15 @@ async def admin_login():
 
 @app.get("/api/admin/bookings", dependencies=[Depends(verify_admin)])
 def admin_list_bookings():
-    return {"results": storage.listar_agendamentos()}
+    """Lista os pedidos; nos pendentes futuros, `conflito` explica por que não podem ser aprovados."""
+    regras = regras_reserva()
+    pedidos = storage.listar_agendamentos()
+    aprovados = [p for p in pedidos if p["status"] == "APROVADO"]
+    hoje = datetime.now(FUSO_SANTAREM).date().isoformat()
+    for p in pedidos:
+        pendente = p["status"] == "PENDENTE" and p["data_desejada"] >= hoje
+        p["conflito"] = reservas.motivo_indisponivel(regras, p, aprovados) if pendente else None
+    return {"results": pedidos}
 
 
 @app.get("/api/admin/messages", dependencies=[Depends(verify_admin)])
@@ -460,6 +490,11 @@ async def admin_update_full_content(
     commit_msg: str = Header("chore(admin): atualiza conteudo do portal LabMC", alias="X-Commit-Message"),
 ):
     try:
+        reservas.carregar_regras(payload)
+    except (ValueError, TypeError, AttributeError, KeyError) as exc:
+        detalhe = str(exc) if isinstance(exc, ValueError) else "Agenda ou regras de reserva em formato inválido."
+        raise HTTPException(status_code=422, detail=detalhe) from exc
+    try:
         updated_json = json.dumps(limpar_conteudo(payload), ensure_ascii=False, indent=2)
         DATA_FILE.write_text(updated_json, encoding="utf-8")
         synced = await github_upsert_file(
@@ -475,7 +510,18 @@ async def admin_update_full_content(
 @app.put("/api/admin/bookings/{protocolo}", dependencies=[Depends(verify_admin)])
 def admin_decide_booking(protocolo: str, decision: BookingDecisionRequest):
     """Aprova, recusa ou reabre uma solicitação de Máquina (PC) ou Espaço Físico."""
-    if not storage.decidir_agendamento(protocolo, decision.status, decision.observacao_admin.strip()):
+    observacao = decision.observacao_admin.strip()
+    if decision.status == "APROVADO":
+        regras = regras_reserva()
+        try:
+            motivo = storage.aprovar_agendamento(
+                protocolo, observacao, lambda pedido, aprovados: reservas.motivo_indisponivel(regras, pedido, aprovados)
+            )
+        except KeyError:
+            raise HTTPException(status_code=404, detail="Solicitação não encontrada.") from None
+        if motivo:
+            raise HTTPException(status_code=409, detail=f"Não foi possível aprovar. {motivo}")
+    elif not storage.decidir_agendamento(protocolo, decision.status, observacao):
         raise HTTPException(status_code=404, detail="Solicitação não encontrada.")
     return {"status": "ok"}
 

@@ -16,7 +16,7 @@
 
 **Para estudantes e visitantes**
 - Apresentação do laboratório, equipe, projetos, produções acadêmicas e agenda.
-- **Agendamento de máquinas (PCs) e do espaço físico**, com consulta de status por protocolo.
+- **Agendamento de máquinas (PCs) e do espaço físico**, com calendário de horários livres e consulta de status por protocolo.
 - **Assistente institucional com RAG:** responde dúvidas com base nos editais e documentos oficiais enviados e explica temas técnicos (CFD, OpenFOAM, CUDA, Python científico).
 
 **Para a coordenação (painel `/admin`)**
@@ -32,6 +32,7 @@
 | :--- | :--- | :--- |
 | GET | `/api/health` | Status do serviço |
 | GET | `/api/content` | Conteúdo público do portal |
+| GET | `/api/availability` | Horários livres da semana |
 | POST | `/api/bookings` | Nova solicitação de agendamento |
 | GET | `/api/bookings/status/{query}` | Consulta por protocolo |
 | POST | `/api/contact` | Mensagem à coordenação |
@@ -82,6 +83,13 @@ As imagens originais ficam em `docs/originais/`; o site usa as versões reduzida
 | `DATABASE_URL` | em produção | PostgreSQL dos agendamentos e mensagens. Local: usa SQLite |
 | `CHAT_DAILY_LIMIT` | não | Máximo de perguntas ao assistente por dia (padrão 500) |
 | `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH` | não | Persistência do conteúdo no GitHub |
+
+### Regras de reserva
+
+- Só pedidos aprovados ocupam horário, e o sistema recusa aprovações sem vaga.
+- A agenda semanal fixa bloqueia reservas; cada turno pode ser liberado no painel.
+- Reservar o espaço impede o uso avulso das máquinas no mesmo horário, e vice-versa.
+- Horário de funcionamento e quantidade de máquinas são editados no painel, aba 4.
 
 ### Dados pessoais (LGPD)
 

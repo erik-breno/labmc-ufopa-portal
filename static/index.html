@@ -487,7 +487,7 @@
 
               <div id="bkMachineField" class="sm:col-span-2">
                 <label class="block text-xs font-medium text-black mb-1">Configuração / Máquina (PC) Desejada</label>
-                <select id="bkRecursoMaquina" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
+                <select id="bkRecursoMaquina" onchange="desenharCalendario()" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
                   <option value="Estação GPU NVIDIA CUDA (Processamento Paralelo)">Estação GPU NVIDIA CUDA (Processamento Paralelo)</option>
                   <option value="PC Simulação CFD (OpenFOAM / ParaView / Malhas)">PC Simulação CFD (OpenFOAM / ParaView / Malhas)</option>
                   <option value="PC Bancada Linux (Python / Ciência de Dados / TCC)">PC Bancada Linux (Python / Ciência de Dados / TCC)</option>
@@ -504,18 +504,33 @@
                 </select>
               </div>
 
+              <div class="sm:col-span-2 bg-white border border-lab-border rounded-[2px] p-3 sm:p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div>
+                    <div class="text-xs font-medium text-black">Escolha no calendário</div>
+                    <div id="calPeriodo" class="text-[11px] font-mono text-zinc-600" aria-live="polite"></div>
+                  </div>
+                  <div class="flex gap-1">
+                    <button type="button" id="calAnterior" onclick="mudarSemana(-7)" aria-label="Semana anterior" class="w-8 h-8 border border-lab-borderStrong rounded-[2px] hover:bg-lab-surface disabled:opacity-40">‹</button>
+                    <button type="button" id="calProxima" onclick="mudarSemana(7)" aria-label="Próxima semana" class="w-8 h-8 border border-lab-borderStrong rounded-[2px] hover:bg-lab-surface disabled:opacity-40">›</button>
+                  </div>
+                </div>
+                <div id="calGrade"><p class="py-6 text-center text-xs text-zinc-500">Carregando horários...</p></div>
+                <p class="text-[11px] text-zinc-600 mt-2">Clique no primeiro horário e depois no último para reservar várias horas. <span class="sm:hidden">O número indica quantas máquinas estão livres. </span>Pedidos pendentes não bloqueiam o calendário.</p>
+              </div>
+
               <div>
                 <label class="block text-xs font-medium text-black mb-1">Data Desejada</label>
-                <input id="bkData" type="date" required class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
+                <input id="bkData" type="date" onchange="aoMudarData()" required class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-xs font-medium text-black mb-1">Início</label>
-                  <input id="bkInicio" type="time" required value="08:00" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
+                  <input id="bkInicio" type="time" onchange="desenharCalendario()" required value="08:00" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-black mb-1">Término</label>
-                  <input id="bkFim" type="time" required value="12:00" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
+                  <input id="bkFim" type="time" onchange="desenharCalendario()" required value="12:00" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
                 </div>
               </div>
 
@@ -658,7 +673,7 @@
       <div class="border border-lab-border rounded-[2px] p-6 bg-white">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-lab-border">
           <h3 class="text-sm font-bold text-black">Agenda Regular de Uso do Laboratório (Bloco 26)</h3>
-          <span id="agendaHorarioGeral" class="text-[11px] font-mono text-zinc-500">SEGUNDA A SEXTA, 08H00 ÀS 18H00</span>
+          <span id="agendaHorarioGeral" class="text-[11px] font-mono text-zinc-500">SEGUNDA A SEXTA, 08H00 ÀS 21H00</span>
         </div>
         <div id="agendaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
           <div class="p-3 bg-lab-paper border border-lab-border rounded-[2px]">
@@ -887,7 +902,7 @@
       maxHistoryItems: 10
     };
 
-    const SYSTEM_PROMPT = `Você é o Assistente Institucional e Técnico do Laboratório de Modelagem Computacional (LabMC) da Universidade Federal do Oeste do Pará (UFOPA). Responda em português do Brasil, de forma objetiva, acadêmica e cordial. Nunca use travessões longos (—) no texto; use vírgulas, parênteses ou dois-pontos. Dados oficiais: localizado no Bloco 26 da Unidade Tapajós (Santarém, PA), área de 36 m², vinculado ao Programa de Ciência e Tecnologia (PC&T) e ao Instituto de Engenharia e Geociências (IEG). Coordenador: Prof. Dr. Josecley Fialho Góes. Foco: Dinâmica dos Fluidos Computacional (DFC/CFD), processamento paralelo via API CUDA (NVIDIA), métodos numéricos e ciência de dados. Atendimento de segunda a sexta, das 08h00 às 18h00.`;
+    const SYSTEM_PROMPT = `Você é o Assistente Institucional e Técnico do Laboratório de Modelagem Computacional (LabMC) da Universidade Federal do Oeste do Pará (UFOPA). Responda em português do Brasil, de forma objetiva, acadêmica e cordial. Nunca use travessões longos (—) no texto; use vírgulas, parênteses ou dois-pontos. Dados oficiais: localizado no Bloco 26 da Unidade Tapajós (Santarém, PA), área de 36 m², vinculado ao Programa de Ciência e Tecnologia (PC&T) e ao Instituto de Engenharia e Geociências (IEG). Coordenador: Prof. Dr. Josecley Fialho Góes. Foco: Dinâmica dos Fluidos Computacional (DFC/CFD), processamento paralelo via API CUDA (NVIDIA), métodos numéricos e ciência de dados. Atendimento de segunda a sexta, das 08h00 às 21h00.`;
 
     const chatHistory = [];
     let isRemoteOnline = false;
@@ -1343,6 +1358,130 @@
         document.getElementById('bkMachineField').classList.add('hidden');
         document.getElementById('bkSpaceField').classList.remove('hidden');
       }
+      desenharCalendario();
+    }
+
+    /* Calendário de disponibilidade */
+    let calendario = null;
+    let calReferencia = null;
+    let calPedido = 0;
+
+    const dataLocal = iso => new Date(`${iso}T12:00:00`);
+    const dataIso = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+
+    async function carregarCalendario() {
+      const pedido = ++calPedido;
+      const grade = document.getElementById('calGrade');
+      try {
+        const res = await fetch('/api/availability' + (calReferencia ? `?data=${calReferencia}` : ''));
+        if (pedido !== calPedido) return;
+        if (!res.ok) throw new Error(await mensagemDeErro(res, 'Não foi possível carregar os horários.'));
+        calendario = await res.json();
+        calReferencia = calendario.dias[0].data;
+        atualizarMaquinas(Object.keys(calendario.maquinas));
+        desenharCalendario();
+      } catch (err) {
+        if (pedido !== calPedido) return;
+        calendario = null;
+        grade.innerHTML = `<p class="py-6 text-center text-xs text-red-700">${escapeHtml(err instanceof TypeError ? 'Não foi possível carregar os horários.' : err.message)}</p>`;
+      }
+    }
+
+    function atualizarMaquinas(nomes) {
+      const select = document.getElementById('bkRecursoMaquina');
+      if ([...select.options].map(o => o.value).join('|') === nomes.join('|')) return;
+      const atual = select.value;
+      select.replaceChildren(...nomes.map(nome => new Option(nome, nome)));
+      if (nomes.includes(atual)) select.value = atual;
+    }
+
+    function mudarSemana(dias) {
+      if (!calReferencia) return;
+      const d = dataLocal(calReferencia);
+      d.setDate(d.getDate() + dias);
+      calReferencia = dataIso(d);
+      carregarCalendario();
+    }
+
+    function vagasNaFaixa(faixa) {
+      if (faixa.situacao !== 'aberto') return 0;
+      return document.getElementById('bkTipoSolicitacao').value === 'espaco'
+        ? Number(faixa.espaco)
+        : faixa.maquinas[document.getElementById('bkRecursoMaquina').value] || 0;
+    }
+
+    function desenharCalendario() {
+      if (!calendario) return;
+      const dias = calendario.dias;
+      const curta = iso => iso.slice(8) + '/' + iso.slice(5, 7);
+      document.getElementById('calPeriodo').textContent = `${curta(dias[0].data)} a ${curta(dias[4].data)}`;
+      document.getElementById('calAnterior').disabled = dias[0].data <= dataIso(new Date());
+      const data = document.getElementById('bkData').value;
+      const inicio = document.getElementById('bkInicio').value;
+      const fim = document.getElementById('bkFim').value;
+      const espaco = document.getElementById('bkTipoSolicitacao').value === 'espaco';
+      const nomes = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'];
+
+      const celula = (dia, d, f) => {
+        const faixa = dia.faixas[f];
+        const vagas = vagasNaFaixa(faixa);
+        const quando = `${nomes[d]} ${curta(dia.data)}, ${faixa.inicio} às ${faixa.fim}`;
+        const base = 'w-full h-7 text-[11px] rounded-[2px] border ';
+        if (!vagas) {
+          const [texto, descricao] = {
+            passado: ['–', 'horário encerrado'],
+            fixo: ['Fixo', faixa.atividade],
+            aberto: ['Cheio', 'sem vagas']
+          }[faixa.situacao];
+          return `<td class="p-0.5"><div title="${escapeHtml(`${quando}: ${descricao}`)}" class="${base} border-transparent bg-lab-surface text-zinc-500 flex items-center justify-center">${texto}</div></td>`;
+        }
+        const marcada = dia.data === data && faixa.inicio < fim && inicio < faixa.fim;
+        const rotulo = espaco ? 'Livre' : vagas === 1 ? '1 livre' : `${vagas} livres`;
+        const cor = marcada ? 'bg-lab-green border-lab-green text-white font-semibold' : 'bg-lab-greenLight border-lab-greenBorder text-lab-green hover:border-lab-green';
+        return `<td class="p-0.5"><button type="button" data-dia="${d}" data-faixa="${f}" onclick="escolherFaixa(${d}, ${f})" aria-pressed="${marcada}" aria-label="${escapeHtml(`${quando}: ${rotulo}`)}" class="${base} ${cor}">${espaco ? rotulo : `${vagas}<span class="hidden sm:inline"> ${vagas === 1 ? 'livre' : 'livres'}</span>`}</button></td>`;
+      };
+
+      const foco = document.activeElement?.closest?.('#calGrade button')?.dataset;
+      const grade = document.getElementById('calGrade');
+      grade.innerHTML = `
+        <table class="w-full table-fixed">
+          <thead><tr class="text-[11px] font-mono text-zinc-600">
+            <th class="w-10 sm:w-12"><span class="sr-only">Horário</span></th>
+            ${dias.map((dia, d) => `<th scope="col" class="pb-1 font-medium">${nomes[d]}<br>${curta(dia.data)}</th>`).join('')}
+          </tr></thead>
+          <tbody>
+            ${dias[0].faixas.map((faixa, f) => `<tr><th scope="row" class="text-[11px] font-mono font-normal text-zinc-600 text-left">${faixa.inicio}</th>${dias.map((dia, d) => celula(dia, d, f)).join('')}</tr>`).join('')}
+          </tbody>
+        </table>`;
+      if (foco) grade.querySelector(`[data-dia="${foco.dia}"][data-faixa="${foco.faixa}"]`)?.focus({ preventScroll: true });
+    }
+
+    function escolherFaixa(d, f) {
+      const dia = calendario.dias[d];
+      const faixa = dia.faixas[f];
+      const campoData = document.getElementById('bkData');
+      const campoInicio = document.getElementById('bkInicio');
+      const campoFim = document.getElementById('bkFim');
+      // Segundo clique no mesmo dia, mais tarde e sem interrupção: estende a reserva.
+      const primeira = dia.faixas.findIndex(x => x.inicio === campoInicio.value);
+      const estende = campoData.value === dia.data && primeira >= 0 && primeira < f
+        && campoFim.value <= faixa.inicio
+        && dia.faixas.slice(primeira, f + 1).every(x => vagasNaFaixa(x) > 0);
+      campoData.value = dia.data;
+      if (!estende) campoInicio.value = faixa.inicio;
+      campoFim.value = faixa.fim;
+      desenharCalendario();
+    }
+
+    function aoMudarData() {
+      const valor = document.getElementById('bkData').value;
+      const visivel = calendario && calendario.dias.some(dia => dia.data === valor);
+      if (valor && !visivel) {
+        calReferencia = valor;
+        carregarCalendario();
+      } else {
+        desenharCalendario();
+      }
     }
 
     async function handleBookingSubmit(e) {
@@ -1379,6 +1518,7 @@
         if (!res.ok) {
           fb.textContent = await mensagemDeErro(res, 'Erro ao enviar solicitação. Tente novamente em instantes.');
           fb.classList.remove('hidden');
+          if (res.status === 409) carregarCalendario();
           return;
         }
         const data = await res.json();
@@ -1386,6 +1526,7 @@
         fb.classList.remove('hidden');
         e.target.reset();
         selectBookingType(tipo);
+        carregarCalendario();
       } catch (err) {
         fb.textContent = 'Erro ao enviar solicitação. Tente novamente em instantes.';
         fb.classList.remove('hidden');
@@ -1617,7 +1758,7 @@
       const intents = [
         {
           keywords: ['funciona', 'funcionamento', 'o que e', 'sobre o lab', 'objetivo', 'finalidade', 'atividades', 'fazem', 'serve'],
-          answer: 'O **LabMC** (Laboratório de Modelagem Computacional) é uma unidade de ensino, pesquisa e extensão vinculada ao **PC&T** e ao **IEG (UFOPA)**.\n\n**Como funciona na prática:**\n• **Ensino e Monitoria:** Apoia disciplinas de programação e métodos numéricos com atendimento presencial de segunda a sexta (08h00 às 18h00).\n• **Pesquisa Aplicada:** Desenvolve simulações em Dinâmica dos Fluidos Computacional (CFD) e computação paralela em GPU (NVIDIA CUDA).\n• **Extensão:** Oferta cursos abertos (como CFD e Machine Learning) e orienta projetos de Iniciação Científica e TCC.',
+          answer: 'O **LabMC** (Laboratório de Modelagem Computacional) é uma unidade de ensino, pesquisa e extensão vinculada ao **PC&T** e ao **IEG (UFOPA)**.\n\n**Como funciona na prática:**\n• **Ensino e Monitoria:** Apoia disciplinas de programação e métodos numéricos com atendimento presencial de segunda a sexta (08h00 às 21h00).\n• **Pesquisa Aplicada:** Desenvolve simulações em Dinâmica dos Fluidos Computacional (CFD) e computação paralela em GPU (NVIDIA CUDA).\n• **Extensão:** Oferta cursos abertos (como CFD e Machine Learning) e orienta projetos de Iniciação Científica e TCC.',
           actionLabel: 'Conhecer o laboratório',
           actionHref: '#sobre'
         },
@@ -1629,7 +1770,7 @@
         },
         {
           keywords: ['onde', 'local', 'bloco', 'endereco', 'tapajos', 'santarem', 'sala', 'mapa', 'horario'],
-          answer: 'O LabMC está localizado no **Bloco 26 da Unidade Tapajós** (Campus Santarém da UFOPA), ocupando uma área de **36 m²**.\n\nO funcionamento regular ocorre de **segunda a sexta-feira, das 08h00 às 18h00**, com escalas de monitoria e pesquisa.',
+          answer: 'O LabMC está localizado no **Bloco 26 da Unidade Tapajós** (Campus Santarém da UFOPA), ocupando uma área de **36 m²**.\n\nO funcionamento regular ocorre de **segunda a sexta-feira, das 08h00 às 21h00**, com escalas de monitoria e pesquisa.',
           actionLabel: 'Ver localização e agenda',
           actionHref: '#sobre'
         },
@@ -2058,6 +2199,7 @@
     renderDocuments();
     renderEvents();
     loadPortalContent();
+    carregarCalendario();
   </script>
 </body>
 </html>
