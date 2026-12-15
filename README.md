@@ -1,6 +1,16 @@
 # 🔬 Portal LabMC UFOPA
 
+[![Testes](https://github.com/erik-breno/labmc-ufopa-portal/actions/workflows/testes.yml/badge.svg)](https://github.com/erik-breno/labmc-ufopa-portal/actions/workflows/testes.yml)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+
 > Portal institucional do **Laboratório de Modelagem Computacional (LabMC)** da UFOPA, com CMS próprio, agendamento de máquinas e assistente com IA.
+
+**[▶️ Abrir o portal](https://labmc-ufopa-portal.onrender.com/)**
+
+> Hospedado no plano gratuito do Render: depois de um tempo sem visitas, a primeira abertura pode levar até 1 minuto.
+
+![Página inicial do portal do LabMC](docs/img/labmc-home.jpg)
 
 ## Funcionalidades
 
@@ -55,6 +65,19 @@ Acesse `http://localhost:8000` (site) e `http://localhost:8000/admin` (painel).
 | `GEMINI_MODEL` | não | Modelo (padrão `gemini-2.5-flash`) |
 | `ADMIN_PASSWORD` | sim | Senha do painel administrativo |
 | `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH` | não | Persistência do conteúdo no GitHub |
+
+## Testes
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+Os testes usam uma cópia dos dados e rodam no GitHub Actions a cada push. Cobrem a API pública (conteúdo sem dados pessoais, agendamento e consulta de status), o login e as rotas do painel admin e o comportamento sem chave da IA.
+
+## Licença
+
+Código sob a [licença MIT](LICENSE).
 
 ## Autor
 

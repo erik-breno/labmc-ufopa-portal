@@ -203,7 +203,7 @@ def load_knowledge_chunks() -> List[dict]:
 
     if DATA_FILE.exists():
         try:
-            data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+            data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
             for ev in data.get("eventos", []):
                 chunks.append({
                     "source": "Catálogo de Eventos e Editais",
@@ -288,7 +288,7 @@ async def get_portal_content():
     if not DATA_FILE.exists():
         raise HTTPException(status_code=404, detail="Arquivo portal_content.json não encontrado.")
     try:
-        data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+        data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
         # Oculta dados pessoais sensíveis na rota pública, mantendo apenas agenda aprovada
         public_bookings = [
             {
@@ -320,7 +320,7 @@ async def create_booking_request(payload: BookingCreateRequest):
     if payload.tipo_solicitacao not in {"maquina", "espaco"}:
         raise HTTPException(status_code=400, detail="Tipo de solicitação inválido.")
 
-    data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
     agendamentos = data.setdefault("agendamentos", [])
 
     protocolo = f"LABMC-{uuid.uuid4().hex[:6].upper()}"
@@ -360,7 +360,7 @@ async def check_booking_status(query: str):
     if not DATA_FILE.exists():
         raise HTTPException(status_code=404, detail="Base não encontrada.")
     q = query.strip().upper()
-    data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
     matches = [
         {
             "protocolo": b.get("protocolo"),
@@ -391,7 +391,7 @@ async def admin_get_full_content(x_admin_token: Optional[str] = Header(None)):
     verify_admin(x_admin_token)
     if not DATA_FILE.exists():
         raise HTTPException(status_code=404, detail="Arquivo portal_content.json não encontrado.")
-    return json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    return json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
 
 
 @app.put("/api/admin/content")
@@ -425,7 +425,7 @@ async def admin_decide_booking(
     if decision.status not in {"APROVADO", "RECUSADO", "PENDENTE"}:
         raise HTTPException(status_code=400, detail="Status inválido.")
 
-    data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
     agendamentos = data.get("agendamentos", [])
     found = None
     for item in agendamentos:
@@ -452,7 +452,7 @@ async def admin_decide_booking(
 @app.delete("/api/admin/bookings/{protocolo}")
 async def admin_delete_booking(protocolo: str, x_admin_token: Optional[str] = Header(None)):
     verify_admin(x_admin_token)
-    data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
     agendamentos = data.get("agendamentos", [])
     new_list = [b for b in agendamentos if b.get("protocolo") != protocolo]
     if len(new_list) == len(agendamentos):
@@ -498,7 +498,7 @@ async def admin_upload_doc(
 
     if add_to_portal and DATA_FILE.exists():
         try:
-            data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+            data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
             docs_list = data.setdefault("documentos", [])
             doc_title = titulo.strip() or safe_name
             doc_desc = descricao.strip() or f"Documento oficial disponibilizado pela coordenação do LabMC ({safe_name})."
@@ -537,7 +537,7 @@ async def admin_delete_doc(filename: str, x_admin_token: Optional[str] = Header(
 
     if DATA_FILE.exists():
         try:
-            data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+            data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
             docs_list = data.get("documentos", [])
             new_docs = [d for d in docs_list if not str(d.get("arquivo_pdf", "")).endswith(f"/{safe_name}")]
             if len(new_docs) != len(docs_list):
