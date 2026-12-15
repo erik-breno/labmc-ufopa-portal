@@ -542,6 +542,7 @@
                 <textarea id="bkJustificativa" rows="2" required placeholder="Informe o título do projeto/disciplina, número estimado de participantes ou software que será executado..." class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green"></textarea>
               </div>
 
+              <p class="sm:col-span-2 text-[11px] text-zinc-500">Seus dados são usados somente pela coordenação do LabMC para avaliar e responder esta solicitação.</p>
               <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-2">
                 <span class="text-xs text-zinc-500">Status inicial: <strong class="font-mono text-black">PENDENTE DE APROVAÇÃO</strong></span>
                 <button id="bkSubmitBtn" type="submit" class="px-5 py-2.5 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px] transition-colors">
@@ -557,9 +558,9 @@
             <div class="border border-lab-border p-6 rounded-[2px] bg-white">
               <div class="text-[11px] font-mono text-lab-green font-semibold">ACOMPANHAMENTO</div>
               <h4 class="text-sm font-bold text-black mt-0.5">Consultar Status da Solicitação</h4>
-              <p class="text-xs text-zinc-600 mt-1 mb-3">Digite o número do protocolo (ex: LABMC-A1B2C3) ou sua matrícula/SIAPE.</p>
+              <p class="text-xs text-zinc-600 mt-1 mb-3">Digite o número do protocolo recebido ao enviar a solicitação (ex: LABMC-A1B2C3D4E5).</p>
               <form onsubmit="checkBookingStatusForm(event)" class="flex gap-2">
-                <input id="bkLookupInput" type="text" required placeholder="Protocolo ou Matrícula..." class="flex-1 px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs font-mono uppercase focus:outline-none focus:border-lab-green">
+                <input id="bkLookupInput" type="text" required placeholder="Número do protocolo" aria-label="Número do protocolo" class="flex-1 px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs font-mono uppercase focus:outline-none focus:border-lab-green">
                 <button type="submit" class="px-3.5 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-mono rounded-[2px]">
                   Consultar
                 </button>
@@ -757,23 +758,24 @@
           <form onsubmit="handleContactSubmit(event)" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-medium text-black mb-1">Nome</label>
-                <input type="text" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
+                <label for="ctNome" class="block text-xs font-medium text-black mb-1">Nome</label>
+                <input id="ctNome" maxlength="200" type="text" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
               </div>
               <div>
-                <label class="block text-xs font-medium text-black mb-1">E-mail Institucional</label>
-                <input type="email" required placeholder="nome@discente.ufopa.edu.br" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
+                <label for="ctEmail" class="block text-xs font-medium text-black mb-1">E-mail Institucional</label>
+                <input id="ctEmail" maxlength="254" type="email" required placeholder="nome@discente.ufopa.edu.br" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
               </div>
             </div>
             <div>
-              <label class="block text-xs font-medium text-black mb-1">Assunto</label>
-              <input type="text" required placeholder="Ex: Iniciação Científica / Uso de GPU / Monitoria" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
+              <label for="ctAssunto" class="block text-xs font-medium text-black mb-1">Assunto</label>
+              <input id="ctAssunto" maxlength="200" type="text" required placeholder="Ex: Iniciação Científica / Uso de GPU / Monitoria" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
             </div>
             <div>
-              <label class="block text-xs font-medium text-black mb-1">Mensagem</label>
-              <textarea rows="4" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green"></textarea>
+              <label for="ctMensagem" class="block text-xs font-medium text-black mb-1">Mensagem</label>
+              <textarea id="ctMensagem" maxlength="5000" rows="4" required class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green"></textarea>
             </div>
-            <button type="submit" class="px-5 py-2.5 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px] transition-colors">
+            <p class="text-[11px] text-zinc-500">Seus dados são usados somente pela coordenação do LabMC para responder esta mensagem.</p>
+            <button id="ctSubmitBtn" type="submit" class="px-5 py-2.5 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px] transition-colors">
               Enviar Mensagem
             </button>
           </form>
@@ -1092,10 +1094,10 @@
       grid.innerHTML = filtered.map(member => `
         <div class="bg-white border border-lab-border p-4 rounded-[2px] flex flex-col justify-between">
           <div>
-            <div class="text-[11px] font-mono text-lab-green font-medium uppercase">${member.role}</div>
-            <h4 class="text-sm font-bold text-black mt-1">${member.name}</h4>
+            <div class="text-[11px] font-mono text-lab-green font-medium uppercase">${escapeHtml(member.role)}</div>
+            <h4 class="text-sm font-bold text-black mt-1">${escapeHtml(member.name)}</h4>
           </div>
-          <p class="text-xs text-zinc-600 mt-3 pt-3 border-t border-lab-border">${member.area}</p>
+          <p class="text-xs text-zinc-600 mt-3 pt-3 border-t border-lab-border">${escapeHtml(member.area)}</p>
         </div>
       `).join('');
     }
@@ -1116,12 +1118,12 @@
       grid.innerHTML = filtered.map(proj => `
         <div class="border border-lab-border p-6 rounded-[2px] bg-lab-paper flex flex-col justify-between">
           <div>
-            <div class="text-[11px] font-mono text-lab-green font-semibold">${proj.tag}</div>
-            <h3 class="text-base font-bold text-black mt-1.5 leading-snug">${proj.title}</h3>
-            <p class="text-xs text-zinc-600 mt-2.5 leading-relaxed">${proj.summary}</p>
+            <div class="text-[11px] font-mono text-lab-green font-semibold">${escapeHtml(proj.tag)}</div>
+            <h3 class="text-base font-bold text-black mt-1.5 leading-snug">${escapeHtml(proj.title)}</h3>
+            <p class="text-xs text-zinc-600 mt-2.5 leading-relaxed">${escapeHtml(proj.summary)}</p>
           </div>
           <div class="flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-lab-border">
-            ${(proj.tools || []).map(t => `<span class="px-2 py-0.5 bg-white border border-lab-border text-[11px] font-mono text-zinc-700 rounded-[2px]">${t}</span>`).join('')}
+            ${(proj.tools || []).map(t => `<span class="px-2 py-0.5 bg-white border border-lab-border text-[11px] font-mono text-zinc-700 rounded-[2px]">${escapeHtml(t)}</span>`).join('')}
           </div>
         </div>
       `).join('');
@@ -1151,18 +1153,18 @@
         return;
       }
 
-      list.innerHTML = filtered.map((pub, idx) => `
+      list.innerHTML = filtered.map(pub => `
         <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-lab-paper transition-colors">
           <div class="space-y-1">
             <div class="flex items-center gap-2 text-[11px] font-mono">
-              <span class="text-lab-green font-semibold">${pub.year}</span>
+              <span class="text-lab-green font-semibold">${escapeHtml(pub.year)}</span>
               <span class="text-zinc-400">•</span>
-              <span class="text-zinc-600 uppercase">${pub.type}</span>
+              <span class="text-zinc-600 uppercase">${escapeHtml(pub.type)}</span>
             </div>
-            <h4 class="text-sm font-bold text-black">${pub.title}</h4>
-            <div class="text-xs text-zinc-600">${pub.authors} (${pub.venue})</div>
+            <h4 class="text-sm font-bold text-black">${escapeHtml(pub.title)}</h4>
+            <div class="text-xs text-zinc-600">${escapeHtml(pub.authors)} (${escapeHtml(pub.venue)})</div>
           </div>
-          <button onclick="copyCitation(${idx})" class="shrink-0 px-3 py-1.5 bg-white hover:bg-lab-surface border border-lab-borderStrong text-[11px] font-mono text-black rounded-[2px] transition-colors">
+          <button onclick="copyCitation(${publicationsData.indexOf(pub)})" class="shrink-0 px-3 py-1.5 bg-white hover:bg-lab-surface border border-lab-borderStrong text-[11px] font-mono text-black rounded-[2px] transition-colors">
             Copiar Citação
           </button>
         </div>
@@ -1173,22 +1175,22 @@
       const grid = document.getElementById('docsGrid');
       if (!grid || documentsData.length === 0) return;
 
-      grid.innerHTML = documentsData.map(doc => `
+      grid.innerHTML = documentsData.map((doc, idx) => `
         <div class="border border-lab-border p-6 rounded-[2px] flex flex-col justify-between bg-lab-paper">
           <div>
-            <div class="text-[11px] font-mono text-lab-green font-semibold mb-2">${doc.tag}</div>
-            <h3 class="text-base font-bold text-black">${doc.titulo}</h3>
-            <p class="text-xs text-zinc-600 mt-2 leading-relaxed">${doc.descricao}</p>
+            <div class="text-[11px] font-mono text-lab-green font-semibold mb-2">${escapeHtml(doc.tag)}</div>
+            <h3 class="text-base font-bold text-black">${escapeHtml(doc.titulo)}</h3>
+            <p class="text-xs text-zinc-600 mt-2 leading-relaxed">${escapeHtml(doc.descricao)}</p>
           </div>
           <div class="mt-6 flex gap-2">
-            <button onclick="openDocModal('${doc.titulo.replace(/'/g, "\\'")}', '${doc.resumo.replace(/'/g, "\\'")}')" class="flex-1 py-2 px-3 bg-white hover:bg-lab-surface border border-lab-borderStrong text-xs font-mono font-medium text-black rounded-[2px] flex items-center justify-between transition-colors">
+            <button onclick="openDocModal(${idx})" class="flex-1 py-2 px-3 bg-white hover:bg-lab-surface border border-lab-borderStrong text-xs font-mono font-medium text-black rounded-[2px] flex items-center justify-between transition-colors">
               <span>Resumo</span>
               <i data-lucide="file-text" class="w-3.5 h-3.5 text-lab-green"></i>
             </button>
-            <a href="${doc.arquivo_pdf}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-mono font-medium rounded-[2px] flex items-center gap-1 transition-colors" title="Baixar PDF">
+            ${doc.disponivel ? `<a href="${escapeHtml(doc.arquivo_pdf)}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-mono font-medium rounded-[2px] flex items-center gap-1 transition-colors" title="Baixar PDF">
               <span>PDF</span>
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            </a>
+            </a>` : `<span class="py-2 px-3 bg-lab-surface border border-lab-border text-zinc-600 text-xs font-mono rounded-[2px]">PDF em breve</span>`}
           </div>
         </div>
       `).join('');
@@ -1199,18 +1201,18 @@
       const grid = document.getElementById('eventsGrid');
       if (!grid || eventsData.length === 0) return;
 
-      grid.innerHTML = eventsData.map(ev => `
+      grid.innerHTML = eventsData.map((ev, idx) => `
         <article class="border border-lab-border p-6 rounded-[2px] flex flex-col justify-between bg-lab-paper">
           <div>
             <div class="flex items-center justify-between text-[11px] font-mono mb-3">
-              <span class="px-2 py-0.5 ${ev.badge_dark ? 'bg-black' : 'bg-lab-green'} text-white rounded-[2px]">${ev.badge}</span>
-              <span class="text-zinc-500">${ev.local}</span>
+              <span class="px-2 py-0.5 ${ev.badge_dark ? 'bg-black' : 'bg-lab-green'} text-white rounded-[2px]">${escapeHtml(ev.badge)}</span>
+              <span class="text-zinc-500">${escapeHtml(ev.local)}</span>
             </div>
-            <h3 class="text-base font-bold text-black">${ev.titulo}</h3>
-            <p class="text-xs text-zinc-600 mt-2 leading-relaxed">${ev.descricao}</p>
+            <h3 class="text-base font-bold text-black">${escapeHtml(ev.titulo)}</h3>
+            <p class="text-xs text-zinc-600 mt-2 leading-relaxed">${escapeHtml(ev.descricao)}</p>
           </div>
-          <button onclick="openEventModal('${ev.titulo.replace(/'/g, "\\'")}', '${ev.detalhes.replace(/'/g, "\\'")}')" class="mt-5 text-xs font-mono font-medium text-lab-green hover:underline inline-flex items-center gap-1">
-            <span>${ev.cta}</span>
+          <button onclick="openEventModal(${idx})" class="mt-5 text-xs font-mono font-medium text-lab-green hover:underline inline-flex items-center gap-1">
+            <span>${escapeHtml(ev.cta)}</span>
             <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
           </button>
         </article>
@@ -1228,10 +1230,10 @@
       container.innerHTML = list.map(b => `
         <div class="p-3 bg-lab-paper">
           <div class="flex items-center justify-between font-mono text-[11px]">
-            <span class="text-lab-green font-semibold">${b.data_desejada} • ${b.horario_inicio}-${b.horario_fim}</span>
+            <span class="text-lab-green font-semibold">${escapeHtml(b.data_desejada)} • ${escapeHtml(b.horario_inicio)}-${escapeHtml(b.horario_fim)}</span>
             <span class="text-zinc-500 uppercase">${b.tipo_solicitacao === 'maquina' ? 'MÁQUINA (PC)' : 'ESPAÇO LAB'}</span>
           </div>
-          <div class="font-medium text-black mt-0.5">${b.recurso_ou_finalidade}</div>
+          <div class="font-medium text-black mt-0.5">${escapeHtml(b.recurso_ou_finalidade)}</div>
         </div>
       `).join('');
     }
@@ -1268,10 +1270,10 @@
           if (tbody) {
             tbody.innerHTML = data.infraestrutura.map(item => `
               <tr class="hover:bg-lab-paper">
-                <td class="py-4 px-4 font-semibold text-black">${item.recurso}</td>
-                <td class="py-4 px-4 text-zinc-700">${item.especificacao}</td>
-                <td class="py-4 px-4 text-zinc-600 hidden md:table-cell">${item.aplicacao}</td>
-                <td class="py-4 px-4 text-right font-mono text-xs text-lab-green font-medium">${item.status}</td>
+                <td class="py-4 px-4 font-semibold text-black">${escapeHtml(item.recurso)}</td>
+                <td class="py-4 px-4 text-zinc-700">${escapeHtml(item.especificacao)}</td>
+                <td class="py-4 px-4 text-zinc-600 hidden md:table-cell">${escapeHtml(item.aplicacao)}</td>
+                <td class="py-4 px-4 text-right font-mono text-xs text-lab-green font-medium">${escapeHtml(item.status)}</td>
               </tr>
             `).join('');
           }
@@ -1282,11 +1284,11 @@
           if (ag) {
             ag.innerHTML = data.agenda.map(d => `
               <div class="p-3 bg-lab-paper border border-lab-border rounded-[2px]">
-                <div class="font-mono font-semibold text-lab-green">${d.dia}</div>
-                <div class="text-black font-medium mt-1">${d.manha_horario}</div>
-                <div class="text-zinc-600">${d.manha_atividade}</div>
-                <div class="text-black font-medium mt-2">${d.tarde_horario}</div>
-                <div class="text-zinc-600">${d.tarde_atividade}</div>
+                <div class="font-mono font-semibold text-lab-green">${escapeHtml(d.dia)}</div>
+                <div class="text-black font-medium mt-1">${escapeHtml(d.manha_horario)}</div>
+                <div class="text-zinc-600">${escapeHtml(d.manha_atividade)}</div>
+                <div class="text-black font-medium mt-2">${escapeHtml(d.tarde_horario)}</div>
+                <div class="text-zinc-600">${escapeHtml(d.tarde_atividade)}</div>
               </div>
             `).join('');
           }
@@ -1395,9 +1397,13 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error('Falha ao registrar solicitação.');
+        if (!res.ok) {
+          fb.textContent = await mensagemDeErro(res, 'Erro ao enviar solicitação. Tente novamente em instantes.');
+          fb.classList.remove('hidden');
+          return;
+        }
         const data = await res.json();
-        fb.innerHTML = `Solicitação registrada! Guarde seu protocolo de acompanhamento: <strong class="underline text-black">${data.protocolo}</strong> (Status atual: PENDENTE DE APROVAÇÃO).`;
+        fb.innerHTML = `Solicitação registrada! Guarde seu protocolo de acompanhamento: <strong class="underline text-black">${escapeHtml(data.protocolo)}</strong> (Status atual: PENDENTE DE APROVAÇÃO).`;
         fb.classList.remove('hidden');
         e.target.reset();
         selectBookingType(tipo);
@@ -1419,9 +1425,13 @@
       box.innerHTML = '<div class="text-zinc-500 font-mono">Consultando...</div>';
       try {
         const res = await fetch(`/api/bookings/status/${encodeURIComponent(q)}`);
+        if (!res.ok) {
+          box.innerHTML = `<div class="text-red-700 font-mono">${escapeHtml(await mensagemDeErro(res, 'Erro ao consultar status.'))}</div>`;
+          return;
+        }
         const data = await res.json();
         if (!data.results || data.results.length === 0) {
-          box.innerHTML = '<div class="p-2.5 bg-lab-paper border border-lab-border text-zinc-600 font-mono">Nenhum registro encontrado para este protocolo ou matrícula.</div>';
+          box.innerHTML = '<div class="p-2.5 bg-lab-paper border border-lab-border text-zinc-600 font-mono">Nenhum registro encontrado para este protocolo.</div>';
           return;
         }
         box.innerHTML = data.results.map(r => {
@@ -1431,12 +1441,12 @@
           return `
             <div class="p-3 bg-lab-paper border border-lab-border rounded-[2px] space-y-1">
               <div class="flex items-center justify-between font-mono">
-                <span class="font-bold text-black">${r.protocolo}</span>
-                <span class="px-2 py-0.5 border rounded-[2px] font-semibold ${color}">${r.status}</span>
+                <span class="font-bold text-black">${escapeHtml(r.protocolo)}</span>
+                <span class="px-2 py-0.5 border rounded-[2px] font-semibold ${color}">${escapeHtml(r.status)}</span>
               </div>
-              <div class="font-medium text-black">${r.recurso_ou_finalidade}</div>
-              <div class="text-zinc-600 font-mono">Data: ${r.data_desejada} (${r.horario_inicio} - ${r.horario_fim})</div>
-              ${r.observacao_admin ? `<div class="text-zinc-700 pt-1 border-t border-lab-border"><strong>Parecer Coordenação:</strong> ${r.observacao_admin}</div>` : ''}
+              <div class="font-medium text-black">${escapeHtml(r.recurso_ou_finalidade)}</div>
+              <div class="text-zinc-600 font-mono">Data: ${escapeHtml(r.data_desejada)} (${escapeHtml(r.horario_inicio)} - ${escapeHtml(r.horario_fim)})</div>
+              ${r.observacao_admin ? `<div class="text-zinc-700 pt-1 border-t border-lab-border"><strong>Parecer Coordenação:</strong> ${escapeHtml(r.observacao_admin)}</div>` : ''}
             </div>
           `;
         }).join('');
@@ -1461,20 +1471,47 @@
       openInfoModal(item.title, item.desc, 'REGISTRO DO ESPAÇO FÍSICO');
     }
 
-    function openDocModal(title, desc) {
-      openInfoModal(title, desc, 'DOCUMENTAÇÃO LABMC');
+    function openDocModal(idx) {
+      const doc = documentsData[idx];
+      openInfoModal(doc.titulo, doc.resumo, 'DOCUMENTAÇÃO LABMC');
     }
 
-    function openEventModal(title, desc) {
-      openInfoModal(title, desc, 'EVENTO / OPORTUNIDADE');
+    function openEventModal(idx) {
+      const ev = eventsData[idx];
+      openInfoModal(ev.titulo, ev.detalhes, 'EVENTO / OPORTUNIDADE');
     }
 
-    function handleContactSubmit(e) {
+    async function handleContactSubmit(e) {
       e.preventDefault();
+      const form = e.target;
+      const btn = document.getElementById('ctSubmitBtn');
       const fb = document.getElementById('contactFeedback');
-      fb.textContent = 'Mensagem enviada à coordenação do Laboratório de Modelagem Computacional (UFOPA).';
-      fb.classList.remove('hidden');
-      e.target.reset();
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nome: document.getElementById('ctNome').value,
+            email: document.getElementById('ctEmail').value,
+            assunto: document.getElementById('ctAssunto').value,
+            mensagem: document.getElementById('ctMensagem').value
+          })
+        });
+        if (res.ok) {
+          fb.textContent = 'Mensagem registrada para a coordenação do LabMC. A resposta será enviada ao e-mail informado.';
+          form.reset();
+        } else {
+          fb.textContent = await mensagemDeErro(res, 'Não foi possível enviar. Escreva para labmc@ufopa.edu.br.');
+        }
+      } catch (err) {
+        fb.textContent = 'Não foi possível enviar. Verifique sua conexão ou escreva para labmc@ufopa.edu.br.';
+      } finally {
+        fb.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Enviar Mensagem';
+      }
     }
 
     /* =====================================================================
@@ -1501,13 +1538,24 @@
       `;
     }
 
-    function escapeHtml(str) {
-      return str
+    function escapeHtml(valor) {
+      return String(valor ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    async function mensagemDeErro(res, padrao) {
+      try {
+        const { detail } = await res.json();
+        if (typeof detail === 'string') return detail;
+        const msg = Array.isArray(detail) && detail[0] ? detail[0].msg : '';
+        if (msg.startsWith('Value error, ')) return msg.replace('Value error, ', '');
+        if (res.status === 422) return 'Confira os campos preenchidos e tente novamente.';
+      } catch (e) { /* resposta sem JSON */ }
+      return padrao;
     }
 
     function formatAssistantText(rawText) {
@@ -1638,7 +1686,7 @@
         },
         {
           keywords: ['regimento', 'manual', 'documento', 'termo', 'norma', 'regra', 'pdf'],
-          answer: 'Na aba **Regimento & Manuais** (seção Infraestrutura) você pode consultar o resumo e baixar o PDF do **Regimento Interno do LabMC**, do **Manual de Utilização e Ambiente CUDA** e do **Termo de Responsabilidade**.',
+          answer: 'Na aba **Regimento & Manuais** (seção Infraestrutura) você pode consultar o resumo e, quando disponível, baixar o PDF do **Regimento Interno do LabMC**, do **Manual de Utilização e Ambiente CUDA** e do **Termo de Responsabilidade**.',
           actionLabel: 'Acessar documentos',
           actionHref: '#infraestrutura'
         },
@@ -2030,6 +2078,9 @@
         }, 1400);
       }
     });
+
+    const hojeLocal = new Date();
+    document.getElementById('bkData').min = [hojeLocal.getFullYear(), hojeLocal.getMonth() + 1, hojeLocal.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 
     renderTeam();
     renderProjects();

@@ -1,22 +1,29 @@
 import base64
+import hmac
 import json
+import logging
 import os
 import re
-import uuid
-from datetime import datetime
+import secrets
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Annotated, Any, Dict, List, Literal, Optional
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import Body, FastAPI, File, Form, Header, HTTPException, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 from pypdf import PdfReader
+from sqlalchemy.exc import SQLAlchemyError
 
 load_dotenv()
+
+import limites  # noqa: E402  (lê variáveis do .env)
+import storage  # noqa: E402
+
+logger = logging.getLogger("labmc")
 
 app = FastAPI(
     title="Portal Institucional LabMC - UFOPA",
@@ -24,13 +31,22 @@ app = FastAPI(
     version="2.1.0",
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+
+@app.middleware("http")
+async def cabecalhos_de_seguranca(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
+
+
+@app.exception_handler(SQLAlchemyError)
+async def banco_indisponivel(request: Request, exc: SQLAlchemyError):
+    # Só o tipo do erro: a mensagem do SQLAlchemy inclui os dados pessoais enviados.
+    logger.error("Falha no banco de dados: %s", type(exc).__name__)
+    return JSONResponse(status_code=503, content={"detail": MSG_INDISPONIVEL})
+
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -39,6 +55,11 @@ DATA_FILE = BASE_DIR / "data" / "portal_content.json"
 
 DOCS_DIR.mkdir(parents=True, exist_ok=True)
 DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+FUSO_SANTAREM = timezone(timedelta(hours=-3))
+MSG_INDISPONIVEL = "Serviço temporariamente indisponível. Escreva para labmc@ufopa.edu.br."
+# Dados pessoais e campos calculados: nunca entram no JSON público.
+CHAVES_RESERVADAS = {"agendamentos", "agendamentos_aprovados"}
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
@@ -68,14 +89,24 @@ DADOS INSTITUCIONAIS FIXOS DO LABMC (UFOPA):
 """
 
 
+def Texto(maximo: int, minimo: int = 1):
+    return Annotated[str, StringConstraints(strip_whitespace=True, min_length=minimo, max_length=maximo)]
+
+
+Email = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, max_length=254, pattern=r"^[^@\s<>\"']+@[^@\s<>\"']+\.[^@\s<>\"']+$"),
+]
+
+
 class HistoryItem(BaseModel):
     role: str
-    text: str
+    text: str = Field(max_length=8000)
 
 
 class ChatRequest(BaseModel):
-    message: str
-    history: Optional[List[HistoryItem]] = []
+    message: str = Field(max_length=2000)
+    history: Optional[List[HistoryItem]] = Field(default=[], max_length=50)
 
 
 class ChatResponse(BaseModel):
@@ -85,31 +116,78 @@ class ChatResponse(BaseModel):
 
 
 class BookingCreateRequest(BaseModel):
-    tipo_solicitacao: str  # "maquina" ou "espaco"
-    solicitante_nome: str
-    matricula_siape: str
-    email: str
-    vinculo_curso: str
-    recurso_ou_finalidade: str
-    data_desejada: str
-    horario_inicio: str
-    horario_fim: str
-    justificativa: str
+    tipo_solicitacao: Literal["maquina", "espaco"]
+    solicitante_nome: Texto(200)
+    matricula_siape: Texto(60)
+    email: Email
+    vinculo_curso: Texto(200)
+    recurso_ou_finalidade: Texto(300)
+    data_desejada: date
+    horario_inicio: time
+    horario_fim: time
+    justificativa: Texto(2000)
+
+    @model_validator(mode="after")
+    def validar_periodo(self):
+        if self.data_desejada < datetime.now(FUSO_SANTAREM).date():
+            raise ValueError("A data desejada já passou.")
+        if self.horario_fim <= self.horario_inicio:
+            raise ValueError("O término deve ser depois do início.")
+        return self
 
 
 class BookingDecisionRequest(BaseModel):
-    status: str  # "APROVADO" ou "RECUSADO"
-    observacao_admin: str = ""
+    status: Literal["APROVADO", "RECUSADO", "PENDENTE"]
+    observacao_admin: str = Field(default="", max_length=2000)
 
 
-def verify_admin(x_admin_token: Optional[str]):
+class ContactRequest(BaseModel):
+    nome: Texto(200)
+    email: Email
+    assunto: Texto(200)
+    mensagem: Texto(5000)
+
+
+def verify_admin(request: Request, x_admin_token: Optional[str] = Header(None)):
     if not ADMIN_PASSWORD:
         raise HTTPException(
             status_code=503,
             detail="Painel administrativo desativado: defina a variável de ambiente ADMIN_PASSWORD no servidor.",
         )
-    if not x_admin_token or x_admin_token.strip() != ADMIN_PASSWORD:
+    ip = limites.ip_cliente(request)
+    if limites.falhas_login.excedido(ip):
+        raise HTTPException(status_code=429, detail="Muitas tentativas de acesso. Aguarde 15 minutos.")
+    if not hmac.compare_digest((x_admin_token or "").strip().encode(), ADMIN_PASSWORD.encode()):
+        if x_admin_token:
+            limites.falhas_login.registrar(ip)
         raise HTTPException(status_code=401, detail="Senha administrativa inválida ou não informada.")
+
+
+def exigir_banco_persistente():
+    """Evita confirmar um pedido que seria perdido no próximo reinício do servidor."""
+    if not storage.persistente():
+        logger.error("DATABASE_URL não configurada: agendamentos e contato estão desativados.")
+        raise HTTPException(status_code=503, detail=MSG_INDISPONIVEL)
+
+
+def agora() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def documento_disponivel(doc: dict) -> bool:
+    caminho = str(doc.get("arquivo_pdf", ""))
+    if caminho.startswith("https://"):
+        return True
+    return caminho.startswith("/static/docs/") and (DOCS_DIR / Path(caminho).name).is_file()
+
+
+def limpar_conteudo(dados: Dict[str, Any]) -> Dict[str, Any]:
+    limpo = {k: v for k, v in dados.items() if k not in CHAVES_RESERVADAS}
+    if isinstance(limpo.get("documentos"), list):
+        limpo["documentos"] = [
+            {k: v for k, v in d.items() if k != "disponivel"} if isinstance(d, dict) else d for d in limpo["documentos"]
+        ]
+    return limpo
 
 
 async def github_upsert_file(repo_path: str, content_bytes: bytes, commit_message: str) -> bool:
@@ -283,126 +361,105 @@ async def health_check():
     }
 
 
+def agenda_aprovada() -> List[dict]:
+    """Agenda pública: sem nome, contato ou protocolo de quem solicitou."""
+    campos = ("tipo_solicitacao", "recurso_ou_finalidade", "data_desejada", "horario_inicio", "horario_fim")
+    hoje = datetime.now(FUSO_SANTAREM).date().isoformat()
+    try:
+        aprovados = [b for b in storage.listar_agendamentos("APROVADO") if b["data_desejada"] >= hoje]
+    except SQLAlchemyError as exc:
+        logger.error("Agenda aprovada indisponível: %s", type(exc).__name__)
+        return []
+    aprovados.sort(key=lambda b: (b["data_desejada"], b["horario_inicio"]))
+    return [{c: b[c] for c in campos} for b in aprovados]
+
+
 @app.get("/api/content")
-async def get_portal_content():
+def get_portal_content():
     if not DATA_FILE.exists():
         raise HTTPException(status_code=404, detail="Arquivo portal_content.json não encontrado.")
     try:
-        data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
-        # Oculta dados pessoais sensíveis na rota pública, mantendo apenas agenda aprovada
-        public_bookings = [
-            {
-                "protocolo": b.get("protocolo"),
-                "tipo_solicitacao": b.get("tipo_solicitacao"),
-                "recurso_ou_finalidade": b.get("recurso_ou_finalidade"),
-                "data_desejada": b.get("data_desejada"),
-                "horario_inicio": b.get("horario_inicio"),
-                "horario_fim": b.get("horario_fim"),
-                "status": b.get("status"),
-                "solicitante_resumo": b.get("solicitante_nome", "").split(" ")[0],
-            }
-            for b in data.get("agendamentos", [])
-            if b.get("status") == "APROVADO"
-        ]
-        safe_data = {k: v for k, v in data.items() if k != "agendamentos"}
-        safe_data["agendamentos_aprovados"] = public_bookings
-        return safe_data
+        data = limpar_conteudo(json.loads(DATA_FILE.read_text(encoding="utf-8-sig")))
+        for doc in data.get("documentos", []):
+            doc["disponivel"] = documento_disponivel(doc)
+        data["agendamentos_aprovados"] = agenda_aprovada()
+        return data
     except Exception as exc:
         raise HTTPException(status_code=500, detail="Erro ao ler dados estruturados do portal.") from exc
 
 
-@app.post("/api/bookings")
-async def create_booking_request(payload: BookingCreateRequest):
+@app.post("/api/bookings", dependencies=[Depends(exigir_banco_persistente)])
+def create_booking_request(payload: BookingCreateRequest, request: Request):
     """Recebe uma solicitação pública de Máquina (PC) ou Espaço Físico (Evento/Reunião/Aula) com status PENDENTE."""
-    if not DATA_FILE.exists():
-        raise HTTPException(status_code=404, detail="Arquivo portal_content.json não encontrado.")
-
-    if payload.tipo_solicitacao not in {"maquina", "espaco"}:
-        raise HTTPException(status_code=400, detail="Tipo de solicitação inválido.")
-
-    data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
-    agendamentos = data.setdefault("agendamentos", [])
-
-    protocolo = f"LABMC-{uuid.uuid4().hex[:6].upper()}"
-    novo_registro = {
+    limites.agendamentos.consumir(limites.ip_cliente(request))
+    protocolo = f"LABMC-{secrets.token_hex(5).upper()}"
+    storage.criar_agendamento({
+        **payload.model_dump(),
+        "data_desejada": payload.data_desejada.isoformat(),
+        "horario_inicio": payload.horario_inicio.strftime("%H:%M"),
+        "horario_fim": payload.horario_fim.strftime("%H:%M"),
         "protocolo": protocolo,
-        "tipo_solicitacao": payload.tipo_solicitacao,
-        "solicitante_nome": payload.solicitante_nome.strip(),
-        "matricula_siape": payload.matricula_siape.strip(),
-        "email": payload.email.strip(),
-        "vinculo_curso": payload.vinculo_curso.strip(),
-        "recurso_ou_finalidade": payload.recurso_ou_finalidade.strip(),
-        "data_desejada": payload.data_desejada.strip(),
-        "horario_inicio": payload.horario_inicio.strip(),
-        "horario_fim": payload.horario_fim.strip(),
-        "justificativa": payload.justificativa.strip(),
         "status": "PENDENTE",
         "observacao_admin": "",
-        "criado_em": datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
-    }
-
-    agendamentos.insert(0, novo_registro)
-    updated_json = json.dumps(data, ensure_ascii=False, indent=2)
-    DATA_FILE.write_text(updated_json, encoding="utf-8")
-
-    await github_upsert_file(
-        repo_path="data/portal_content.json",
-        content_bytes=updated_json.encode("utf-8"),
-        commit_message=f"feat(booking): nova solicitacao {protocolo} ({payload.tipo_solicitacao})",
-    )
-
+        "criado_em": agora(),
+    })
     return {"status": "ok", "protocolo": protocolo, "situacao": "PENDENTE"}
 
 
-@app.get("/api/bookings/status/{query}")
-async def check_booking_status(query: str):
-    """Permite ao solicitante consultar o status pelo Protocolo ou Matrícula/SIAPE."""
-    if not DATA_FILE.exists():
-        raise HTTPException(status_code=404, detail="Base não encontrada.")
-    q = query.strip().upper()
-    data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
-    matches = [
-        {
-            "protocolo": b.get("protocolo"),
-            "tipo_solicitacao": b.get("tipo_solicitacao"),
-            "solicitante_nome": b.get("solicitante_nome"),
-            "recurso_ou_finalidade": b.get("recurso_ou_finalidade"),
-            "data_desejada": b.get("data_desejada"),
-            "horario_inicio": b.get("horario_inicio"),
-            "horario_fim": b.get("horario_fim"),
-            "status": b.get("status"),
-            "observacao_admin": b.get("observacao_admin", ""),
-        }
-        for b in data.get("agendamentos", [])
-        if b.get("protocolo", "").upper() == q or b.get("matricula_siape", "").upper() == q
-    ]
-    return {"results": matches}
+@app.get("/api/bookings/status/{protocolo}")
+def check_booking_status(protocolo: str, request: Request):
+    """Consulta somente por protocolo: a matrícula não é segredo e exporia pedidos de terceiros."""
+    limites.consultas.consumir(limites.ip_cliente(request))
+    b = storage.buscar_agendamento(protocolo.strip().upper())
+    if not b:
+        return {"results": []}
+    campos = (
+        "protocolo", "tipo_solicitacao", "recurso_ou_finalidade", "data_desejada",
+        "horario_inicio", "horario_fim", "status", "observacao_admin",
+    )
+    return {"results": [{c: b[c] for c in campos}]}
 
 
-@app.post("/api/admin/login")
-async def admin_login(x_admin_token: Optional[str] = Header(None)):
-    verify_admin(x_admin_token)
-    return {"authenticated": True, "github_sync": bool(GITHUB_TOKEN)}
+@app.post("/api/contact", dependencies=[Depends(exigir_banco_persistente)])
+def create_contact_message(payload: ContactRequest, request: Request):
+    limites.contato.consumir(limites.ip_cliente(request))
+    storage.criar_mensagem({**payload.model_dump(), "id": secrets.token_hex(8), "criado_em": agora()})
+    return {"status": "ok"}
 
 
-@app.get("/api/admin/full-content")
-async def admin_get_full_content(x_admin_token: Optional[str] = Header(None)):
-    """Retorna todos os dados completos, incluindo solicitações pendentes e contatos."""
-    verify_admin(x_admin_token)
-    if not DATA_FILE.exists():
-        raise HTTPException(status_code=404, detail="Arquivo portal_content.json não encontrado.")
-    return json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
+@app.post("/api/admin/login", dependencies=[Depends(verify_admin)])
+async def admin_login():
+    return {
+        "authenticated": True,
+        "github_sync": bool(GITHUB_TOKEN),
+        "banco_persistente": storage.persistente(),
+    }
 
 
-@app.put("/api/admin/content")
+@app.get("/api/admin/bookings", dependencies=[Depends(verify_admin)])
+def admin_list_bookings():
+    return {"results": storage.listar_agendamentos()}
+
+
+@app.get("/api/admin/messages", dependencies=[Depends(verify_admin)])
+def admin_list_messages():
+    return {"results": storage.listar_mensagens()}
+
+
+@app.delete("/api/admin/messages/{id_mensagem}", dependencies=[Depends(verify_admin)])
+def admin_delete_message(id_mensagem: str):
+    if not storage.excluir_mensagem(id_mensagem):
+        raise HTTPException(status_code=404, detail="Mensagem não encontrada.")
+    return {"status": "deleted"}
+
+
+@app.put("/api/admin/content", dependencies=[Depends(verify_admin)])
 async def admin_update_full_content(
     payload: Dict[str, Any] = Body(...),
     commit_msg: str = Header("chore(admin): atualiza conteudo do portal LabMC", alias="X-Commit-Message"),
-    x_admin_token: Optional[str] = Header(None),
 ):
-    verify_admin(x_admin_token)
     try:
-        updated_json = json.dumps(payload, ensure_ascii=False, indent=2)
+        updated_json = json.dumps(limpar_conteudo(payload), ensure_ascii=False, indent=2)
         DATA_FILE.write_text(updated_json, encoding="utf-8")
         synced = await github_upsert_file(
             repo_path="data/portal_content.json",
@@ -414,72 +471,29 @@ async def admin_update_full_content(
         raise HTTPException(status_code=500, detail="Erro ao salvar conteúdo estruturado do portal.") from exc
 
 
-@app.put("/api/admin/bookings/{protocolo}")
-async def admin_decide_booking(
-    protocolo: str,
-    decision: BookingDecisionRequest,
-    x_admin_token: Optional[str] = Header(None),
-):
-    """Aprova ou recusa uma solicitação de Máquina (PC) ou Espaço Físico."""
-    verify_admin(x_admin_token)
-    if decision.status not in {"APROVADO", "RECUSADO", "PENDENTE"}:
-        raise HTTPException(status_code=400, detail="Status inválido.")
-
-    data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
-    agendamentos = data.get("agendamentos", [])
-    found = None
-    for item in agendamentos:
-        if item.get("protocolo") == protocolo:
-            item["status"] = decision.status
-            item["observacao_admin"] = decision.observacao_admin.strip()
-            found = item
-            break
-
-    if not found:
+@app.put("/api/admin/bookings/{protocolo}", dependencies=[Depends(verify_admin)])
+def admin_decide_booking(protocolo: str, decision: BookingDecisionRequest):
+    """Aprova, recusa ou reabre uma solicitação de Máquina (PC) ou Espaço Físico."""
+    if not storage.decidir_agendamento(protocolo, decision.status, decision.observacao_admin.strip()):
         raise HTTPException(status_code=404, detail="Solicitação não encontrada.")
-
-    updated_json = json.dumps(data, ensure_ascii=False, indent=2)
-    DATA_FILE.write_text(updated_json, encoding="utf-8")
-
-    synced = await github_upsert_file(
-        repo_path="data/portal_content.json",
-        content_bytes=updated_json.encode("utf-8"),
-        commit_message=f"chore(admin): {decision.status.lower()} solicitacao {protocolo}",
-    )
-    return {"status": "ok", "github_synced": synced}
+    return {"status": "ok"}
 
 
-@app.delete("/api/admin/bookings/{protocolo}")
-async def admin_delete_booking(protocolo: str, x_admin_token: Optional[str] = Header(None)):
-    verify_admin(x_admin_token)
-    data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
-    agendamentos = data.get("agendamentos", [])
-    new_list = [b for b in agendamentos if b.get("protocolo") != protocolo]
-    if len(new_list) == len(agendamentos):
+@app.delete("/api/admin/bookings/{protocolo}", dependencies=[Depends(verify_admin)])
+def admin_delete_booking(protocolo: str):
+    if not storage.excluir_agendamento(protocolo):
         raise HTTPException(status_code=404, detail="Solicitação não encontrada.")
-
-    data["agendamentos"] = new_list
-    updated_json = json.dumps(data, ensure_ascii=False, indent=2)
-    DATA_FILE.write_text(updated_json, encoding="utf-8")
-
-    synced = await github_upsert_file(
-        repo_path="data/portal_content.json",
-        content_bytes=updated_json.encode("utf-8"),
-        commit_message=f"chore(admin): remove agendamento {protocolo}",
-    )
-    return {"status": "deleted", "github_synced": synced}
+    return {"status": "deleted"}
 
 
-@app.post("/api/admin/upload-doc")
+@app.post("/api/admin/upload-doc", dependencies=[Depends(verify_admin)])
 async def admin_upload_doc(
     file: UploadFile = File(...),
     titulo: str = Form(""),
     tag: str = Form("DOCUMENTO OFICIAL"),
     descricao: str = Form(""),
     add_to_portal: bool = Form(True),
-    x_admin_token: Optional[str] = Header(None),
 ):
-    verify_admin(x_admin_token)
 
     filename = Path(file.filename or "documento.pdf").name
     safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", filename)
@@ -500,16 +514,24 @@ async def admin_upload_doc(
         try:
             data = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
             docs_list = data.setdefault("documentos", [])
-            doc_title = titulo.strip() or safe_name
-            doc_desc = descricao.strip() or f"Documento oficial disponibilizado pela coordenação do LabMC ({safe_name})."
-            docs_list.insert(0, {
-                "tag": tag.strip().upper() or "DOCUMENTO",
-                "titulo": doc_title,
-                "descricao": doc_desc,
-                "resumo": doc_desc,
-                "arquivo_pdf": f"/static/docs/{safe_name}"
-            })
-            updated_json = json.dumps(data, ensure_ascii=False, indent=2)
+            caminho = f"/static/docs/{safe_name}"
+            existente = next((d for d in docs_list if d.get("arquivo_pdf") == caminho), None)
+            if existente:
+                # O documento já está no catálogo: só troca o que foi preenchido no formulário.
+                if titulo.strip():
+                    existente["titulo"] = titulo.strip()
+                if descricao.strip():
+                    existente["descricao"] = existente["resumo"] = descricao.strip()
+            else:
+                doc_desc = descricao.strip() or f"Documento oficial disponibilizado pela coordenação do LabMC ({safe_name})."
+                docs_list.insert(0, {
+                    "tag": tag.strip().upper() or "DOCUMENTO",
+                    "titulo": titulo.strip() or safe_name,
+                    "descricao": doc_desc,
+                    "resumo": doc_desc,
+                    "arquivo_pdf": caminho,
+                })
+            updated_json = json.dumps(limpar_conteudo(data), ensure_ascii=False, indent=2)
             DATA_FILE.write_text(updated_json, encoding="utf-8")
             await github_upsert_file(
                 repo_path="data/portal_content.json",
@@ -522,9 +544,8 @@ async def admin_upload_doc(
     return {"status": "ok", "filename": safe_name, "github_synced": synced_doc}
 
 
-@app.delete("/api/admin/docs/{filename}")
-async def admin_delete_doc(filename: str, x_admin_token: Optional[str] = Header(None)):
-    verify_admin(x_admin_token)
+@app.delete("/api/admin/docs/{filename}", dependencies=[Depends(verify_admin)])
+async def admin_delete_doc(filename: str):
     safe_name = Path(filename).name
     target = DOCS_DIR / safe_name
     if target.exists():
@@ -542,7 +563,7 @@ async def admin_delete_doc(filename: str, x_admin_token: Optional[str] = Header(
             new_docs = [d for d in docs_list if not str(d.get("arquivo_pdf", "")).endswith(f"/{safe_name}")]
             if len(new_docs) != len(docs_list):
                 data["documentos"] = new_docs
-                updated_json = json.dumps(data, ensure_ascii=False, indent=2)
+                updated_json = json.dumps(limpar_conteudo(data), ensure_ascii=False, indent=2)
                 DATA_FILE.write_text(updated_json, encoding="utf-8")
                 await github_upsert_file(
                     repo_path="data/portal_content.json",
@@ -556,13 +577,16 @@ async def admin_delete_doc(filename: str, x_admin_token: Optional[str] = Header(
 
 
 @app.post("/api/chat", response_model=ChatResponse)
-async def chat_endpoint(payload: ChatRequest):
+async def chat_endpoint(payload: ChatRequest, request: Request):
     user_message = payload.message.strip()
     if not user_message:
         raise HTTPException(status_code=400, detail="A mensagem não pode estar vazia.")
 
     if not GEMINI_API_KEY:
         raise HTTPException(status_code=503, detail="GEMINI_API_KEY não configurada no ambiente do servidor.")
+
+    limites.chat_por_ip.consumir(limites.ip_cliente(request))
+    limites.chat_total.consumir("total")
 
     retrieved_context, sources_used = retrieve_relevant_context(user_message)
 
@@ -582,7 +606,7 @@ async def chat_endpoint(payload: ChatRequest):
 
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
+        f"{GEMINI_MODEL}:generateContent"
     )
 
     request_body = {
@@ -596,7 +620,7 @@ async def chat_endpoint(payload: ChatRequest):
 
     try:
         async with httpx.AsyncClient(timeout=20.0) as client:
-            response = await client.post(url, json=request_body)
+            response = await client.post(url, json=request_body, headers={"x-goog-api-key": GEMINI_API_KEY})
             response.raise_for_status()
             data = response.json()
 

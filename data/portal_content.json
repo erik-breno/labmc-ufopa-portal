@@ -1,4 +1,4 @@
-﻿{
+{
   "institucional": {
     "titulo": "Laboratório de Modelagem Computacional",
     "sigla": "LabMC",
@@ -174,6 +174,5 @@
       "detalhes": "Conteúdo programático: Pré-processamento de dados científicos em Python, modelos supervisionados e não supervisionados, validação cruzada e aceleração em GPU.",
       "cta": "Conteúdo programático"
     }
-  ],
-  "agendamentos": []
+  ]
 }
