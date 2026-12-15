@@ -2,6 +2,14 @@
 import * as THREE from 'three';
 import { COR, caixa, luzes } from './palco.js';
 
+// Cores iguais às da legenda da página. O boneco na cadeira repete a informação sem depender de cor.
+const ESTADOS = {
+  livre: { tela: '#7fd866', brilho: 0.75 },
+  reservado: { tela: '#e2552c', brilho: 0.8, boneco: '#c9512f' },
+  atividade: { tela: '#f0ad3a', brilho: 0.8, boneco: '#d99a2b' },
+  fechado: { tela: '#3c5254', brilho: 0.12 }
+};
+
 const TIPOS = {
   gpu: { mesa: '#e7a945', tela: '#ffd58a', escala: 1.25 },
   cfd: { mesa: '#1d8089', tela: '#8fe3e0', escala: 1.25 },
@@ -34,7 +42,19 @@ function posto(tipo) {
   m(0.36, 0.05, 0.34, '#38761d', { y: 0.44, z: 0.52 });
   m(0.36, 0.34, 0.04, '#38761d', { y: 0.66, z: 0.7 });
   m(0.05, 0.42, 0.05, '#24474a', { y: 0.22, z: 0.52 });
-  g.userData = { tipo, tela };
+  const boneco = new THREE.Group();
+  const roupa = new THREE.MeshStandardMaterial({ color: ESTADOS.reservado.boneco, roughness: 0.7 });
+  const corpo = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.24, 6, 16), roupa);
+  const cabeca = new THREE.Mesh(new THREE.SphereGeometry(0.125, 20, 16), roupa);
+  corpo.position.y = 0.26;
+  cabeca.position.y = 0.66;
+  for (const p of [corpo, cabeca]) p.castShadow = p.receiveShadow = true;
+  boneco.add(corpo, cabeca);
+  boneco.position.set(0, 0.46, 0.5);
+  boneco.scale.setScalar(0.001);
+  boneco.visible = false;
+  g.add(boneco);
+  g.userData = { tipo, tela, boneco, estado: ESTADOS.livre, cor: new THREE.Color(ESTADOS.livre.tela) };
   return g;
 }
 
@@ -65,6 +85,11 @@ export function criarSala() {
   por('gpu', -3.2, -1.1, Math.PI / 2);
   por('cfd', -3.2, 1.2, Math.PI / 2);
 
+  // Ordem espalhada, para as bancadas ocupadas não formarem uma fila.
+  const espalhada = [7, 1, 13, 4, 10, 6, 2, 14, 8, 0, 11, 5, 3, 12, 9];
+  const porTipo = tipo => postos.filter(p => p.userData.tipo === tipo)
+    .map((p, i) => [tipo === 'bancada' ? espalhada.indexOf(i) : i, p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+
   let foco = null, passando = null, giro = 0, desejado = 0, dist = 1, aoEscolher = () => {};
   const sob = palco => {
     palco.raio.setFromCamera(palco.ponteiro.ndc, camera);
@@ -76,6 +101,23 @@ export function criarSala() {
     cena, camera,
     destacar(tipo) { foco = tipo; },
     escolher(fn) { aoEscolher = fn; },
+    // ocupacao: { gpu: { situacao, total, livres }, ... } ou null, que mostra a sala vazia.
+    ocupar(ocupacao) {
+      for (const tipo of Object.keys(TIPOS)) {
+        const o = ocupacao?.[tipo];
+        const lista = porTipo(tipo);
+        // Havendo mais máquinas do que mesas desenhadas, mantém a proporção.
+        const usadas = o && o.total ? Math.ceil((o.total - o.livres) / o.total * Math.min(o.total, lista.length)) : 0;
+        lista.forEach((p, i) => {
+          const nome = !o ? 'livre' : o.situacao !== 'aberto' ? o.situacao : i < usadas ? 'reservado' : 'livre';
+          const u = p.userData;
+          u.estado = ESTADOS[nome];
+          u.cor.set(u.estado.tela);
+          if (u.estado.boneco) u.boneco.children[0].material.color.set(u.estado.boneco);
+          p.visible = !o || i < o.total;
+        });
+      }
+    },
     enquadrar(aspecto) { dist = 1.1 * Math.max(1, 1.6 / aspecto); },
     arrastar(dx) { desejado = THREE.MathUtils.clamp(desejado - dx * 0.006, -0.75, 0.55); },
     passar(palco) {
@@ -93,8 +135,14 @@ export function criarSala() {
         const sim = ativo === p.userData.tipo;
         const alvo = sim ? 0.16 + 0.03 * Math.sin(t * 4 + p.position.x) : 0;
         p.position.y += (alvo - p.position.y) * Math.min(1, dt * 9);
+        const { estado, cor, boneco } = p.userData;
         const tela = p.userData.tela.material;
-        const brilho = sim ? 1.6 : ativo ? 0.2 : 0.6 + 0.12 * Math.sin(t * 2 + p.position.x * 3 + p.position.z);
+        const base = estado.brilho;
+        const brilho = sim ? base * 1.7 : ativo ? base * 0.45 : base * (1 + 0.15 * Math.sin(t * 2 + p.position.x * 3 + p.position.z));
+        tela.emissive.lerp(cor, dt ? Math.min(1, dt * 7) : 1);
+        const tamanho = estado.boneco ? 1 : 0.001;
+        boneco.scale.setScalar(boneco.scale.x + (tamanho - boneco.scale.x) * (dt ? Math.min(1, dt * 8) : 1));
+        boneco.visible = boneco.scale.x > 0.02;
         tela.emissiveIntensity += (brilho - tela.emissiveIntensity) * Math.min(1, dt * 7);
       }
       giro += (desejado + Math.sin(t * 0.3) * 0.06 - giro) * (dt ? Math.min(1, dt * 5) : 1);

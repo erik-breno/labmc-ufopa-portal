@@ -450,6 +450,12 @@ def get_availability(data: Optional[date] = None):
     return reservas.semana(regras_reserva(), data, storage.listar_agendamentos("APROVADO"), agora_local)
 
 
+@app.get("/api/occupancy")
+def get_occupancy():
+    """Situação do laboratório agora e nos próximos dias úteis, sem dados de quem reservou."""
+    return reservas.ocupacao(regras_reserva(), storage.listar_agendamentos("APROVADO"), datetime.now(FUSO_SANTAREM))
+
+
 @app.get("/api/bookings/status/{protocolo}")
 def check_booking_status(protocolo: str, request: Request):
     """Consulta somente por protocolo: a matrícula não é segredo e exporia pedidos de terceiros."""

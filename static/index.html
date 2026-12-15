@@ -141,6 +141,27 @@
     </div>
   </section>
 
+  <!-- Situação do laboratório neste momento. Sem resposta da API, fica o horário de funcionamento. -->
+  <section aria-labelledby="agoraTitulo" class="bg-lab-ocre text-lab-tinta">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 grid md:grid-cols-2 lg:grid-cols-12 gap-x-10 gap-y-8">
+      <div class="lg:col-span-4">
+        <h2 id="agoraTitulo" class="text-[15px] font-semibold">Agora no laboratório</h2>
+        <p id="agoraEstado" class="numero text-3xl sm:text-4xl mt-3">8h às 21h</p>
+        <p id="agoraDetalhe" class="mt-2 text-[17px] leading-snug">De segunda a sexta</p>
+      </div>
+      <div class="lg:col-span-4 invisible" data-ocupacao>
+        <p id="agoraMaquinasTitulo" class="text-[15px] font-semibold">Máquinas livres</p>
+        <dl id="agoraMaquinas" class="grid grid-cols-3 gap-4 mt-3"></dl>
+        <p class="mt-2 text-sm">Conforme a agenda e as reservas aprovadas.</p>
+      </div>
+      <div class="md:col-span-2 lg:col-span-4 invisible" data-ocupacao>
+        <p class="text-[15px] font-semibold">Próximo horário livre</p>
+        <p id="agoraProximo" class="text-2xl font-bold mt-3 leading-tight" style="font-stretch:112%">&nbsp;</p>
+        <button type="button" id="agoraReservar" onclick="reservarProximo()" class="mt-4 min-h-[44px] px-5 bg-lab-tinta hover:bg-lab-tapajos text-white text-[15px] font-semibold rounded-lg transition-colors">Reservar este horário</button>
+      </div>
+    </div>
+  </section>
+
   <!-- 01. Conheça o LabMC -->
   <section id="sobre" class="py-16 lg:py-28 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -237,27 +258,43 @@
           <div class="lg:col-span-7">
             <div id="palcoSala" class="palco palco-sala">
               <img src="/static/assets/3d/sala.webp" alt="" loading="lazy" width="1600" height="1060" />
-              <canvas role="img" aria-label="Sala do laboratório em 3D, com uma estação GPU, um computador para CFD e quinze bancadas"></canvas>
+              <canvas role="img" aria-label="Sala do laboratório em 3D, com uma estação GPU, um computador para CFD e quinze bancadas. A ocupação está descrita ao lado"></canvas>
             </div>
-            <p class="text-sm text-zinc-600 mt-2">Representação ilustrativa, não é a planta da sala. Arraste para girar e toque em um computador para reservar.</p>
+            <ul data-ocupacao class="invisible flex flex-wrap gap-x-5 gap-y-1 mt-3 text-[15px] text-lab-tinta">
+              <li class="legenda" style="--tom:#5fae4b">Livre</li>
+              <li class="legenda" style="--tom:#c9512f">Reservado</li>
+              <li class="legenda" style="--tom:#d99a2b">Aula ou atividade</li>
+              <li class="legenda" style="--tom:#7c8f90">Fechado</li>
+            </ul>
+            <p class="text-sm text-zinc-600 mt-2">Representação ilustrativa: mostra quantas máquinas estão ocupadas, não quais nem a planta da sala. Arraste para girar e toque em um computador para reservar.</p>
           </div>
-          <ul class="lg:col-span-5 space-y-3">
-            <li class="posto flex items-center gap-4 rounded-xl bg-white/55 p-4" data-posto="gpu" style="--tom:#e0a03c">
-              <span class="numero text-4xl text-lab-tinta w-14 text-center shrink-0" data-quantidade>1</span>
-              <span class="flex-1"><strong class="block text-lab-tinta leading-snug">Estação GPU NVIDIA</strong><span class="block text-[15px] text-zinc-600 leading-snug mt-0.5">Processamento paralelo em CUDA</span></span>
+          <div class="lg:col-span-5">
+          <div data-ocupacao class="invisible mb-5">
+            <div id="salaDias" role="group" aria-label="Dia mostrado na sala" class="grid grid-cols-5 gap-1.5"></div>
+            <div class="flex items-center gap-4 mt-2">
+              <input id="salaHora" type="range" min="0" max="12" step="1" aria-label="Horário mostrado na sala" oninput="escolherHoraSala(Number(this.value))" class="deslizador deslizador-claro flex-1" />
+              <button type="button" id="salaAgora" onclick="mostrarAgoraNaSala()" class="min-h-[44px] px-4 text-[15px] font-semibold rounded-lg border border-lab-borderStrong bg-white text-lab-tinta hover:border-lab-green disabled:opacity-60">Agora</button>
+            </div>
+            <p id="salaResumo" aria-live="polite" class="text-[17px] leading-snug text-lab-tinta min-h-[2.8em]"></p>
+          </div>
+          <ul class="space-y-3">
+            <li class="posto flex items-center gap-3 sm:gap-4 rounded-xl bg-white/55 p-3 sm:p-4" data-posto="gpu" style="--tom:#e0a03c">
+              <span class="numero text-3xl sm:text-4xl text-lab-tinta w-11 sm:w-14 text-center shrink-0" data-quantidade>1</span>
+              <span class="flex-1"><strong class="block text-lab-tinta leading-snug">Estação GPU NVIDIA</strong><span data-livres class="block text-[15px] font-semibold text-lab-green leading-snug"></span><span class="block text-[15px] text-zinc-600 leading-snug mt-0.5">Processamento paralelo em CUDA</span></span>
               <button type="button" onclick="reservarPosto('gpu')" aria-label="Reservar: Estação GPU NVIDIA" class="min-h-[44px] px-4 bg-lab-green hover:bg-lab-greenDark text-white text-[15px] font-semibold rounded-lg transition-colors">Reservar</button>
             </li>
-            <li class="posto flex items-center gap-4 rounded-xl bg-white/55 p-4" data-posto="cfd" style="--tom:#0f6f78">
-              <span class="numero text-4xl text-lab-tinta w-14 text-center shrink-0" data-quantidade>1</span>
-              <span class="flex-1"><strong class="block text-lab-tinta leading-snug">PC de simulação CFD</strong><span class="block text-[15px] text-zinc-600 leading-snug mt-0.5">OpenFOAM, ParaView e malhas</span></span>
+            <li class="posto flex items-center gap-3 sm:gap-4 rounded-xl bg-white/55 p-3 sm:p-4" data-posto="cfd" style="--tom:#0f6f78">
+              <span class="numero text-3xl sm:text-4xl text-lab-tinta w-11 sm:w-14 text-center shrink-0" data-quantidade>1</span>
+              <span class="flex-1"><strong class="block text-lab-tinta leading-snug">PC de simulação CFD</strong><span data-livres class="block text-[15px] font-semibold text-lab-green leading-snug"></span><span class="block text-[15px] text-zinc-600 leading-snug mt-0.5">OpenFOAM, ParaView e malhas</span></span>
               <button type="button" onclick="reservarPosto('cfd')" aria-label="Reservar: PC de simulação CFD" class="min-h-[44px] px-4 bg-lab-green hover:bg-lab-greenDark text-white text-[15px] font-semibold rounded-lg transition-colors">Reservar</button>
             </li>
-            <li class="posto flex items-center gap-4 rounded-xl bg-white/55 p-4" data-posto="bancada" style="--tom:#8dbb6f">
-              <span class="numero text-4xl text-lab-tinta w-14 text-center shrink-0" data-quantidade>15</span>
-              <span class="flex-1"><strong class="block text-lab-tinta leading-snug">PCs de bancada Linux</strong><span class="block text-[15px] text-zinc-600 leading-snug mt-0.5">Python, ciência de dados e TCC</span></span>
+            <li class="posto flex items-center gap-3 sm:gap-4 rounded-xl bg-white/55 p-3 sm:p-4" data-posto="bancada" style="--tom:#8dbb6f">
+              <span class="numero text-3xl sm:text-4xl text-lab-tinta w-11 sm:w-14 text-center shrink-0" data-quantidade>15</span>
+              <span class="flex-1"><strong class="block text-lab-tinta leading-snug">PCs de bancada Linux</strong><span data-livres class="block text-[15px] font-semibold text-lab-green leading-snug"></span><span class="block text-[15px] text-zinc-600 leading-snug mt-0.5">Python, ciência de dados e TCC</span></span>
               <button type="button" onclick="reservarPosto('bancada')" aria-label="Reservar: PCs de bancada Linux" class="min-h-[44px] px-4 bg-lab-green hover:bg-lab-greenDark text-white text-[15px] font-semibold rounded-lg transition-colors">Reservar</button>
             </li>
           </ul>
+          </div>
         </div>
         <h3 class="text-2xl font-bold text-lab-tinta mt-14 mb-4" style="font-stretch:112%">Recursos instalados</h3>
         <div class="bg-white rounded-2xl overflow-hidden">
@@ -1876,7 +1913,10 @@
     // Sala em 3D: a lista ao lado destaca os postos e vice-versa.
     const FILTRO_POSTO = { gpu: /GPU/i, cfd: /CFD/i, bancada: /Bancada/i };
     const sala = ligarCena(document.getElementById('palcoSala'), 'sala', {
-      aoAbrir: palco => palco.cena.escolher(reservarPosto)
+      aoAbrir: palco => {
+        palco.cena.escolher(reservarPosto);
+        if (ocupacao) palco.cena.ocupar(estadoDosPostos());
+      }
     });
     document.querySelectorAll('[data-posto]').forEach(item => {
       const destacar = sim => sala.palco?.cena.destacar(sim ? item.dataset.posto : null);
@@ -1892,7 +1932,10 @@
       const select = document.getElementById('bkRecursoMaquina');
       const opcao = [...select.options].find(o => FILTRO_POSTO[tipo].test(o.value));
       if (opcao) select.value = opcao.value;
-      desenharCalendario();
+      // Aproveita o horário que a pessoa estava vendo na sala, se ele puder ser reservado.
+      const { dia, faixa } = horarioDaSala() || {};
+      if (opcao && faixa && !faixa.em_curso && faixa.maquinas[opcao.value] > 0) preencherHorario(dia.data, faixa);
+      else desenharCalendario();
       sincronizarSelecao();
       document.getElementById('bookingForm').scrollIntoView({ block: 'center' });
       document.getElementById('bkNome').focus({ preventScroll: true });
@@ -1905,6 +1948,167 @@
         if (m) item.querySelector('[data-quantidade]').textContent = m.quantidade;
       });
     }
+
+    /* Ocupação: a faixa "Agora no laboratório" e a sala 3D usam a mesma resposta */
+    let ocupacao = null;
+    let ocupacaoEm = 0;
+    let vistaSala = null; // { data, inicio } ou null, que acompanha o momento atual
+    const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    const diaMes = iso => `${iso.slice(8)}/${iso.slice(5, 7)}`;
+
+    function nomeDoDia(iso) {
+      const passados = Math.round((dataLocal(iso) - dataLocal(ocupacao.agora.data)) / 864e5);
+      return passados === 0 ? 'Hoje' : passados === 1 ? 'Amanhã' : `${SEMANA[dataLocal(iso).getDay()]}, ${diaMes(iso)}`;
+    }
+
+    async function carregarOcupacao() {
+      try {
+        const res = await fetch('/api/occupancy');
+        if (!res.ok) throw new Error(res.status);
+        ocupacao = await res.json();
+        ocupacaoEm = Date.now();
+        document.querySelectorAll('[data-ocupacao]').forEach(el => el.classList.remove('invisible', 'hidden'));
+        mostrarAgora();
+        mostrarSala();
+      } catch (err) {
+        // Mantém o último dado por alguns minutos; depois, melhor não mostrar do que mostrar errado.
+        if (ocupacao && Date.now() - ocupacaoEm < 20 * 60e3) return;
+        ocupacao = null;
+        document.querySelectorAll('[data-ocupacao]').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('[data-livres]').forEach(el => { el.textContent = ''; });
+        document.getElementById('agoraEstado').textContent = '8h às 21h';
+        document.getElementById('agoraDetalhe').textContent = 'De segunda a sexta';
+        sala.palco?.cena.ocupar(null);
+      }
+    }
+
+    function mostrarAgora() {
+      const { agora, abre, proximo, maquinas } = ocupacao;
+      const aberto = agora.situacao === 'aberto';
+      const fechadoHoje = ocupacao.dias.find(d => d.data === agora.data)?.fechado;
+      document.getElementById('agoraEstado').textContent = { aberto: 'Aberto', atividade: 'Em atividade', fechado: 'Fechado' }[agora.situacao];
+      document.getElementById('agoraDetalhe').textContent = agora.situacao === 'fechado'
+        ? [fechadoHoje, abre ? `Abre ${nomeDoDia(abre.data).toLowerCase()}, às ${abre.hora}` : 'Sem data de abertura prevista'].filter(Boolean).join('. ')
+        : aberto ? `Até as ${agora.ate}` : `${agora.atividade}, até as ${agora.ate}`;
+
+      const livres = aberto ? agora.maquinas : proximo?.maquinas;
+      document.getElementById('agoraMaquinasTitulo').textContent = aberto ? 'Máquinas livres agora' : 'Máquinas livres no próximo horário';
+      document.getElementById('agoraMaquinas').innerHTML = Object.entries({ gpu: 'GPU', cfd: 'CFD', bancada: 'Bancada' }).map(([tipo, rotulo]) => {
+        const nome = Object.keys(maquinas).find(n => FILTRO_POSTO[tipo].test(n));
+        if (!nome) return '';
+        return `<div class="flex flex-col-reverse justify-end"><dt class="text-[15px] mt-1">${rotulo}<span class="block text-sm">de ${Number(maquinas[nome])}</span></dt><dd class="numero text-3xl sm:text-4xl">${Number(livres?.[nome] || 0)}</dd></div>`;
+      }).join('');
+      document.getElementById('agoraProximo').textContent = proximo
+        ? `${nomeDoDia(proximo.data)}, ${proximo.inicio} às ${proximo.fim}` : 'Nenhum nos próximos meses';
+      document.getElementById('agoraReservar').hidden = !proximo;
+    }
+
+    // Dia e faixa de hora que a sala está mostrando. Com o laboratório fechado, mostra o próximo horário livre.
+    function horarioDaSala() {
+      if (!ocupacao) return null;
+      const buscar = (data, teste) => {
+        const dia = ocupacao.dias.find(d => d.data === data);
+        const faixa = dia?.faixas.find(teste);
+        return faixa && { dia, faixa };
+      };
+      return (vistaSala && buscar(vistaSala.data, f => f.inicio === vistaSala.inicio))
+        || (ocupacao.agora.situacao !== 'fechado' && buscar(ocupacao.agora.data, f => f.em_curso))
+        || (ocupacao.proximo && buscar(ocupacao.proximo.data, f => f.inicio === ocupacao.proximo.inicio))
+        || { dia: ocupacao.dias[0], faixa: ocupacao.dias[0].faixas[0] };
+    }
+
+    function situacaoDaSala() {
+      const { dia, faixa } = horarioDaSala();
+      const { agora } = ocupacao;
+      // Na hora em andamento vale o minuto atual, não a hora inteira.
+      if (faixa.em_curso && agora.situacao !== 'fechado') return { dia, faixa, ...agora };
+      return { dia, faixa, situacao: faixa.situacao === 'fixo' ? 'atividade' : faixa.situacao, atividade: faixa.atividade, maquinas: faixa.maquinas };
+    }
+
+    function estadoDosPostos() {
+      const { situacao, maquinas } = situacaoDaSala();
+      return Object.fromEntries(Object.entries(FILTRO_POSTO).map(([tipo, filtro]) => {
+        const nome = Object.keys(maquinas).find(n => filtro.test(n));
+        return [tipo, { situacao, total: ocupacao.maquinas[nome] || 0, livres: maquinas[nome] || 0 }];
+      }));
+    }
+
+    function mostrarSala() {
+      const { dia, faixa, situacao, atividade } = situacaoDaSala();
+      const postos = estadoDosPostos();
+      sala.palco?.cena.ocupar(postos);
+
+      const grupo = document.getElementById('salaDias');
+      const focado = grupo.contains(document.activeElement) ? document.activeElement.dataset.dia : null;
+      grupo.innerHTML = ocupacao.dias.map(d => `<button type="button" data-dia="${d.data}" aria-pressed="${d === dia}" onclick="escolherDiaSala('${d.data}')" aria-label="${escapeHtml(`${SEMANA[dataLocal(d.data).getDay()].slice(0, 3)} ${diaMes(d.data)}${d.fechado ? `, fechado: ${d.fechado}` : ''}`)}" class="dia-sala">${SEMANA[dataLocal(d.data).getDay()].slice(0, 3)} <span>${diaMes(d.data)}</span></button>`).join('');
+      if (focado) grupo.querySelector(`[data-dia="${focado}"]`)?.focus({ preventScroll: true });
+
+      const hora = document.getElementById('salaHora');
+      hora.max = dia.faixas.length - 1;
+      hora.value = dia.faixas.indexOf(faixa);
+      hora.disabled = dia.faixas.length < 2;
+      hora.setAttribute('aria-valuetext', `${faixa.inicio} às ${faixa.fim}`);
+
+      const total = Object.values(postos).reduce((s, p) => s + p.livres, 0);
+      const quando = faixa.em_curso ? `Agora, ${ocupacao.agora.hora}` : `${nomeDoDia(dia.data)}, ${faixa.inicio} às ${faixa.fim}`;
+      const oque = {
+        fechado: `fechado${dia.fechado ? ` (${dia.fechado})` : ''}`,
+        atividade: `em uso, ${atividade}`,
+        aberto: total === 0 ? 'todas as máquinas reservadas' : total === 1 ? '1 máquina livre' : `${total} máquinas livres`
+      }[situacao];
+      document.getElementById('salaResumo').innerHTML = `<strong>${escapeHtml(quando)}</strong><br>${escapeHtml(oque[0].toUpperCase() + oque.slice(1))}`;
+
+      const agora = document.getElementById('salaAgora');
+      agora.disabled = ocupacao.agora.situacao === 'fechado';
+      agora.setAttribute('aria-pressed', String(Boolean(faixa.em_curso)));
+      document.querySelectorAll('[data-posto]').forEach(item => {
+        const p = postos[item.dataset.posto];
+        const texto = { fechado: 'Fechado', atividade: 'Em atividade', aberto: p.livres ? `${p.livres} de ${p.total} ${p.livres === 1 ? 'livre' : 'livres'}` : 'Sem vaga neste horário' }[situacao];
+        const el = item.querySelector('[data-livres]');
+        el.textContent = texto;
+        el.classList.toggle('text-lab-green', p.livres > 0);
+        el.classList.toggle('text-zinc-700', p.livres === 0);
+      });
+    }
+
+    function escolherDiaSala(data) {
+      const dia = ocupacao.dias.find(d => d.data === data);
+      const atual = horarioDaSala().faixa.inicio;
+      vistaSala = { data, inicio: (dia.faixas.find(f => f.inicio >= atual) || dia.faixas[0]).inicio };
+      mostrarSala();
+    }
+
+    function escolherHoraSala(i) {
+      const { dia } = horarioDaSala();
+      vistaSala = { data: dia.data, inicio: dia.faixas[i].inicio };
+      mostrarSala();
+    }
+
+    function mostrarAgoraNaSala() {
+      vistaSala = null;
+      mostrarSala();
+    }
+
+    function preencherHorario(data, { inicio, fim }) {
+      document.getElementById('bkData').value = data;
+      document.getElementById('bkInicio').value = inicio;
+      document.getElementById('bkFim').value = fim;
+      aoMudarData();
+    }
+
+    function reservarProximo() {
+      const { proximo } = ocupacao;
+      const tipo = ['bancada', 'cfd', 'gpu'].find(t => Object.entries(proximo.maquinas).some(([nome, n]) => n > 0 && FILTRO_POSTO[t].test(nome)));
+      vistaSala = { data: proximo.data, inicio: proximo.inicio };
+      mostrarSala();
+      reservarPosto(tipo || 'bancada');
+    }
+
+    // Atualiza a cada dez minutos, e ao voltar para a aba, só com a página à vista.
+    setInterval(() => { if (!document.hidden) carregarOcupacao(); }, 10 * 60e3);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && Date.now() - ocupacaoEm > 5 * 60e3) carregarOcupacao();
+    });
 
     const menuBtn = document.getElementById('mobileMenuBtn');
     const menu = document.getElementById('mobileMenu');
@@ -1950,6 +2154,7 @@
     renderEvents();
     loadPortalContent();
     carregarCalendario();
+    carregarOcupacao();
 
     // O projeto já teve uma seção nesta página: links antigos seguem para a página própria.
     if (location.hash === '#peex') location.replace('/peex');
