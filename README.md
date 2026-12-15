@@ -21,7 +21,8 @@
 
 **Para a coordenação (painel `/admin`)**
 - Edição de todo o conteúdo do site (CMS em JSON), sem mexer no código.
-- Aprovação, edição e exclusão de agendamentos.
+- Aprovação, recusa (com parecer) e exclusão de agendamentos.
+- Leitura das mensagens enviadas pelo formulário de contato.
 - Upload e remoção de documentos PDF usados pelo assistente.
 - Persistência opcional do conteúdo direto no repositório via API do GitHub.
 
@@ -33,15 +34,18 @@
 | GET | `/api/content` | Conteúdo público do portal |
 | POST | `/api/bookings` | Nova solicitação de agendamento |
 | GET | `/api/bookings/status/{query}` | Consulta por protocolo |
+| POST | `/api/contact` | Mensagem à coordenação |
 | POST | `/api/chat` | Assistente com RAG |
 | POST | `/api/admin/login` | Login do painel |
 | PUT | `/api/admin/content` | Atualiza o conteúdo |
+| GET | `/api/admin/bookings` | Lista agendamentos |
 | PUT/DELETE | `/api/admin/bookings/{protocolo}` | Gerencia agendamentos |
+| GET/DELETE | `/api/admin/messages`, `/api/admin/messages/{id}` | Mensagens de contato |
 | POST/DELETE | `/api/admin/upload-doc`, `/api/admin/docs/{arquivo}` | Gerencia documentos |
 
 ## Tecnologias
 
-- **Backend:** Python, FastAPI, httpx, pypdf, Google Gemini API
+- **Backend:** Python, FastAPI, SQLAlchemy, PostgreSQL, httpx, pypdf, Google Gemini API
 - **Frontend:** HTML, Tailwind CSS, JavaScript
 
 ## Como rodar localmente
@@ -64,7 +68,13 @@ Acesse `http://localhost:8000` (site) e `http://localhost:8000/admin` (painel).
 | `GEMINI_API_KEY` | sim | Chave da API Gemini |
 | `GEMINI_MODEL` | não | Modelo (padrão `gemini-2.5-flash`) |
 | `ADMIN_PASSWORD` | sim | Senha do painel administrativo |
+| `DATABASE_URL` | em produção | PostgreSQL dos agendamentos e mensagens. Local: usa SQLite |
+| `CHAT_DAILY_LIMIT` | não | Máximo de perguntas ao assistente por dia (padrão 500) |
 | `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH` | não | Persistência do conteúdo no GitHub |
+
+### Dados pessoais (LGPD)
+
+Agendamentos e mensagens ficam somente no banco de dados, nunca no `portal_content.json` nem no GitHub. No Render, sem `DATABASE_URL`, o portal recusa novos pedidos em vez de aceitá-los e perdê-los no próximo reinício.
 
 ## Testes
 
@@ -73,7 +83,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Os testes usam uma cópia dos dados e rodam no GitHub Actions a cada push. Cobrem a API pública (conteúdo sem dados pessoais, agendamento e consulta de status), o login e as rotas do painel admin e o comportamento sem chave da IA.
+Os testes usam uma cópia dos dados e rodam no GitHub Actions a cada push. Cobrem a API pública (conteúdo sem dados pessoais, agendamento e consulta de status), o contato, os limites de uso, o login e as rotas do painel admin e o comportamento sem chave da IA.
 
 ## Licença
 

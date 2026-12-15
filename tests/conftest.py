@@ -1,11 +1,14 @@
-import json
 import shutil
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 
+import limites
 import main
+import storage
 
 RAIZ = Path(__file__).resolve().parent.parent
 SENHA = "senha-de-teste"
@@ -24,7 +27,16 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "ADMIN_PASSWORD", SENHA)
     monkeypatch.setattr(main, "GITHUB_TOKEN", "")
     monkeypatch.setattr(main, "GEMINI_API_KEY", "")
-    return TestClient(main.app)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("RENDER", raising=False)
+
+    banco = create_engine(f"sqlite:///{(tmp_path / 'teste.db').as_posix()}")
+    storage.usar_engine(banco)
+    for limitador in limites.TODOS:
+        limitador.limpar()
+    yield TestClient(main.app)
+    storage.usar_engine(None)
+    banco.dispose()
 
 
 @pytest.fixture
@@ -41,12 +53,8 @@ def pedido():
         "email": "maria@exemplo.com",
         "vinculo_curso": "Ciência e Tecnologia",
         "recurso_ou_finalidade": "PC 03 (GPU)",
-        "data_desejada": "2027-03-10",
+        "data_desejada": (date.today() + timedelta(days=30)).isoformat(),
         "horario_inicio": "14:00",
         "horario_fim": "16:00",
         "justificativa": "Simulação de escoamento no OpenFOAM",
     }
-
-
-def ler(client_dados_path):
-    return json.loads(Path(client_dados_path).read_text(encoding="utf-8"))
