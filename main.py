@@ -15,7 +15,7 @@ from urllib.parse import quote
 import httpx
 from dotenv import load_dotenv
 from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 from pypdf import PdfReader
@@ -803,6 +803,8 @@ async def robots():
 @app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
 async def sitemap():
     enderecos = [f"{SITE_URL}/"]
+    if peex_publicado():
+        enderecos.append(f"{SITE_URL}/peex")
     enderecos += [f"{SITE_URL}/static/docs/{quote(f.name)}" for f in sorted(DOCS_DIR.glob("*.pdf"))]
     urls = "".join(f"<url><loc>{html.escape(u)}</loc></url>" for u in enderecos)
     return Response(
@@ -817,6 +819,21 @@ async def serve_index():
     if not index_file.exists():
         raise HTTPException(status_code=404, detail="Arquivo static/index.html não encontrado.")
     return pagina(index_file)
+
+
+def peex_publicado() -> bool:
+    try:
+        peex = json.loads(DATA_FILE.read_text(encoding="utf-8-sig")).get("peex") or {}
+        return bool(peex.get("visivel") and peex.get("titulo"))
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+@app.api_route("/peex", methods=["GET", "HEAD"], include_in_schema=False)
+async def serve_peex():
+    if not peex_publicado():
+        return RedirectResponse("/", status_code=302)
+    return pagina(STATIC_DIR / "peex.html")
 
 
 @app.get("/admin")
