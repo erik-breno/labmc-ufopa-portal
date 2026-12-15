@@ -10,7 +10,7 @@ import os
 import threading
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional
 
 from sqlalchemy import Column, MetaData, String, Table, Text, create_engine, delete, insert, select, update
 from sqlalchemy.engine import Engine
@@ -51,6 +51,7 @@ mensagens = Table(
 
 _engine: Optional[Engine] = None
 _lock = threading.Lock()
+_lock_aprovacao = threading.Lock()
 
 
 def persistente() -> bool:
@@ -116,6 +117,23 @@ def decidir_agendamento(protocolo: str, status: str, observacao: str) -> bool:
             .values(status=status, observacao_admin=observacao)
         )
         return res.rowcount > 0
+
+
+def aprovar_agendamento(
+    protocolo: str, observacao: str, motivo_recusa: Callable[[dict, List[dict]], Optional[str]]
+) -> Optional[str]:
+    """Aprova se couber na agenda; senão devolve o motivo. Lança KeyError se o protocolo não existir.
+
+    A trava impede que duas aprovações simultâneas ocupem a mesma vaga.
+    """
+    with _lock_aprovacao:
+        pedido = buscar_agendamento(protocolo)
+        if pedido is None:
+            raise KeyError(protocolo)
+        motivo = motivo_recusa(pedido, listar_agendamentos("APROVADO"))
+        if motivo is None:
+            decidir_agendamento(protocolo, "APROVADO", observacao)
+        return motivo
 
 
 def excluir_agendamento(protocolo: str) -> bool:

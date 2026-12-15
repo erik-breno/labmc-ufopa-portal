@@ -404,6 +404,17 @@
           <h3 class="text-base font-bold mt-0.5">Editar Agenda Semanal do Laboratório</h3>
         </div>
 
+        <form onsubmit="saveRegras(event)" class="space-y-3 text-xs pb-4 border-b border-lab-border">
+          <h4 class="font-bold">Regras de reserva</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <label>Abertura<input id="regraAbertura" type="time" required class="w-full mt-1 px-2 py-1 bg-lab-paper border border-lab-borderStrong rounded-[2px] font-mono" /></label>
+            <label>Fechamento<input id="regraFechamento" type="time" required class="w-full mt-1 px-2 py-1 bg-lab-paper border border-lab-borderStrong rounded-[2px] font-mono" /></label>
+          </div>
+          <div class="font-medium">Máquinas disponíveis</div>
+          <div id="regraMaquinas" class="space-y-2"></div>
+          <button type="submit" class="px-4 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded-[2px]">Salvar Regras</button>
+        </form>
+
         <form onsubmit="saveAgenda(event)" class="space-y-3">
           <div id="agendaEditorList" class="space-y-3"></div>
           <button type="submit" class="px-4 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded-[2px]">
@@ -538,7 +549,7 @@
           : 'Alterações salvas localmente no servidor.');
         await refreshAdminData();
       } else {
-        alert('Erro ao salvar alterações. Verifique sua sessão.');
+        alert(await mensagemDeErro(res, 'Erro ao salvar alterações. Verifique sua sessão.'));
       }
     }
 
@@ -621,6 +632,7 @@
           <div class="font-mono text-lab-green">${escapeHtml(bk.data_desejada.split('-').reverse().join('/'))}, ${escapeHtml(bk.horario_inicio)} às ${escapeHtml(bk.horario_fim)}</div>
           <div class="text-zinc-600">${escapeHtml(bk.solicitante_nome)} • ${escapeHtml(bk.matricula_siape)} • ${escapeHtml(bk.vinculo_curso)} • ${escapeHtml(bk.email)}</div>
           <p class="whitespace-pre-wrap break-words">${escapeHtml(bk.justificativa)}</p>
+          ${bk.conflito ? `<div class="p-2 bg-amber-50 border border-amber-200 text-amber-800">Não pode ser aprovado agora: ${escapeHtml(bk.conflito)}</div>` : ''}
           <input type="text" maxlength="2000" aria-label="Parecer da coordenação" placeholder="Parecer (o solicitante verá na consulta)" value="${escapeHtml(bk.observacao_admin)}" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px]" />
           <div class="flex flex-wrap items-center gap-2">
             ${bk.status !== 'APROVADO' ? botao('APROVADO', 'Aprovar', 'bg-lab-green') : ''}
@@ -731,6 +743,17 @@
         </div>
       `).join('');
 
+      // Regras de reserva
+      const regras = portalData.reservas || { abertura: '08:00', fechamento: '21:00', maquinas: [] };
+      document.getElementById('regraAbertura').value = regras.abertura;
+      document.getElementById('regraFechamento').value = regras.fechamento;
+      document.getElementById('regraMaquinas').innerHTML = regras.maquinas.map((maq, idx) => `
+        <label class="flex items-center justify-between gap-3">
+          <span>${escapeHtml(maq.nome)}</span>
+          <input type="number" min="0" max="500" required data-maquina-idx="${idx}" value="${escapeHtml(maq.quantidade)}" class="w-20 px-2 py-1 bg-lab-paper border border-lab-borderStrong rounded-[2px] font-mono" />
+        </label>
+      `).join('');
+
       // Agenda
       const agenda = portalData.agenda || [];
       document.getElementById('agendaEditorList').innerHTML = agenda.map((diaObj, idx) => `
@@ -741,6 +764,11 @@
             <input type="text" data-agenda-idx="${idx}" data-field="manha_atividade" value="${escapeHtml(diaObj.manha_atividade)}" class="px-2 py-1 bg-white border border-lab-borderStrong rounded-[2px]" />
             <input type="text" data-agenda-idx="${idx}" data-field="tarde_horario" value="${escapeHtml(diaObj.tarde_horario)}" class="px-2 py-1 bg-white border border-lab-borderStrong rounded-[2px] font-mono" />
             <input type="text" data-agenda-idx="${idx}" data-field="tarde_atividade" value="${escapeHtml(diaObj.tarde_atividade)}" class="px-2 py-1 bg-white border border-lab-borderStrong rounded-[2px]" />
+            ${['manha', 'tarde'].map(turno => `
+              <label class="flex items-center gap-2 text-zinc-700">
+                <input type="checkbox" data-agenda-idx="${idx}" data-field="${turno}_bloqueia" ${diaObj[`${turno}_bloqueia`] === false ? '' : 'checked'} class="accent-lab-green" />
+                <span>${turno === 'manha' ? 'Manhã' : 'Tarde'} bloqueia reservas</span>
+              </label>`).join('')}
           </div>
         </div>
       `).join('');
@@ -887,13 +915,24 @@
       await savePortalData('feat(admin): adiciona equipamento/recurso na infraestrutura');
     }
 
+    async function saveRegras(e) {
+      e.preventDefault();
+      portalData.reservas = portalData.reservas || { maquinas: [] };
+      portalData.reservas.abertura = document.getElementById('regraAbertura').value;
+      portalData.reservas.fechamento = document.getElementById('regraFechamento').value;
+      document.querySelectorAll('[data-maquina-idx]').forEach(input => {
+        portalData.reservas.maquinas[Number(input.dataset.maquinaIdx)].quantidade = Number(input.value);
+      });
+      await savePortalData('chore(admin): atualiza regras de reserva');
+    }
+
     async function saveAgenda(e) {
       e.preventDefault();
       document.querySelectorAll('[data-agenda-idx]').forEach(input => {
         const idx = Number(input.getAttribute('data-agenda-idx'));
         const field = input.getAttribute('data-field');
         if (portalData.agenda && portalData.agenda[idx]) {
-          portalData.agenda[idx][field] = input.value.trim();
+          portalData.agenda[idx][field] = input.type === 'checkbox' ? input.checked : input.value.trim();
         }
       });
       await savePortalData('chore(admin): atualiza agenda semanal do Bloco 26');

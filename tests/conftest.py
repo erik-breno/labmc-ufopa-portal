@@ -44,6 +44,16 @@ def admin():
     return {"x-admin-token": SENHA}
 
 
+GPU = "Estação GPU NVIDIA CUDA (Processamento Paralelo)"
+BANCADA = "PC Bancada Linux (Python / Ciência de Dados / TCC)"
+
+
+def proxima_segunda():
+    """Uma segunda-feira daqui a pelo menos 30 dias."""
+    dia = date.today() + timedelta(days=30)
+    return dia + timedelta(days=-dia.weekday() % 7)
+
+
 @pytest.fixture
 def pedido():
     return {
@@ -52,9 +62,9 @@ def pedido():
         "matricula_siape": "2026000123",
         "email": "maria@exemplo.com",
         "vinculo_curso": "Ciência e Tecnologia",
-        "recurso_ou_finalidade": "PC 03 (GPU)",
-        "data_desejada": (date.today() + timedelta(days=30)).isoformat(),
-        "horario_inicio": "14:00",
-        "horario_fim": "16:00",
+        "recurso_ou_finalidade": GPU,
+        "data_desejada": proxima_segunda().isoformat(),
+        "horario_inicio": "18:00",
+        "horario_fim": "20:00",
         "justificativa": "Simulação de escoamento no OpenFOAM",
     }

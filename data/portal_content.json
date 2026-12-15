@@ -5,7 +5,7 @@
     "vinculacao": "PC&T / Instituto de Engenharia e Geociências (IEG)",
     "localizacao": "Bloco 26, Unidade Tapajós, Santarém, PA",
     "area": "36 m²",
-    "horario_geral": "SEGUNDA A SEXTA, 08H00 ÀS 18H00",
+    "horario_geral": "SEGUNDA A SEXTA, 08H00 ÀS 21H00",
     "instagram": "https://www.instagram.com/labmc.ufopa",
     "instagram_handle": "@labmc.ufopa"
   },
@@ -48,6 +48,24 @@
     { "dia": "QUINTA", "manha_horario": "08h00 - 12h00", "manha_atividade": "Aulas Práticas IEG", "tarde_horario": "14h00 - 18h00", "tarde_atividade": "Seminários Internos" },
     { "dia": "SEXTA", "manha_horario": "08h00 - 12h00", "manha_atividade": "Oficinas & Extensão", "tarde_horario": "14h00 - 18h00", "tarde_atividade": "Manutenção de Cluster" }
   ],
+  "reservas": {
+    "abertura": "08:00",
+    "fechamento": "21:00",
+    "maquinas": [
+      {
+        "nome": "Estação GPU NVIDIA CUDA (Processamento Paralelo)",
+        "quantidade": 1
+      },
+      {
+        "nome": "PC Simulação CFD (OpenFOAM / ParaView / Malhas)",
+        "quantidade": 1
+      },
+      {
+        "nome": "PC Bancada Linux (Python / Ciência de Dados / TCC)",
+        "quantidade": 15
+      }
+    ]
+  },
   "equipe": [
     { "name": "Prof. Dr. Josecley Fialho Góes", "role": "Coordenador / Pesquisador", "category": "pesquisadores", "area": "CFD, Métodos Numéricos e GPU CUDA" },
     { "name": "Corpo Docente Colaborador IEG", "role": "Pesquisadores Associados", "category": "pesquisadores", "area": "Modelagem Matemática e Engenharia Física" },
