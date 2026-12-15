@@ -61,6 +61,17 @@ uvicorn main:app --reload
 
 Acesse `http://localhost:8000` (site) e `http://localhost:8000/admin` (painel).
 
+### Alterando o visual
+
+O CSS é compilado e versionado em `static/css/site.css`, então o servidor não precisa de Node. Ao usar novas classes do Tailwind no HTML, gere o arquivo de novo:
+
+```bash
+npm install
+npm run css
+```
+
+As imagens originais ficam em `docs/originais/`; o site usa as versões reduzidas de `static/assets/`.
+
 ### Variáveis de ambiente
 
 | Variável | Obrigatória | Descrição |

@@ -1,0 +1,10 @@
+{
+  "name": "labmc-ufopa-portal",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i ./static-src/site.css -o ./static/css/site.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19"
+  }
+}

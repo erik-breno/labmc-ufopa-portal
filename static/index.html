@@ -7,48 +7,18 @@
   <meta name="description" content="Laboratório de Modelagem Computacional (LabMC) - Programa de Ciência e Tecnologia (PC&T) e Instituto de Engenharia e Geociências (IEG), Unidade Tapajós, UFOPA." />
 
   <!-- Favicon e Metatags de Compartilhamento (OpenGraph) -->
-  <link rel="icon" type="image/jpeg" href="/static/assets/logo-labmc.jpg" />
+  <link rel="icon" type="image/png" href="/static/assets/favicon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="LabMC | Laboratório de Modelagem Computacional - UFOPA" />
   <meta property="og:description" content="Dinâmica dos Fluidos Computacional (CFD), processamento paralelo via API CUDA (NVIDIA) e ciência de dados no Bloco 26 da Unidade Tapajós, UFOPA." />
-  <meta property="og:image" content="/static/assets/logo-labmc.jpg" />
+  <meta property="og:image" content="https://labmc-ufopa-portal.onrender.com/static/assets/compartilhamento.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            mono: ['"IBM Plex Mono"', 'monospace'],
-          },
-          colors: {
-            lab: {
-              green: '#38761d',
-              greenDark: '#2b5c16',
-              greenLight: '#eef5eb',
-              greenBorder: '#c5d9bd',
-              black: '#000000',
-              white: '#ffffff',
-              paper: '#fafafa',
-              surface: '#f4f4f5',
-              border: '#e4e4e7',
-              borderStrong: '#d4d4d8',
-              muted: '#52525b',
-              subtle: '#71717a'
-            }
-          }
-        }
-      }
-    }
-  </script>
 
   <style>
     body {
@@ -131,24 +101,32 @@
     }
 
     #labmcPreloader {
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
-    #labmcPreloader.fade-out {
-      opacity: 0;
-      visibility: hidden;
       pointer-events: none;
+      animation: aberturaSai 0.35s ease 0.45s forwards;
+    }
+    .sem-abertura #labmcPreloader {
+      display: none;
+    }
+    @keyframes aberturaSai {
+      to { opacity: 0; visibility: hidden; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #labmcPreloader { display: none; }
     }
   </style>
+  <link rel="stylesheet" href="/static/css/site.css" />
 </head>
 <body class="antialiased selection:bg-lab-green selection:text-white">
 
-  <!-- Abertura Institucional com a Logo Animada -->
-  <div id="labmcPreloader" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center p-6">
-    <img src="/static/assets/logo-labmc.gif" onerror="this.onerror=null; this.src='/static/assets/logo-labmc.jpg';" alt="LabMC - Modelagem Computacional UFOPA" class="w-72 sm:w-96 h-auto object-contain" />
-    <div class="mt-4 flex items-center gap-2 text-[11px] font-mono text-zinc-500">
-      <span class="w-2 h-2 bg-lab-green animate-pulse inline-block"></span>
-      <span>CARREGANDO AMBIENTE COMPUTACIONAL...</span>
-    </div>
+  <!-- Abertura: só CSS (some sozinha) e apenas na primeira página da visita -->
+  <script>
+    try {
+      if (sessionStorage.getItem('labmc_abertura')) document.documentElement.classList.add('sem-abertura');
+      sessionStorage.setItem('labmc_abertura', '1');
+    } catch (e) { /* armazenamento bloqueado */ }
+  </script>
+  <div id="labmcPreloader" aria-hidden="true" class="fixed inset-0 z-50 bg-white flex items-center justify-center p-6">
+    <img src="/static/assets/logo.webp" alt="" width="768" height="429" class="w-72 sm:w-96 h-auto object-contain" />
   </div>
 
   <!-- Barra Institucional Superior -->
@@ -172,12 +150,16 @@
   <header id="navbar" class="sticky top-0 z-40 bg-white border-b border-lab-border transition-colors">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       <a href="#inicio" class="flex items-center gap-3 group py-1" title="LabMC - Laboratório de Modelagem Computacional">
-        <img
-          src="/static/assets/logo-labmc.gif"
-          onerror="this.onerror=null; this.src='/static/assets/logo-labmc.jpg';"
-          alt="LabMC - Modelagem Computacional"
-          class="h-11 sm:h-12 w-auto object-contain labmc-logo-animated"
-        />
+        <picture>
+          <source srcset="/static/assets/logo.webp" media="(prefers-reduced-motion: reduce)" />
+          <img
+            src="/static/assets/logo-animada.webp"
+            alt="LabMC - Modelagem Computacional"
+            width="170"
+            height="96"
+            class="h-11 sm:h-12 w-auto object-contain labmc-logo-animated"
+          />
+        </picture>
       </a>
 
       <nav class="hidden lg:flex items-center gap-7 text-[13px] font-medium text-zinc-700">
@@ -197,7 +179,7 @@
       </div>
 
       <button id="mobileMenuBtn" class="lg:hidden p-2 text-black border border-lab-border rounded-[2px]" aria-label="Abrir menu">
-        <i data-lucide="menu" class="w-5 h-5"></i>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg>
       </button>
     </div>
 
@@ -235,7 +217,7 @@
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <a href="#infraestrutura" onclick="switchInfraTab('agendamento')" class="px-5 py-2.5 bg-lab-green hover:bg-lab-greenDark text-white text-sm font-medium rounded-[2px] transition-colors inline-flex items-center gap-2">
               <span>Solicitar Máquina (PC) ou Espaço</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
             </a>
             <a href="#projetos" class="px-5 py-2.5 bg-white hover:bg-lab-surface text-black border border-lab-borderStrong text-sm font-medium rounded-[2px] transition-colors">
               Linhas e Projetos
@@ -306,7 +288,7 @@
           <div class="space-y-4">
             <div class="pb-5 mb-2 border-b border-lab-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <img
-                src="/static/assets/logo-labmc.jpg"
+                src="/static/assets/logo.webp"
                 alt="Identidade Visual LabMC UFOPA"
                 class="h-14 sm:h-16 w-auto object-contain mix-blend-multiply self-start"
               />
@@ -325,7 +307,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-lab-border">
             <div class="p-4 bg-lab-paper border border-lab-border rounded-[2px]">
               <div class="flex items-center gap-2 text-xs font-mono font-semibold text-lab-green mb-1.5">
-                <i data-lucide="wind" class="w-4 h-4"></i>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 19.6A2 2 0 1 0 14 16H2" /><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" /><path d="M9.8 4.4A2 2 0 1 1 11 8H2" /></svg>
                 <span>DINÂMICA DOS FLUIDOS (DFC)</span>
               </div>
               <p class="text-xs text-zinc-600 leading-relaxed">
@@ -334,7 +316,7 @@
             </div>
             <div class="p-4 bg-lab-paper border border-lab-border rounded-[2px]">
               <div class="flex items-center gap-2 text-xs font-mono font-semibold text-black mb-1.5">
-                <i data-lucide="cpu" class="w-4 h-4 text-lab-green"></i>
+                <svg class="w-4 h-4 text-lab-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v2" /><path d="M12 2v2" /><path d="M17 20v2" /><path d="M17 2v2" /><path d="M2 12h2" /><path d="M2 17h2" /><path d="M2 7h2" /><path d="M20 12h2" /><path d="M20 17h2" /><path d="M20 7h2" /><path d="M7 20v2" /><path d="M7 2v2" /><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="8" y="8" width="8" height="8" rx="1" /></svg>
                 <span>COMPUTAÇÃO PARALELA CUDA</span>
               </div>
               <p class="text-xs text-zinc-600 leading-relaxed">
@@ -348,7 +330,7 @@
           <div class="bg-white border border-lab-border p-6 rounded-[2px]">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-sm font-semibold text-black flex items-center gap-2">
-                <i data-lucide="map-pin" class="w-4 h-4 text-lab-green"></i>
+                <svg class="w-4 h-4 text-lab-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>
                 <span>Localização Física</span>
               </h3>
               <span class="text-[11px] font-mono text-lab-muted">SANTARÉM, PA</span>
@@ -362,7 +344,7 @@
 
             <a href="https://maps.google.com/?q=UFOPA+Unidade+Tapajos+Santarem+PA" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 bg-white hover:bg-lab-surface border border-lab-borderStrong text-xs font-mono font-medium text-black rounded-[2px] flex items-center justify-center gap-2 transition-colors">
               <span>Abrir no Google Maps</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
             </a>
           </div>
 
@@ -616,7 +598,7 @@
         </div>
         <a id="coordLattes" href="http://lattes.cnpq.br/" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 bg-white hover:bg-lab-surface border border-lab-borderStrong text-xs font-mono font-medium text-black rounded-[2px] inline-flex items-center gap-1.5">
           <span>Currículo Lattes</span>
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
         </a>
       </div>
 
@@ -790,7 +772,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <div class="bg-white px-3 py-1.5 rounded-[2px]">
-          <img src="/static/assets/logo-labmc.jpg" alt="LabMC UFOPA" class="h-10 w-auto object-contain" />
+          <img src="/static/assets/logo.webp" alt="LabMC UFOPA" class="h-10 w-auto object-contain" />
         </div>
         <div>
           <div class="font-bold text-sm tracking-tight text-white">Laboratório de Modelagem Computacional</div>
@@ -814,7 +796,7 @@
           <h3 id="modalTitle" class="text-base font-bold text-black mt-0.5">Título</h3>
         </div>
         <button onclick="closeInfoModal()" class="p-1 text-zinc-500 hover:text-black">
-          <i data-lucide="x" class="w-5 h-5"></i>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
         </button>
       </div>
       <p id="modalBody" class="text-sm text-zinc-700 leading-relaxed mt-4"></p>
@@ -832,7 +814,7 @@
       <!-- 2. Cabeçalho com Avatar -->
       <div class="bg-lab-green text-white px-3.5 py-2.5 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <img src="/static/assets/assistant-icon.jpg" alt="Assistente LabMC" class="w-8 h-8 rounded-full object-cover border border-white/40 bg-black shrink-0" />
+          <img src="/static/assets/assistente.webp" alt="Assistente LabMC" class="w-8 h-8 rounded-full object-cover border border-white/40 bg-black shrink-0" />
           <div>
             <div class="text-xs font-bold leading-none">Assistente LabMC</div>
             <div id="chatModeBadge" class="text-[10px] font-mono text-zinc-100 mt-0.5">Online • Assistente Institucional</div>
@@ -840,10 +822,10 @@
         </div>
         <div class="flex items-center gap-1">
           <button onclick="clearChatHistory()" title="Limpar conversa" class="p-1 hover:bg-lab-greenDark rounded-[2px] text-white/90 hover:text-white">
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
           </button>
           <button onclick="toggleChat()" title="Fechar" class="p-1 hover:bg-lab-greenDark rounded-[2px]">
-            <i data-lucide="x" class="w-4 h-4"></i>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
           </button>
         </div>
       </div>
@@ -851,7 +833,7 @@
       <!-- 3. Área de Mensagens com Boas-vindas Animadas -->
       <div id="chatMessages" class="p-4 h-80 overflow-y-auto space-y-3 bg-lab-paper chat-scroll text-xs">
         <div class="bg-white border border-lab-border p-3.5 rounded-[2px] text-zinc-800 leading-relaxed flex items-center gap-3">
-          <img src="/static/assets/assistant-wave.gif" onerror="this.style.display='none'" alt="Mascote LabMC" class="w-16 h-20 object-contain shrink-0" />
+          <img src="/static/assets/assistente-acenando.webp" loading="lazy" alt="Mascote LabMC" class="w-16 h-20 object-contain shrink-0" />
           <div>
             Olá! Sou o assistente virtual do <strong class="text-black">LabMC (UFOPA)</strong>. Posso ajudar com dúvidas sobre o Bloco 26, solicitação de máquinas (PC/GPU) ou espaço para eventos/aulas, editais e conceitos de CFD e CUDA.
           </div>
@@ -885,13 +867,12 @@
 
     <!-- 1. Botão Flutuante (Launcher) com Avatar do Robô -->
     <button onclick="toggleChat()" id="chatLauncher" class="ml-auto flex items-center gap-2.5 pl-2 pr-4 py-2 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-full shadow-lg border border-black/15 transition-transform hover:scale-[1.02]">
-      <img src="/static/assets/assistant-icon.jpg" alt="Assistente LabMC" class="w-8 h-8 rounded-full object-cover bg-black border border-white/40" />
+      <img src="/static/assets/assistente.webp" alt="Assistente LabMC" class="w-8 h-8 rounded-full object-cover bg-black border border-white/40" />
       <span>Assistente LabMC</span>
     </button>
   </div>
 
   <script>
-    lucide.createIcons();
 
     /* =====================================================================
        CONFIGURAÇÃO DO ASSISTENTE (BACKEND FASTAPI + FALLBACK LOCAL)
@@ -1185,16 +1166,15 @@
           <div class="mt-6 flex gap-2">
             <button onclick="openDocModal(${idx})" class="flex-1 py-2 px-3 bg-white hover:bg-lab-surface border border-lab-borderStrong text-xs font-mono font-medium text-black rounded-[2px] flex items-center justify-between transition-colors">
               <span>Resumo</span>
-              <i data-lucide="file-text" class="w-3.5 h-3.5 text-lab-green"></i>
+              <svg class="w-3.5 h-3.5 text-lab-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>
             </button>
             ${doc.disponivel ? `<a href="${escapeHtml(doc.arquivo_pdf)}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-mono font-medium rounded-[2px] flex items-center gap-1 transition-colors" title="Baixar PDF">
               <span>PDF</span>
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
             </a>` : `<span class="py-2 px-3 bg-lab-surface border border-lab-border text-zinc-600 text-xs font-mono rounded-[2px]">PDF em breve</span>`}
           </div>
         </div>
       `).join('');
-      lucide.createIcons();
     }
 
     function renderEvents() {
@@ -1213,11 +1193,10 @@
           </div>
           <button onclick="openEventModal(${idx})" class="mt-5 text-xs font-mono font-medium text-lab-green hover:underline inline-flex items-center gap-1">
             <span>${escapeHtml(ev.cta)}</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
           </button>
         </article>
       `).join('');
-      lucide.createIcons();
     }
 
     function renderApprovedBookings(list) {
@@ -1530,7 +1509,7 @@
       const box = document.getElementById('chatMessages');
       box.innerHTML = `
         <div class="bg-white border border-lab-border p-3.5 rounded-[2px] text-zinc-800 leading-relaxed flex items-center gap-3">
-          <img src="/static/assets/assistant-wave.gif" onerror="this.style.display='none'" alt="Mascote LabMC" class="w-16 h-20 object-contain shrink-0" />
+          <img src="/static/assets/assistente-acenando.webp" loading="lazy" alt="Mascote LabMC" class="w-16 h-20 object-contain shrink-0" />
           <div>
             Histórico reiniciado. Como posso auxiliar com informações sobre o <strong class="text-black">LabMC (UFOPA)</strong> ou temas técnicos de modelagem computacional?
           </div>
@@ -1579,7 +1558,7 @@
         div.className = 'mr-3 bg-white border border-lab-border p-3 rounded-[2px] text-zinc-800 leading-relaxed space-y-2';
         let html = `
           <div class="flex items-start gap-2.5">
-            <img src="/static/assets/assistant-icon.jpg" alt="IA" class="w-6 h-6 rounded-full object-cover bg-black shrink-0 mt-0.5" />
+            <img src="/static/assets/assistente.webp" alt="IA" class="w-6 h-6 rounded-full object-cover bg-black shrink-0 mt-0.5" />
             <div class="flex-1 min-w-0">${formatAssistantText(text)}</div>
           </div>
         `;
@@ -1604,7 +1583,7 @@
       div.id = id;
       div.className = 'mr-8 bg-white border border-lab-border p-2.5 rounded-[2px] flex items-center gap-2.5';
       div.innerHTML = `
-        <img src="/static/assets/assistant-wave.gif" onerror="this.src='/static/assets/assistant-icon.jpg'" alt="Processando" class="w-8 h-9 object-contain shrink-0" />
+        <img src="/static/assets/assistente-acenando.webp" loading="lazy" alt="Processando" class="w-8 h-9 object-contain shrink-0" />
         <div class="flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 bg-lab-green rounded-full typing-dot"></span>
           <span class="w-1.5 h-1.5 bg-lab-green rounded-full typing-dot"></span>
@@ -2068,15 +2047,6 @@
       const nav = document.getElementById('navbar');
       if (window.scrollY > 10) nav.classList.add('nav-scrolled');
       else nav.classList.remove('nav-scrolled');
-    });
-
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('labmcPreloader');
-      if (preloader) {
-        setTimeout(() => {
-          preloader.classList.add('fade-out');
-        }, 1400);
-      }
     });
 
     const hojeLocal = new Date();
