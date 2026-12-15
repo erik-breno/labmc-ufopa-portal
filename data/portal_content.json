@@ -133,6 +133,129 @@
       "tools": ["Python", "Scikit-learn", "PyTorch"]
     }
   ],
+  "peex": {
+    "visivel": true,
+    "titulo": "Explorando Ciências e Matemática com Práticas Maker: prototipagem, robótica e programação",
+    "resumo": "Projeto integrado de ensino, pesquisa e extensão que leva práticas maker a escolas públicas de Santarém (PA), aproximando ciências e matemática da prototipagem, da robótica e da programação. Bolsistas e voluntários produzem protótipos, apoiam a aplicação de sequências didáticas e acompanham estudantes em atividades nas escolas e na universidade.",
+    "edital": "Edital PEEx nº 01/2026 (CGPrits/Ufopa)",
+    "situacao": "Aprovado com nota 9,5, na vaga do IEG",
+    "publico": "Escolas públicas de Santarém (PA)",
+    "bolsas": "3 de graduação e 3 de ensino médio, além de voluntários",
+    "eixos": [
+      "Gestão e comunicação maker",
+      "Desenvolvimento e mediação prática",
+      "Formação docente"
+    ],
+    "equipe": [
+      {
+        "nome": "Prof. Dr. Josecley Fialho Góes",
+        "papel": "Coordenador do projeto"
+      }
+    ],
+    "atividades": [
+      {
+        "inicio": "2026-10-01",
+        "fim": "2026-11-30",
+        "quando": "Outubro e novembro de 2026",
+        "titulo": "Atividades na Escola Dom Lino",
+        "descricao": "Acompanhamento de estudantes no laboratório de informática, em atividades sobre formatação de trabalhos escolares pelas normas da ABNT com o Google Docs."
+      },
+      {
+        "inicio": "2026-10-03",
+        "fim": "2026-10-03",
+        "quando": "",
+        "titulo": "Planejamento da equipe",
+        "descricao": "Alinhamento dos planos de trabalho, das responsabilidades e do registro das atividades em diário de bordo."
+      },
+      {
+        "inicio": "2026-10-06",
+        "fim": "2026-10-07",
+        "quando": "",
+        "titulo": "XIII Jornada Acadêmica da Ufopa",
+        "descricao": "Estudantes da Escola Dom Lino e da EETEPA conheceram os espaços da Jornada acompanhados pelos bolsistas."
+      },
+      {
+        "inicio": "2026-11-04",
+        "fim": "2026-11-07",
+        "quando": "",
+        "titulo": "Formação dos bolsistas e voluntários",
+        "descricao": "Metodologia de pesquisa, engenharia de prompt com o Prof. Dr. José Antonio de Oliveira Aquino e orientações sobre o Currículo Lattes."
+      },
+      {
+        "inicio": "2026-11-18",
+        "fim": "2026-11-19",
+        "quando": "",
+        "titulo": "Competição de Robótica da FECITBA 2026",
+        "descricao": "Provas de Segue Linha, Sumô e Percurso Programado, realizadas pelo LabMC e projetos parceiros no Centro de Convenções Sebastião Tapajós."
+      },
+      {
+        "inicio": "2026-11-23",
+        "fim": "2026-11-23",
+        "quando": "",
+        "titulo": "Teste dos protótipos",
+        "descricao": "A equipe testou os artefatos e as atividades de uma sequência didática de trigonometria."
+      },
+      {
+        "inicio": "2026-11-25",
+        "fim": "2026-12-02",
+        "quando": "25 e 27/11 e 02/12/2026",
+        "titulo": "Pesquisa na EETEPA",
+        "descricao": "Apoio à professora Adriane na aplicação da sequência didática de trigonometria, com estudantes explorando os artefatos produzidos."
+      },
+      {
+        "inicio": "2026-12-11",
+        "fim": "2026-12-15",
+        "quando": "11 e 15/12/2026",
+        "titulo": "Formação: elaboração de sequências didáticas",
+        "descricao": "Encontros on-line da equipe do projeto."
+      },
+      {
+        "inicio": "2026-12-18",
+        "fim": "2026-12-18",
+        "quando": "",
+        "titulo": "Formação: elaboração de produtos educacionais",
+        "descricao": "Encontro da equipe do projeto no Labin 03, Iced/Ufopa."
+      },
+      {
+        "inicio": "2027-01-05",
+        "fim": "2027-01-05",
+        "quando": "",
+        "titulo": "Formação: pesquisa em ensino",
+        "descricao": "Encontro on-line da equipe do projeto."
+      }
+    ],
+    "edicoes": [
+      {
+        "ano": "2026",
+        "titulo": "Explorando Ciências e Matemática com Práticas Maker: prototipagem, robótica e programação",
+        "detalhe": "Edital PEEx nº 01/2026. Edição atual."
+      },
+      {
+        "ano": "2025",
+        "titulo": "Explorando a Matemática com Práticas Maker: prototipagem, robótica e programação",
+        "detalhe": "Edital nº 001/2025, aprovado em 1º lugar. De 01/09/2025 a 31/08/2026."
+      },
+      {
+        "ano": "2024",
+        "titulo": "Cultura Maker no processo de ensino e aprendizagem de Matemática e Física: Robótica educacional, Programação e Prototipagem",
+        "detalhe": "Edital nº 001/2024, aprovado em 1º lugar. De 02/09/2024 a 29/08/2025."
+      }
+    ],
+    "links": [
+      {
+        "texto": "Página oficial do Edital PEEx 2026",
+        "url": "https://cgprits.ufopa.edu.br/cgprits/comunica/editais/editais-cgprits-peex/edital-peex-2026/"
+      },
+      {
+        "texto": "Fotos das atividades no Instagram",
+        "url": "https://www.instagram.com/labmc.ufopa/p/Dggm2UNDav-/"
+      },
+      {
+        "texto": "Competição de Robótica no Instagram",
+        "url": "https://www.instagram.com/labmc.ufopa/p/DgSYn2ZkRH4/"
+      }
+    ]
+  },
   "producoes": [
     {
       "year": "2025",
