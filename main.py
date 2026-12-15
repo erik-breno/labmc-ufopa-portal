@@ -775,7 +775,7 @@ def metadados() -> str:
 
 
 def pagina(arquivo: Path) -> HTMLResponse:
-    """Serve o HTML com os metadados e a versão (hash) dos arquivos de CSS e imagem."""
+    """Serve o HTML com os metadados e a versão (hash) dos arquivos de CSS, script e imagem."""
 
     def versionar(m: re.Match) -> str:
         alvo = STATIC_DIR / m.group(1)
@@ -785,7 +785,7 @@ def pagina(arquivo: Path) -> HTMLResponse:
 
     texto = arquivo.read_text(encoding="utf-8").replace(SITE_PADRAO, SITE_URL)
     texto = texto.replace("<!-- dados-do-servidor -->", metadados())
-    texto = re.sub(r"/static/((?:css|assets)/[\w.-]+)", versionar, texto)
+    texto = re.sub(r"/static/((?:css|js|assets)/[\w./-]+)", versionar, texto)
     return HTMLResponse(texto, headers={"Cache-Control": "no-cache"})
 
 

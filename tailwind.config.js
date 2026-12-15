@@ -4,7 +4,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        sans: ['"Archivo"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         mono: ['"IBM Plex Mono"', 'monospace'],
       },
       colors: {
@@ -15,10 +15,14 @@ module.exports = {
           greenBorder: '#c5d9bd',
           black: '#000000',
           white: '#ffffff',
-          paper: '#fafafa',
+          paper: '#f3f7f5',
+          tinta: '#0b2a2c',
+          tapajos: '#0f6f78',
+          ocre: '#ecc27f',
+          ceu: '#e4f0ee',
           surface: '#f4f4f5',
           border: '#e4e4e7',
-          borderStrong: '#d4d4d8',
+          borderStrong: '#c9d6d3',
           muted: '#52525b',
           subtle: '#71717a',
         },

@@ -16,6 +16,7 @@
 
 **Para estudantes e visitantes**
 - Apresentação do laboratório, equipe, projetos, produções acadêmicas e agenda.
+- Cenas 3D interativas (`static-src/3d`, com Three.js). Depois de editar, rode `npm run 3d`; o resultado vai para `static/js/cenas3d.js`.
 - Página do Projeto PEEx (`/peex`), com atividades, edições e equipe editáveis no painel (aba 6).
 - **Agendamento de máquinas (PCs) e do espaço físico**, com calendário de horários livres e consulta de status por protocolo.
 - **Assistente institucional com RAG:** responde dúvidas com base nos editais e documentos oficiais enviados e explica temas técnicos (CFD, OpenFOAM, CUDA, Python científico).

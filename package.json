@@ -2,9 +2,12 @@
   "name": "labmc-ufopa-portal",
   "private": true,
   "scripts": {
-    "css": "tailwindcss -i ./static-src/site.css -o ./static/css/site.css --minify"
+    "css": "tailwindcss -i ./static-src/site.css -o ./static/css/site.css --minify",
+    "3d": "esbuild static-src/3d/index.js --bundle --minify --format=esm --target=es2021 --legal-comments=none --outfile=static/js/cenas3d.js"
   },
   "devDependencies": {
-    "tailwindcss": "3.4.19"
+    "esbuild": "0.25.10",
+    "tailwindcss": "3.4.19",
+    "three": "0.180.0"
   }
 }

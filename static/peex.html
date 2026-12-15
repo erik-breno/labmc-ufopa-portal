@@ -19,85 +19,24 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 
-  <style>
-    /* Foco visível para quem navega pelo teclado */
-    :focus-visible {
-      outline: 3px solid #38761d !important;
-      outline-offset: 2px !important;
-    }
-    .bg-black :focus-visible,
-    .bg-lab-green :focus-visible {
-      outline-color: #ffffff !important;
-    }
-    body {
-      background-color: #ffffff;
-      color: #000000;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .nav-scrolled {
-      border-bottom-color: #d4d4d8;
-      background-color: rgba(255, 255, 255, 0.97);
-    }
-
-    .nav-link {
-      position: relative;
-    }
-    .nav-link::after {
-      content: '';
-      position: absolute;
-      bottom: -4px;
-      left: 0;
-      width: 0;
-      height: 2px;
-      background-color: #38761d;
-      transition: width 0.2s ease;
-    }
-    .nav-link:hover::after {
-      width: 100%;
-    }
-
-    @keyframes logoReveal {
-      0% {
-        opacity: 0;
-        transform: translateY(6px) scale(0.98);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .labmc-logo-animated {
-      animation: logoReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      mix-blend-mode: multiply;
-      transition: transform 0.25s ease;
-    }
-
-    .labmc-logo-animated:hover {
-      transform: scale(1.03);
-    }
-
-  </style>
   <link rel="stylesheet" href="/static/css/site.css" />
 </head>
-<body class="antialiased selection:bg-lab-green selection:text-white min-h-screen flex flex-col">
+<body class="site antialiased selection:bg-lab-green selection:text-white min-h-screen flex flex-col">
 
   <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:text-sm focus:font-medium">Pular para o conteúdo</a>
 
   <!-- Barra Institucional Superior -->
-  <div role="region" aria-label="Barra institucional" class="bg-black text-white text-[11px] font-mono tracking-wide border-b border-zinc-800">
+  <div role="region" aria-label="Barra institucional" class="escuro bg-lab-tinta text-white text-[13px]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between">
       <div class="flex items-center gap-3 truncate">
-        <span class="text-zinc-300">UNIVERSIDADE FEDERAL DO OESTE DO PARÁ (UFOPA)</span>
-        <span class="hidden sm:inline text-zinc-600">|</span>
-        <span class="hidden sm:inline text-zinc-400">IEG / PC&amp;T</span>
+        <span class="text-[#dcebea]"><span class="sm:hidden">UFOPA, Santarém</span><span class="hidden sm:inline">Universidade Federal do Oeste do Pará (UFOPA)</span></span>
+        <span class="hidden sm:inline text-white/40">|</span>
+        <span class="hidden sm:inline text-[#b9d3cf]">IEG / PC&amp;T</span>
       </div>
       <div class="flex items-center gap-4 shrink-0">
-        <span id="topBarLocation" class="text-zinc-400 hidden md:inline">Unidade Tapajós, Bloco 26</span>
+        <span id="topBarLocation" class="text-[#b9d3cf] hidden md:inline">Unidade Tapajós, Bloco 26</span>
         <a href="https://www.instagram.com/labmc.ufopa" target="_blank" rel="noopener noreferrer" class="text-white hover:text-zinc-300 underline underline-offset-2">
           @labmc.ufopa
         </a>
@@ -116,86 +55,114 @@
             alt="LabMC - Modelagem Computacional"
             width="170"
             height="96"
-            class="h-11 sm:h-12 w-auto object-contain labmc-logo-animated"
+            class="h-11 sm:h-12 w-auto object-contain logo"
           />
         </picture>
       </a>
 
-      <nav aria-label="Principal" class="hidden xl:flex items-center gap-7 text-[13px] font-medium text-zinc-700">
-        <a href="/" class="nav-link hover:text-black transition-colors">Início</a>
-        <a href="/#sobre" class="nav-link hover:text-black transition-colors">O Laboratório</a>
-        <a href="/#infraestrutura" class="nav-link hover:text-black transition-colors">Infraestrutura &amp; Agendamentos</a>
-        <a href="/#equipe" class="nav-link hover:text-black transition-colors">Equipe</a>
-        <a href="/#projetos" class="nav-link hover:text-black transition-colors">Projetos</a>
-        <a href="/peex" aria-current="page" class="nav-link text-lab-green font-semibold">PEEx</a>
-        <a href="/#producoes" class="nav-link hover:text-black transition-colors">Produções</a>
-        <a href="/#eventos" class="nav-link hover:text-black transition-colors">Eventos &amp; Agenda</a>
+      <nav aria-label="Principal" class="hidden xl:flex items-center gap-6 text-[15px] font-medium text-zinc-700">
+        <a href="/" class="nav-link hover:text-lab-tinta transition-colors">Início</a>
+        <a href="/#sobre" class="nav-link hover:text-lab-tinta transition-colors">O Laboratório</a>
+        <a href="/#infraestrutura" class="nav-link hover:text-lab-tinta transition-colors">Infraestrutura &amp; Agendamentos</a>
+        <a href="/#equipe" class="nav-link hover:text-lab-tinta transition-colors">Equipe</a>
+        <a href="/#projetos" class="nav-link hover:text-lab-tinta transition-colors">Projetos</a>
+        <a href="/peex" aria-current="page" class="nav-link hover:text-lab-tinta transition-colors">PEEx</a>
+        <a href="/#producoes" class="nav-link hover:text-lab-tinta transition-colors">Produções</a>
+        <a href="/#eventos" class="nav-link hover:text-lab-tinta transition-colors">Eventos &amp; Agenda</a>
       </nav>
 
       <div class="hidden sm:flex items-center gap-3 ml-auto mr-3 xl:mx-0">
-        <a href="/#agendar" class="px-4 py-2 text-[13px] font-medium text-white bg-lab-green hover:bg-lab-greenDark rounded-[2px] transition-colors">
+        <a href="/#agendar" class="px-4 py-2 text-[13px] font-medium text-white bg-lab-green hover:bg-lab-greenDark rounded-lg transition-colors">
           Agendar Máquina / Espaço
         </a>
       </div>
 
-      <button id="mobileMenuBtn" class="xl:hidden p-2 text-black border border-lab-border rounded-[2px]" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
+      <button id="mobileMenuBtn" class="xl:hidden p-2 text-lab-tinta border border-lab-border rounded-lg" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg>
       </button>
     </div>
 
     <nav id="mobileMenu" aria-label="Menu" class="hidden xl:hidden bg-white border-b border-lab-border px-4 py-4 space-y-2 text-sm">
-      <a href="/" class="block py-1.5 text-zinc-700">Início</a>
+      <a href="/" class="block py-1.5 font-medium text-lab-tinta">Início</a>
       <a href="/#sobre" class="block py-1.5 text-zinc-700">O Laboratório (Bloco 26)</a>
       <a href="/#infraestrutura" class="block py-1.5 text-zinc-700">Infraestrutura, Agendamentos &amp; Documentos</a>
       <a href="/#equipe" class="block py-1.5 text-zinc-700">Equipe</a>
       <a href="/#projetos" class="block py-1.5 text-zinc-700">Projetos</a>
-      <a href="/peex" aria-current="page" class="block py-1.5 font-semibold text-lab-green">Projeto PEEx</a>
+      <a href="/peex" aria-current="page" class="block py-1.5 text-zinc-700">Projeto PEEx</a>
       <a href="/#producoes" class="block py-1.5 text-zinc-700">Produções</a>
       <a href="/#eventos" class="block py-1.5 text-zinc-700">Eventos &amp; Agenda</a>
-      <a href="/#contato" class="block py-2 mt-2 text-center font-medium text-white bg-lab-green rounded-[2px]">Contato &amp; Acesso</a>
+      <a href="/#contato" class="block py-2 mt-2 text-center font-medium text-white bg-lab-green rounded-lg">Contato &amp; Acesso</a>
     </nav>
   </header>
 
-  <main id="conteudo" tabindex="-1" class="focus:outline-none flex-1 bg-lab-paper">
-    <section class="bg-lab-greenLight border-b border-lab-border">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
-        <nav aria-label="Você está em" class="text-xs text-zinc-700">
-          <a href="/" class="text-lab-green underline underline-offset-2 hover:text-lab-greenDark">Início</a>
+  <main id="conteudo" tabindex="-1" class="focus:outline-none flex-1 bg-white">
+    <section class="inicio">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 lg:pt-12">
+        <nav aria-label="Você está em" class="text-[15px] text-zinc-700">
+          <a href="/" class="text-lab-green underline underline-offset-4 hover:text-lab-greenDark">Início</a>
           <span aria-hidden="true" class="mx-1.5">/</span>
           <span aria-current="page">Projeto PEEx</span>
         </nav>
-        <p class="text-sm font-medium text-lab-green mt-6">Programa Integrado de Ensino, Pesquisa e Extensão da Ufopa</p>
-        <h1 id="peexTitulo" class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-black leading-tight mt-2 max-w-4xl">Projeto PEEx</h1>
-        <p id="peexResumo" class="text-sm sm:text-base text-zinc-700 leading-relaxed mt-5 max-w-3xl"></p>
-        <ul id="peexEixos" aria-label="Eixos de trabalho" class="flex flex-wrap gap-2 mt-6"></ul>
+        <div class="grid lg:grid-cols-12 gap-x-10 gap-y-6 items-start mt-6">
+          <h1 id="peexTitulo" class="lg:col-span-7" style="font-size:clamp(1.9rem,1.2rem + 2.1vw,2.9rem);line-height:1.04">Projeto PEEx</h1>
+          <div class="lg:col-span-5">
+            <p class="font-semibold text-lab-green">Programa Integrado de Ensino, Pesquisa e Extensão da Ufopa</p>
+            <p id="peexResumo" class="text-[17px] text-zinc-800 leading-relaxed mt-2"></p>
+          </div>
+        </div>
+      </div>
+      <div id="palcoRobo" class="palco palco-robo">
+        <img src="/static/assets/3d/robo.webp" alt="" width="1600" height="760" fetchpriority="high" />
+        <canvas role="img" aria-label="Cena 3D: robô seguidor de linha percorre uma pista ao lado de uma impressora 3D que imprime uma engrenagem"></canvas>
+      </div>
+      <div class="escuro bg-lab-tinta text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid md:grid-cols-2 lg:grid-cols-12 gap-x-10 gap-y-4 items-center">
+          <div class="md:col-span-2 lg:col-span-5">
+            <h2 class="text-xl font-bold" style="font-stretch:112%">Programe o seguidor de linha</h2>
+            <p class="text-[15px] text-[#dcebea] mt-1">O robô lê a faixa com sensores e corrige o rumo, como nas provas de Segue Linha. Acelere e veja quanta correção ele precisa para não sair da pista.</p>
+          </div>
+          <div class="lg:col-span-3">
+            <label for="roboVelocidade" class="text-[15px] font-semibold">Velocidade</label>
+            <input id="roboVelocidade" type="range" min="1" max="5" step="0.2" value="2.2" class="deslizador">
+          </div>
+          <div class="lg:col-span-3">
+            <label for="roboCorrecao" class="text-[15px] font-semibold">Força da correção</label>
+            <input id="roboCorrecao" type="range" min="0.5" max="9" step="0.5" value="4.5" class="deslizador">
+          </div>
+          <div class="lg:col-span-1">
+            <button type="button" id="roboPausa" class="min-h-[44px] text-[15px] font-semibold text-lab-ocre underline underline-offset-4">Pausar</button>
+          </div>
+          <p class="md:col-span-2 lg:col-span-12 text-[15px] text-lab-ocre font-semibold" id="roboEstado">Seguindo a linha.</p>
+        </div>
       </div>
     </section>
 
-    <div id="peexConteudo" role="status" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 space-y-12">
+    <div id="peexConteudo" role="status" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-24 space-y-16 lg:space-y-24">
       <p class="text-sm text-zinc-600">Carregando informações do projeto...</p>
     </div>
   </main>
 
   <!-- Rodapé -->
-  <footer class="bg-black text-white border-t border-zinc-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+  <footer class="escuro bg-lab-tinta text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <div class="bg-white px-3 py-1.5 rounded-[2px]">
+        <div class="bg-white px-3 py-1.5 rounded-lg">
           <img src="/static/assets/logo.webp" alt="LabMC UFOPA" class="h-10 w-auto object-contain" />
         </div>
         <div>
           <div class="font-bold text-sm tracking-tight text-white">Laboratório de Modelagem Computacional</div>
-          <p class="text-xs text-zinc-400 mt-1">
+          <p class="text-sm text-[#b9d3cf] mt-1">
             Programa de Ciência e Tecnologia (PC&amp;T) • Instituto de Engenharia e Geociências (IEG) • UFOPA
           </p>
         </div>
       </div>
-      <div class="flex flex-col sm:items-end gap-1.5 text-xs font-mono text-zinc-400">
+      <div class="flex flex-col sm:items-end gap-1.5 text-sm text-[#b9d3cf]">
         <span>Bloco 26, Unidade Tapajós • Santarém, PA</span>
       </div>
     </div>
   </footer>
 
+  <script src="/static/js/site.js" data-cenas="/static/js/cenas3d.js"></script>
   <script>
     function escapeHtml(valor) {
       return String(valor ?? '')
@@ -227,36 +194,37 @@
 
       document.getElementById('peexTitulo').textContent = p.titulo;
       document.getElementById('peexResumo').textContent = p.resumo || '';
-      document.getElementById('peexEixos').innerHTML = lista(p.eixos).map(e => `
-        <li class="px-3 py-1.5 bg-white border border-lab-greenBorder text-xs font-medium text-lab-green rounded-[2px]">${escapeHtml(e)}</li>`).join('');
-
-      const secao = (titulo, corpo) => `<section><h2 class="text-xl sm:text-2xl font-bold text-black mb-5">${titulo}</h2>${corpo}</section>`;
-      const cartoes = itens => `<ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${itens.map(a => `
-        <li class="border border-lab-border bg-white rounded-[2px] p-5">
-          <div class="text-xs font-mono text-lab-green font-semibold">${escapeHtml(periodo(a))}</div>
-          <h3 class="text-base font-semibold text-black mt-1.5 leading-snug">${escapeHtml(a.titulo)}</h3>
-          <p class="text-sm text-zinc-600 mt-2 leading-relaxed">${escapeHtml(a.descricao)}</p>
-        </li>`).join('')}</ul>`;
+      const eixos = lista(p.eixos);
+      const secao = (titulo, corpo) => `<section class="grid lg:grid-cols-12 gap-x-10 gap-y-6"><h2 class="titulo lg:col-span-4" style="font-size:clamp(1.75rem,1.3rem + 1.5vw,2.5rem)">${titulo}</h2><div class="lg:col-span-8">${corpo}</div></section>`;
+      const linhas = itens => `<ol class="border-y border-lab-borderStrong divide-y divide-lab-borderStrong">${itens.map(a => `
+        <li class="surge py-6 grid sm:grid-cols-[11rem_1fr] gap-x-6 gap-y-1">
+          <div class="font-semibold text-lab-tapajos">${escapeHtml(periodo(a))}</div>
+          <div><h3 class="text-lg font-bold text-lab-tinta leading-snug">${escapeHtml(a.titulo)}</h3>
+          <p class="text-zinc-600 mt-1">${escapeHtml(a.descricao)}</p></div>
+        </li>`).join('')}</ol>`;
 
       const conteudo = document.getElementById('peexConteudo');
       conteudo.removeAttribute('role');
       conteudo.innerHTML = [
-        fatos.length && `<dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 border border-lab-border bg-white rounded-[2px] p-6">${fatos.map(([nome, valor]) => `
-          <div><dt class="text-xs text-zinc-600">${nome}</dt><dd class="text-sm text-black font-medium mt-1">${escapeHtml(valor)}</dd></div>`).join('')}</dl>`,
-        proximas.length && secao('Em andamento e próximas', cartoes(proximas)),
-        realizadas.length && secao('Atividades realizadas', cartoes(realizadas)),
-        equipe.length && secao('Equipe do projeto', `<ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${equipe.map(m => `
-          <li class="border border-lab-border bg-white rounded-[2px] p-5">
-            <div class="text-base font-semibold text-black">${escapeHtml(m.nome)}</div>
-            <div class="text-sm text-zinc-600 mt-0.5">${escapeHtml(m.papel)}</div>
+        (fatos.length || eixos.length) && `<div>
+          <dl class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6">${fatos.map(([nome, valor]) => `
+            <div class="border-t-2 border-lab-tinta pt-4"><dt class="text-[15px] text-zinc-600">${nome}</dt><dd class="text-lg text-lab-tinta font-bold mt-1 leading-snug">${escapeHtml(valor)}</dd></div>`).join('')}</dl>
+          ${eixos.length ? `<h2 class="sr-only">Eixos de trabalho</h2><ul class="grid md:grid-cols-3 gap-4 mt-10 surge-filhos">${eixos.map((e, i) => `
+            <li class="rounded-2xl p-6 sm:p-7 min-h-[9rem] flex items-end text-xl font-bold leading-snug ${['bg-lab-tapajos text-white', 'bg-lab-ocre text-lab-tinta', 'bg-lab-green text-white'][i % 3]}">${escapeHtml(e)}</li>`).join('')}</ul>` : ''}</div>`,
+        proximas.length && secao('Em andamento e próximas', linhas(proximas)),
+        realizadas.length && secao('Atividades realizadas', linhas(realizadas)),
+        equipe.length && secao('Equipe do projeto', `<ul class="grid sm:grid-cols-2 gap-4">${equipe.map(m => `
+          <li class="bg-lab-ceu rounded-2xl p-6">
+            <div class="text-lg font-bold text-lab-tinta">${escapeHtml(m.nome)}</div>
+            <div class="text-zinc-700">${escapeHtml(m.papel)}</div>
           </li>`).join('')}</ul>`),
-        edicoes.length && secao('Edições do projeto', `<ul class="border border-lab-border bg-white rounded-[2px] divide-y divide-lab-border">${edicoes.map(e => `
-          <li class="p-5 flex gap-5">
-            <span class="font-mono text-base font-semibold text-lab-green shrink-0">${escapeHtml(e.ano)}</span>
-            <div><h3 class="text-sm sm:text-base text-black font-medium">${escapeHtml(e.titulo)}</h3><p class="text-sm text-zinc-600 mt-1">${escapeHtml(e.detalhe)}</p></div>
+        edicoes.length && secao('Edições do projeto', `<ul class="border-y border-lab-borderStrong divide-y divide-lab-borderStrong">${edicoes.map(e => `
+          <li class="surge py-6 grid sm:grid-cols-[11rem_1fr] gap-x-6 gap-y-2">
+            <span class="numero text-4xl text-lab-tapajos">${escapeHtml(e.ano)}</span>
+            <div><h3 class="text-lg text-lab-tinta font-bold leading-snug">${escapeHtml(e.titulo)}</h3><p class="text-zinc-600 mt-1">${escapeHtml(e.detalhe)}</p></div>
           </li>`).join('')}</ul>`),
         links.length && secao('Links', `<ul class="flex flex-wrap gap-3">${links.map(l => `
-          <li><a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 text-sm font-medium bg-white text-lab-green border border-lab-green rounded-[2px] hover:underline">${escapeHtml(l.texto)}</a></li>`).join('')}</ul>`)
+          <li><a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="inline-block px-5 py-3 font-semibold bg-lab-tinta hover:bg-lab-tapajos text-white rounded-lg transition-colors">${escapeHtml(l.texto)}</a></li>`).join('')}</ul>`)
       ].filter(Boolean).join('');
     }
 
@@ -267,7 +235,7 @@
         renderPeex((await res.json()).peex);
       } catch (e) {
         document.getElementById('peexConteudo').innerHTML = `
-          <p class="text-sm text-zinc-700">Não foi possível carregar as informações do projeto.
+          <p class="text-zinc-700">Não foi possível carregar as informações do projeto.
             <button type="button" onclick="location.reload()" class="text-lab-green underline underline-offset-2">Tentar de novo</button></p>`;
       }
     }
@@ -286,6 +254,30 @@
     });
 
     carregar();
+
+    // Cena do robô: os controles mudam a simulação na hora.
+    const velocidade = document.getElementById('roboVelocidade');
+    const correcao = document.getElementById('roboCorrecao');
+    const estadoRobo = document.getElementById('roboEstado');
+    const botaoPausa = document.getElementById('roboPausa');
+    const ajustarRobo = () => {
+      if (!robo.palco) return;
+      robo.palco.cena.controle.velocidade = Number(velocidade.value);
+      robo.palco.cena.controle.correcao = Number(correcao.value);
+    };
+    const robo = ligarCena(document.getElementById('palcoRobo'), 'robo', {
+      aoAbrir: ajustarRobo,
+      aoMudar: e => {
+        const desvio = Math.abs(e.erro);
+        const texto = e.saiu ? 'Saiu da pista! Voltando para a linha.' : desvio > 0.45 ? 'Perdeu a faixa e está procurando.' : desvio > 0.22 ? 'Balançando: está corrigindo o rumo.' : 'Seguindo a linha.';
+        if (estadoRobo.textContent !== texto) estadoRobo.textContent = texto;
+      }
+    });
+    const rotuloPausa = () => { botaoPausa.textContent = robo.rodando ? 'Pausar' : 'Animar'; };
+    velocidade.addEventListener('input', ajustarRobo);
+    correcao.addEventListener('input', ajustarRobo);
+    botaoPausa.addEventListener('click', () => { robo.alternar(); rotuloPausa(); });
+    rotuloPausa();
   </script>
 </body>
 </html>
