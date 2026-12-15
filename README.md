@@ -82,6 +82,8 @@ As imagens originais ficam em `docs/originais/`; o site usa as versões reduzida
 | `ADMIN_PASSWORD` | sim | Senha do painel administrativo |
 | `DATABASE_URL` | em produção | PostgreSQL dos agendamentos e mensagens. Local: usa SQLite |
 | `CHAT_DAILY_LIMIT` | não | Máximo de perguntas ao assistente por dia (padrão 500) |
+| `SITE_URL` | não | Endereço público, usado nos metadados e no sitemap |
+| `GOOGLE_SITE_VERIFICATION` | não | Código da metatag do Google Search Console |
 | `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH` | não | Persistência do conteúdo no GitHub |
 
 ### Regras de reserva

@@ -1,19 +1,27 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="scroll-smooth">
+<html lang="pt-BR" class="motion-safe:scroll-smooth scroll-pt-20">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LabMC | Laboratório de Modelagem Computacional - UFOPA</title>
-  <meta name="description" content="Laboratório de Modelagem Computacional (LabMC) - Programa de Ciência e Tecnologia (PC&T) e Instituto de Engenharia e Geociências (IEG), Unidade Tapajós, UFOPA." />
+  <title>LabMC UFOPA | Laboratório de Modelagem Computacional em Santarém, PA</title>
+  <meta name="description" content="Laboratório de Modelagem Computacional da UFOPA, em Santarém (PA). Pesquisa em CFD, GPU CUDA e ciência de dados, com reserva de máquinas e do espaço." />
+  <link rel="canonical" href="https://labmc-ufopa-portal.onrender.com/" />
+  <meta name="theme-color" content="#38761d" />
+  <!-- dados-do-servidor -->
 
   <!-- Favicon e Metatags de Compartilhamento (OpenGraph) -->
   <link rel="icon" type="image/png" href="/static/assets/favicon.png" />
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="LabMC UFOPA" />
+  <meta property="og:url" content="https://labmc-ufopa-portal.onrender.com/" />
   <meta property="og:title" content="LabMC | Laboratório de Modelagem Computacional - UFOPA" />
   <meta property="og:description" content="Dinâmica dos Fluidos Computacional (CFD), processamento paralelo via API CUDA (NVIDIA) e ciência de dados no Bloco 26 da Unidade Tapajós, UFOPA." />
   <meta property="og:image" content="https://labmc-ufopa-portal.onrender.com/static/assets/compartilhamento.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Logotipo do LabMC, Laboratório de Modelagem Computacional" />
   <meta name="twitter:card" content="summary_large_image" />
-
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +29,15 @@
 
 
   <style>
+    /* Foco visível para quem navega pelo teclado */
+    :focus-visible {
+      outline: 3px solid #38761d !important;
+      outline-offset: 2px !important;
+    }
+    .bg-black :focus-visible,
+    .bg-lab-green :focus-visible {
+      outline-color: #ffffff !important;
+    }
     body {
       background-color: #ffffff;
       color: #000000;
@@ -129,8 +146,10 @@
     <img src="/static/assets/logo.webp" alt="" width="768" height="429" class="w-72 sm:w-96 h-auto object-contain" />
   </div>
 
+  <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:text-sm focus:font-medium">Pular para o conteúdo</a>
+
   <!-- Barra Institucional Superior -->
-  <div class="bg-black text-white text-[11px] font-mono tracking-wide border-b border-zinc-800">
+  <div role="region" aria-label="Barra institucional" class="bg-black text-white text-[11px] font-mono tracking-wide border-b border-zinc-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between">
       <div class="flex items-center gap-3 truncate">
         <span class="text-zinc-300">UNIVERSIDADE FEDERAL DO OESTE DO PARÁ (UFOPA)</span>
@@ -162,7 +181,7 @@
         </picture>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-7 text-[13px] font-medium text-zinc-700">
+      <nav aria-label="Principal" class="hidden lg:flex items-center gap-7 text-[13px] font-medium text-zinc-700">
         <a href="#inicio" class="nav-link hover:text-black transition-colors">Início</a>
         <a href="#sobre" class="nav-link hover:text-black transition-colors">O Laboratório</a>
         <a href="#infraestrutura" class="nav-link hover:text-black transition-colors">Infraestrutura &amp; Agendamentos</a>
@@ -178,12 +197,12 @@
         </a>
       </div>
 
-      <button id="mobileMenuBtn" class="lg:hidden p-2 text-black border border-lab-border rounded-[2px]" aria-label="Abrir menu">
+      <button id="mobileMenuBtn" class="lg:hidden p-2 text-black border border-lab-border rounded-[2px]" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg>
       </button>
     </div>
 
-    <div id="mobileMenu" class="hidden lg:hidden bg-white border-b border-lab-border px-4 py-4 space-y-2 text-sm">
+    <nav id="mobileMenu" aria-label="Menu" class="hidden lg:hidden bg-white border-b border-lab-border px-4 py-4 space-y-2 text-sm">
       <a href="#inicio" class="block py-1.5 font-medium text-black">Início</a>
       <a href="#sobre" class="block py-1.5 text-zinc-700">O Laboratório (Bloco 26)</a>
       <a href="#infraestrutura" class="block py-1.5 text-zinc-700">Infraestrutura, Agendamentos &amp; Documentos</a>
@@ -192,9 +211,10 @@
       <a href="#producoes" class="block py-1.5 text-zinc-700">Produções</a>
       <a href="#eventos" class="block py-1.5 text-zinc-700">Eventos &amp; Agenda</a>
       <a href="#contato" class="block py-2 mt-2 text-center font-medium text-white bg-lab-green rounded-[2px]">Contato &amp; Acesso</a>
-    </div>
+    </nav>
   </header>
 
+  <main id="conteudo" tabindex="-1" class="focus:outline-none">
   <!-- Hero Section -->
   <section id="inicio" class="border-b border-lab-border bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
@@ -258,11 +278,14 @@
                 <button onclick="setSimMode('mesh')" id="btn-mesh" class="sim-btn px-2.5 py-1 text-[11px] font-mono bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px] transition-colors">
                   FEM
                 </button>
+                <button type="button" onclick="alternarAnimacao()" id="btn-pausa" class="px-2.5 py-1 text-[11px] font-mono bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">
+                  Pausar
+                </button>
               </div>
             </div>
 
             <div class="relative h-[300px] sm:h-[340px] w-full sim-canvas-bg">
-              <canvas id="labCanvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+              <canvas id="labCanvas" role="img" aria-label="Animação ilustrativa de simulação numérica" class="w-full h-full block cursor-crosshair touch-pan-y"></canvas>
             </div>
 
             <div class="px-4 py-2.5 bg-white border-t border-lab-border flex items-center justify-between text-[11px] font-mono text-lab-muted">
@@ -390,7 +413,7 @@
           <h2 class="text-2xl sm:text-3xl font-bold text-black mt-1">Infraestrutura &amp; Agendamentos</h2>
         </div>
 
-        <div class="inline-flex flex-wrap border border-lab-borderStrong rounded-[2px] bg-lab-paper p-0.5 self-start">
+        <div role="group" aria-label="Seções de infraestrutura" class="inline-flex flex-wrap border border-lab-borderStrong rounded-[2px] bg-lab-paper p-0.5 self-start">
           <button onclick="switchInfraTab('equipamentos')" id="tab-equipamentos" class="infra-tab px-4 py-1.5 text-xs font-medium bg-lab-green text-white rounded-[2px] transition-colors">
             Equipamentos
           </button>
@@ -409,10 +432,10 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-lab-surface border-b border-lab-border text-[11px] font-mono uppercase text-zinc-600">
-                <th class="py-3 px-4">Recurso / Categoria</th>
-                <th class="py-3 px-4">Especificação Técnica</th>
-                <th class="py-3 px-4 hidden md:table-cell">Aplicação Principal</th>
-                <th class="py-3 px-4 text-right">Status</th>
+                <th scope="col" class="py-3 px-4">Recurso / Categoria</th>
+                <th scope="col" class="py-3 px-4">Especificação Técnica</th>
+                <th scope="col" class="py-3 px-4 hidden md:table-cell">Aplicação Principal</th>
+                <th scope="col" class="py-3 px-4 text-right">Status</th>
               </tr>
             </thead>
             <tbody id="infraTableBody" class="divide-y divide-lab-border text-sm">
@@ -456,7 +479,7 @@
               </p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-6">
+            <div role="group" aria-label="Tipo de solicitação" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-6">
               <button type="button" onclick="selectBookingType('maquina')" id="bkTypeBtn-maquina" class="bk-type-btn py-2.5 px-3 bg-lab-green text-white text-xs font-medium rounded-[2px] text-center transition-colors">
                 Solicitação de Máquina (PC)
               </button>
@@ -469,24 +492,24 @@
               <input type="hidden" id="bkTipoSolicitacao" value="maquina" />
 
               <div>
-                <label class="block text-xs font-medium text-black mb-1">Nome Completo do Responsável</label>
+                <label for="bkNome" class="block text-xs font-medium text-black mb-1">Nome Completo do Responsável</label>
                 <input id="bkNome" type="text" required placeholder="Nome do discente ou docente" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
               </div>
               <div>
-                <label class="block text-xs font-medium text-black mb-1">Matrícula / SIAPE</label>
+                <label for="bkMatricula" class="block text-xs font-medium text-black mb-1">Matrícula / SIAPE</label>
                 <input id="bkMatricula" type="text" required placeholder="Ex: 2024001234" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
               </div>
               <div>
-                <label class="block text-xs font-medium text-black mb-1">E-mail Institucional</label>
+                <label for="bkEmail" class="block text-xs font-medium text-black mb-1">E-mail Institucional</label>
                 <input id="bkEmail" type="email" required placeholder="nome@ufopa.edu.br" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
               </div>
               <div>
-                <label class="block text-xs font-medium text-black mb-1">Curso, Programa ou Setor</label>
+                <label for="bkVinculo" class="block text-xs font-medium text-black mb-1">Curso, Programa ou Setor</label>
                 <input id="bkVinculo" type="text" required placeholder="Ex: PC&T / IEG / Engenharia Física" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
               </div>
 
               <div id="bkMachineField" class="sm:col-span-2">
-                <label class="block text-xs font-medium text-black mb-1">Configuração / Máquina (PC) Desejada</label>
+                <label for="bkRecursoMaquina" class="block text-xs font-medium text-black mb-1">Configuração / Máquina (PC) Desejada</label>
                 <select id="bkRecursoMaquina" onchange="desenharCalendario()" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
                   <option value="Estação GPU NVIDIA CUDA (Processamento Paralelo)">Estação GPU NVIDIA CUDA (Processamento Paralelo)</option>
                   <option value="PC Simulação CFD (OpenFOAM / ParaView / Malhas)">PC Simulação CFD (OpenFOAM / ParaView / Malhas)</option>
@@ -495,7 +518,7 @@
               </div>
 
               <div id="bkSpaceField" class="hidden sm:col-span-2">
-                <label class="block text-xs font-medium text-black mb-1">Finalidade de Uso do Laboratório (Bloco 26)</label>
+                <label for="bkFinalidadeEspaco" class="block text-xs font-medium text-black mb-1">Finalidade de Uso do Laboratório (Bloco 26)</label>
                 <select id="bkFinalidadeEspaco" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green">
                   <option value="Aula Prática / Disciplina (IEG / PC&T)">Aula Prática / Disciplina (IEG / PC&T)</option>
                   <option value="Evento / Minicurso / Oficina Tecnológica">Evento / Minicurso / Oficina Tecnológica</option>
@@ -521,22 +544,22 @@
               </div>
 
               <div>
-                <label class="block text-xs font-medium text-black mb-1">Data Desejada</label>
+                <label for="bkData" class="block text-xs font-medium text-black mb-1">Data Desejada</label>
                 <input id="bkData" type="date" onchange="aoMudarData()" required class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-xs font-medium text-black mb-1">Início</label>
+                  <label for="bkInicio" class="block text-xs font-medium text-black mb-1">Início</label>
                   <input id="bkInicio" type="time" onchange="desenharCalendario()" required value="08:00" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-black mb-1">Término</label>
+                  <label for="bkFim" class="block text-xs font-medium text-black mb-1">Término</label>
                   <input id="bkFim" type="time" onchange="desenharCalendario()" required value="12:00" class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm font-mono text-black focus:outline-none focus:border-lab-green">
                 </div>
               </div>
 
               <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-black mb-1">Descrição da Atividade / Justificativa</label>
+                <label for="bkJustificativa" class="block text-xs font-medium text-black mb-1">Descrição da Atividade / Justificativa</label>
                 <textarea id="bkJustificativa" rows="2" required placeholder="Informe o título do projeto/disciplina, número estimado de participantes ou software que será executado..." class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-sm text-black focus:outline-none focus:border-lab-green"></textarea>
               </div>
 
@@ -548,7 +571,7 @@
                 </button>
               </div>
             </form>
-            <div id="bookingFeedback" class="hidden mt-4 p-3.5 bg-lab-greenLight border border-lab-greenBorder text-lab-green text-xs font-mono rounded-[2px]"></div>
+            <div role="status"><div id="bookingFeedback" class="hidden mt-4 p-3.5 bg-lab-greenLight border border-lab-greenBorder text-lab-green text-xs font-mono rounded-[2px]"></div></div>
           </div>
 
           <!-- Coluna Direita: Consultar Protocolo + Reservas Aprovadas -->
@@ -563,7 +586,7 @@
                   Consultar
                 </button>
               </form>
-              <div id="bkLookupResult" class="mt-3 space-y-2 text-xs"></div>
+              <div role="status"><div id="bkLookupResult" class="mt-3 space-y-2 text-xs"></div></div>
             </div>
 
             <div class="border border-lab-border p-6 rounded-[2px] bg-white">
@@ -593,7 +616,7 @@
           <h2 class="text-2xl sm:text-3xl font-bold text-black mt-1">Equipe do Laboratório</h2>
         </div>
 
-        <div class="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Filtrar equipe" class="flex flex-wrap gap-1.5">
           <button onclick="filterTeam('todos')" class="team-filter active px-3 py-1.5 text-xs font-medium bg-lab-green text-white rounded-[2px]">Todos</button>
           <button onclick="filterTeam('pesquisadores')" class="team-filter px-3 py-1.5 text-xs font-medium bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">Pesquisadores</button>
           <button onclick="filterTeam('tecnicos')" class="team-filter px-3 py-1.5 text-xs font-medium bg-white text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">Técnicos</button>
@@ -631,7 +654,7 @@
           <h2 class="text-2xl sm:text-3xl font-bold text-black mt-1">Projetos e Linhas de Atuação</h2>
         </div>
 
-        <div class="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Filtrar projetos" class="flex flex-wrap gap-1.5">
           <button onclick="filterProjects('todos')" class="proj-filter active px-3 py-1.5 text-xs font-medium bg-lab-green text-white rounded-[2px]">Todos</button>
           <button onclick="filterProjects('cfd')" class="proj-filter px-3 py-1.5 text-xs font-medium bg-lab-paper text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">CFD / Fluidos</button>
           <button onclick="filterProjects('cuda')" class="proj-filter px-3 py-1.5 text-xs font-medium bg-lab-paper text-zinc-700 border border-lab-border hover:text-black rounded-[2px]">NVIDIA CUDA</button>
@@ -652,7 +675,7 @@
           <h2 class="text-2xl sm:text-3xl font-bold text-black mt-1">Produções Acadêmicas</h2>
         </div>
         <div class="w-full sm:w-72">
-          <input id="pubSearch" type="text" oninput="renderPublications()" placeholder="Filtrar por título, autor ou ano..." class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-xs text-black focus:outline-none focus:border-lab-green">
+          <input id="pubSearch" type="search" aria-label="Filtrar produções por título, autor ou ano" oninput="renderPublications()" placeholder="Filtrar por título, autor ou ano..." class="w-full px-3 py-2 bg-white border border-lab-borderStrong rounded-[2px] text-xs text-black focus:outline-none focus:border-lab-green">
         </div>
       </div>
 
@@ -777,11 +800,13 @@
               Enviar Mensagem
             </button>
           </form>
-          <div id="contactFeedback" class="hidden mt-4 p-3 bg-lab-greenLight border border-lab-greenBorder text-lab-green text-xs font-mono rounded-[2px]"></div>
+          <div role="status"><div id="contactFeedback" class="hidden mt-4 p-3 bg-lab-greenLight border border-lab-greenBorder text-lab-green text-xs font-mono rounded-[2px]"></div></div>
         </div>
       </div>
     </div>
   </section>
+
+  </main>
 
   <!-- Rodapé -->
   <footer class="bg-black text-white border-t border-zinc-800">
@@ -804,52 +829,50 @@
   </footer>
 
   <!-- Modal Detalhes -->
-  <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white border border-black max-w-lg w-full p-6 rounded-[2px] shadow-xl">
-      <div class="flex items-start justify-between gap-4 pb-3 border-b border-lab-border">
-        <div>
-          <div id="modalTag" class="text-[11px] font-mono text-lab-green font-semibold uppercase">INFORMAÇÃO</div>
-          <h3 id="modalTitle" class="text-base font-bold text-black mt-0.5">Título</h3>
-        </div>
-        <button onclick="closeInfoModal()" class="p-1 text-zinc-500 hover:text-black">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-        </button>
+  <dialog id="infoModal" aria-labelledby="modalTitle" aria-describedby="modalBody" class="m-auto bg-white border border-black max-w-lg w-[calc(100%-2rem)] p-6 rounded-[2px] shadow-xl backdrop:bg-black/60">
+    <div class="flex items-start justify-between gap-4 pb-3 border-b border-lab-border">
+      <div>
+        <div id="modalTag" class="text-[11px] font-mono text-lab-green font-semibold uppercase">INFORMAÇÃO</div>
+        <h2 id="modalTitle" class="text-base font-bold text-black mt-0.5">Título</h2>
       </div>
-      <p id="modalBody" class="text-sm text-zinc-700 leading-relaxed mt-4"></p>
-      <div class="mt-6 pt-3 border-t border-lab-border flex justify-end">
-        <button onclick="closeInfoModal()" class="px-4 py-1.5 bg-lab-green text-white text-xs font-medium rounded-[2px]">
-          Fechar
-        </button>
-      </div>
+      <button type="button" onclick="closeInfoModal()" aria-label="Fechar" class="p-1 text-zinc-600 hover:text-black">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+      </button>
     </div>
-  </div>
+    <p id="modalBody" class="text-sm text-zinc-700 leading-relaxed mt-4"></p>
+    <div class="mt-6 pt-3 border-t border-lab-border flex justify-end">
+      <button onclick="closeInfoModal()" class="px-4 py-1.5 bg-lab-green text-white text-xs font-medium rounded-[2px]">
+        Fechar
+      </button>
+    </div>
+  </dialog>
 
   <!-- Assistente Virtual com Identidade Visual Própria -->
   <div class="fixed bottom-5 right-5 z-40">
-    <div id="chatWindow" class="hidden mb-3 w-[340px] sm:w-[390px] bg-white border border-black rounded-[2px] shadow-2xl overflow-hidden flex flex-col">
+    <div id="chatWindow" role="dialog" aria-label="Assistente LabMC" class="hidden mb-3 w-[calc(100vw-2.5rem)] max-w-[390px] bg-white border border-black rounded-[2px] shadow-2xl overflow-hidden flex flex-col">
       <!-- 2. Cabeçalho com Avatar -->
       <div class="bg-lab-green text-white px-3.5 py-2.5 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <img src="/static/assets/assistente.webp" alt="Assistente LabMC" class="w-8 h-8 rounded-full object-cover border border-white/40 bg-black shrink-0" />
+          <img src="/static/assets/assistente.webp" alt="" class="w-8 h-8 rounded-full object-cover border border-white/40 bg-black shrink-0" />
           <div>
             <div class="text-xs font-bold leading-none">Assistente LabMC</div>
             <div id="chatModeBadge" class="text-[10px] font-mono text-zinc-100 mt-0.5">Online • Assistente Institucional</div>
           </div>
         </div>
         <div class="flex items-center gap-1">
-          <button onclick="clearChatHistory()" title="Limpar conversa" class="p-1 hover:bg-lab-greenDark rounded-[2px] text-white/90 hover:text-white">
+          <button onclick="clearChatHistory()" title="Limpar conversa" aria-label="Limpar conversa" class="p-1 hover:bg-lab-greenDark rounded-[2px] text-white/90 hover:text-white">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
           </button>
-          <button onclick="toggleChat()" title="Fechar" class="p-1 hover:bg-lab-greenDark rounded-[2px]">
+          <button onclick="toggleChat()" title="Fechar" aria-label="Fechar assistente" class="p-1 hover:bg-lab-greenDark rounded-[2px]">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
           </button>
         </div>
       </div>
 
       <!-- 3. Área de Mensagens com Boas-vindas Animadas -->
-      <div id="chatMessages" class="p-4 h-80 overflow-y-auto space-y-3 bg-lab-paper chat-scroll text-xs">
+      <div id="chatMessages" role="log" aria-label="Conversa" tabindex="0" class="p-4 h-80 overflow-y-auto space-y-3 bg-lab-paper chat-scroll text-xs">
         <div class="bg-white border border-lab-border p-3.5 rounded-[2px] text-zinc-800 leading-relaxed flex items-center gap-3">
-          <img src="/static/assets/assistente-acenando.webp" loading="lazy" alt="Mascote LabMC" class="w-16 h-20 object-contain shrink-0" />
+          <img src="/static/assets/assistente-acenando.webp" loading="lazy" alt="" class="w-16 h-20 object-contain shrink-0" />
           <div>
             Olá! Sou o assistente virtual do <strong class="text-black">LabMC (UFOPA)</strong>. Posso ajudar com dúvidas sobre o Bloco 26, solicitação de máquinas (PC/GPU) ou espaço para eventos/aulas, editais e conceitos de CFD e CUDA.
           </div>
@@ -874,7 +897,7 @@
 
       <!-- Campo de Envio -->
       <form onsubmit="handleChatSubmit(event)" class="p-2.5 bg-white border-t border-lab-border flex gap-2">
-        <input id="chatInput" type="text" placeholder="Digite sua dúvida sobre o LabMC..." class="flex-1 px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs text-black focus:outline-none focus:border-lab-green" autocomplete="off" />
+        <input id="chatInput" type="text" aria-label="Sua pergunta" maxlength="2000" placeholder="Digite sua dúvida sobre o LabMC..." class="flex-1 px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs text-black focus:outline-none focus:border-lab-green" autocomplete="off" />
         <button id="chatSendBtn" type="submit" class="px-3.5 py-2 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px] transition-colors shrink-0">
           Enviar
         </button>
@@ -882,8 +905,8 @@
     </div>
 
     <!-- 1. Botão Flutuante (Launcher) com Avatar do Robô -->
-    <button onclick="toggleChat()" id="chatLauncher" class="ml-auto flex items-center gap-2.5 pl-2 pr-4 py-2 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-full shadow-lg border border-black/15 transition-transform hover:scale-[1.02]">
-      <img src="/static/assets/assistente.webp" alt="Assistente LabMC" class="w-8 h-8 rounded-full object-cover bg-black border border-white/40" />
+    <button onclick="toggleChat()" id="chatLauncher" aria-expanded="false" aria-controls="chatWindow" class="ml-auto flex items-center gap-2.5 pl-2 pr-4 py-2 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-full shadow-lg border border-black/15 transition-transform hover:scale-[1.02]">
+      <img src="/static/assets/assistente.webp" alt="" class="w-8 h-8 rounded-full object-cover bg-black border border-white/40" />
       <span>Assistente LabMC</span>
     </button>
   </div>
@@ -1158,7 +1181,7 @@
               <span class="text-zinc-400">•</span>
               <span class="text-zinc-600 uppercase">${escapeHtml(pub.type)}</span>
             </div>
-            <h4 class="text-sm font-bold text-black">${escapeHtml(pub.title)}</h4>
+            <h3 class="text-sm font-bold text-black">${escapeHtml(pub.title)}</h3>
             <div class="text-xs text-zinc-600">${escapeHtml(pub.authors)} (${escapeHtml(pub.venue)})</div>
           </div>
           <button onclick="copyCitation(${publicationsData.indexOf(pub)})" class="shrink-0 px-3 py-1.5 bg-white hover:bg-lab-surface border border-lab-borderStrong text-[11px] font-mono text-black rounded-[2px] transition-colors">
@@ -1442,7 +1465,7 @@
             fixo: ['Fixo', faixa.atividade],
             aberto: ['Cheio', 'sem vagas']
           }[faixa.situacao];
-          return `<td class="p-0.5"><div title="${escapeHtml(`${quando}: ${descricao}`)}" class="${base} border-transparent bg-lab-surface text-zinc-500 flex items-center justify-center">${texto}</div></td>`;
+          return `<td class="p-0.5"><div title="${escapeHtml(`${quando}: ${descricao}`)}" class="${base} border-transparent bg-lab-surface text-zinc-600 flex items-center justify-center">${texto}</div></td>`;
         }
         const marcada = dia.data === data && faixa.inicio < fim && inicio < faixa.fim;
         const rotulo = espaco ? 'Livre' : vagas === 1 ? '1 livre' : `${vagas} livres`;
@@ -1588,12 +1611,20 @@
       document.getElementById('modalTag').textContent = tag;
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalBody').textContent = body;
-      document.getElementById('infoModal').classList.remove('hidden');
+      const modal = document.getElementById('infoModal');
+      if (!modal.open) modal.showModal();
     }
 
     function closeInfoModal() {
-      document.getElementById('infoModal').classList.add('hidden');
+      document.getElementById('infoModal').close();
     }
+
+    // Clique fora da caixa fecha a janela.
+    document.getElementById('infoModal').addEventListener('click', e => {
+      if (e.target !== e.currentTarget) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeInfoModal();
+    });
 
     function openPhotoModal(idx) {
       const item = photoDetails[idx];
@@ -1648,10 +1679,12 @@
        ===================================================================== */
     function toggleChat() {
       const win = document.getElementById('chatWindow');
-      win.classList.toggle('hidden');
-      if (!win.classList.contains('hidden')) {
-        document.getElementById('chatInput').focus();
-      }
+      const launcher = document.getElementById('chatLauncher');
+      const focoNoChat = win.contains(document.activeElement);
+      const aberto = !win.classList.toggle('hidden');
+      launcher.setAttribute('aria-expanded', String(aberto));
+      if (aberto) document.getElementById('chatInput').focus();
+      else if (focoNoChat) launcher.focus();
     }
 
     function clearChatHistory() {
@@ -1659,7 +1692,7 @@
       const box = document.getElementById('chatMessages');
       box.innerHTML = `
         <div class="bg-white border border-lab-border p-3.5 rounded-[2px] text-zinc-800 leading-relaxed flex items-center gap-3">
-          <img src="/static/assets/assistente-acenando.webp" loading="lazy" alt="Mascote LabMC" class="w-16 h-20 object-contain shrink-0" />
+          <img src="/static/assets/assistente-acenando.webp" loading="lazy" alt="" class="w-16 h-20 object-contain shrink-0" />
           <div>
             Histórico reiniciado. Como posso auxiliar com informações sobre o <strong class="text-black">LabMC (UFOPA)</strong> ou temas técnicos de modelagem computacional?
           </div>
@@ -1708,7 +1741,7 @@
         div.className = 'mr-3 bg-white border border-lab-border p-3 rounded-[2px] text-zinc-800 leading-relaxed space-y-2';
         let html = `
           <div class="flex items-start gap-2.5">
-            <img src="/static/assets/assistente.webp" alt="IA" class="w-6 h-6 rounded-full object-cover bg-black shrink-0 mt-0.5" />
+            <img src="/static/assets/assistente.webp" alt="" class="w-6 h-6 rounded-full object-cover bg-black shrink-0 mt-0.5" />
             <div class="flex-1 min-w-0">${formatAssistantText(text)}</div>
           </div>
         `;
@@ -1716,7 +1749,7 @@
           html += `<div class="pl-8"><a href="${meta.actionHref}" onclick="toggleChat()" class="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-lab-green hover:underline">${escapeHtml(meta.actionLabel)} →</a></div>`;
         }
         if (meta && meta.source) {
-          html += `<div class="pl-8 pt-1.5 border-t border-lab-border text-[10px] font-mono text-zinc-400">Fonte: ${escapeHtml(meta.source)}</div>`;
+          html += `<div class="pl-8 pt-1.5 border-t border-lab-border text-[10px] font-mono text-zinc-600">Fonte: ${escapeHtml(meta.source)}</div>`;
         }
         div.innerHTML = html;
       }
@@ -1733,7 +1766,7 @@
       div.id = id;
       div.className = 'mr-8 bg-white border border-lab-border p-2.5 rounded-[2px] flex items-center gap-2.5';
       div.innerHTML = `
-        <img src="/static/assets/assistente-acenando.webp" loading="lazy" alt="Processando" class="w-8 h-9 object-contain shrink-0" />
+        <img src="/static/assets/assistente-acenando.webp" loading="lazy" alt="" class="w-8 h-9 object-contain shrink-0" />
         <div class="flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 bg-lab-green rounded-full typing-dot"></span>
           <span class="w-1.5 h-1.5 bg-lab-green rounded-full typing-dot"></span>
@@ -2013,19 +2046,29 @@
       }
     }
 
-    canvas.addEventListener('touchstart', e => {
-      e.preventDefault();
-      updatePointerFromTouch(e);
-    }, { passive: false });
-
-    canvas.addEventListener('touchmove', e => {
-      e.preventDefault();
-      updatePointerFromTouch(e);
-    }, { passive: false });
+    // Passivos: deslizar na vertical sobre a animação continua rolando a página.
+    canvas.addEventListener('touchstart', updatePointerFromTouch, { passive: true });
+    canvas.addEventListener('touchmove', updatePointerFromTouch, { passive: true });
+    canvas.addEventListener('touchcancel', () => { pointer.active = false; });
 
     canvas.addEventListener('touchend', () => {
       pointer.active = false;
     });
+
+    // A animação só roda quando está visível e não foi pausada.
+    let quadro = 0;
+    let simVisivel = true;
+    let simPausada = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function atualizarBotaoPausa() {
+      document.getElementById('btn-pausa').textContent = simPausada ? 'Animar' : 'Pausar';
+    }
+
+    function alternarAnimacao() {
+      simPausada = !simPausada;
+      atualizarBotaoPausa();
+      if (!quadro) animateCanvas();
+    }
 
     function setSimMode(mode) {
       simMode = mode;
@@ -2049,6 +2092,7 @@
         status.textContent = 'Modo: Malha estrutural deformável (Elementos Finitos)';
         tel.textContent = 'MALHA: 18x10 | FEM';
       }
+      if (!quadro) animateCanvas();
     }
 
     const particles = Array.from({ length: 140 }, () => ({
@@ -2185,13 +2229,44 @@
         }
       }
 
-      requestAnimationFrame(animateCanvas);
+      quadro = simVisivel && !simPausada ? requestAnimationFrame(animateCanvas) : 0;
     }
+    atualizarBotaoPausa();
     animateCanvas();
 
-    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-      document.getElementById('mobileMenu').classList.toggle('hidden');
+    new IntersectionObserver(([entrada]) => {
+      simVisivel = entrada.isIntersecting;
+      if (simVisivel && !quadro) animateCanvas();
+    }).observe(canvas);
+    window.addEventListener('resize', () => { if (!quadro) animateCanvas(); });
+
+    const menuBtn = document.getElementById('mobileMenuBtn');
+    const menu = document.getElementById('mobileMenu');
+    function abrirMenu(aberto) {
+      menu.classList.toggle('hidden', !aberto);
+      menuBtn.setAttribute('aria-expanded', String(aberto));
+    }
+    menuBtn.addEventListener('click', () => abrirMenu(menu.classList.contains('hidden')));
+    menu.addEventListener('click', e => { if (e.target.closest('a')) abrirMenu(false); });
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || document.getElementById('infoModal').open) return;
+      if (!menu.classList.contains('hidden')) {
+        abrirMenu(false);
+        menuBtn.focus();
+      } else if (!document.getElementById('chatWindow').classList.contains('hidden')) {
+        toggleChat();
+      }
     });
+
+    // Informa ao leitor de tela qual opção de cada grupo está selecionada.
+    function sincronizarSelecao() {
+      document.querySelectorAll('.infra-tab, .bk-type-btn, .team-filter, .proj-filter, .sim-btn').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.classList.contains('bg-lab-green')));
+      });
+    }
+    document.addEventListener('click', sincronizarSelecao);
+    sincronizarSelecao();
 
     window.addEventListener('scroll', () => {
       const nav = document.getElementById('navbar');

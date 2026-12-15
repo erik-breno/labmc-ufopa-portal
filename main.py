@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import hmac
+import html
 import json
 import logging
 import os
@@ -9,11 +10,12 @@ import secrets
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Any, Dict, List, Literal, Optional
+from urllib.parse import quote
 
 import httpx
 from dotenv import load_dotenv
 from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 from pypdf import PdfReader
@@ -40,6 +42,8 @@ async def cabecalhos_de_seguranca(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if request.url.path.lower().startswith(("/api", "/admin", "/docs", "/redoc", "/openapi")):
+        response.headers["X-Robots-Tag"] = "noindex"
     return response
 
 
@@ -66,6 +70,11 @@ CHAVES_RESERVADAS = {"agendamentos", "agendamentos_aprovados"}
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "").strip()
+
+# Endereço usado nos metadados da página. Troque ao adotar um domínio próprio.
+SITE_PADRAO = "https://labmc-ufopa-portal.onrender.com"
+SITE_URL = (os.getenv("SITE_URL", "").strip() or SITE_PADRAO).rstrip("/")
+GOOGLE_SITE_VERIFICATION = os.getenv("GOOGLE_SITE_VERIFICATION", "").strip()
 
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
 GITHUB_REPO = os.getenv("GITHUB_REPO", "erik-breno/labmc-ufopa-portal").strip()
@@ -705,8 +714,56 @@ class ArquivosEstaticos(StaticFiles):
         return resposta
 
 
+def dados_estruturados() -> str:
+    """Descrição do laboratório no formato schema.org, lida pelos buscadores."""
+    conteudo = json.loads(DATA_FILE.read_text(encoding="utf-8-sig"))
+    inst = conteudo.get("institucional") or {}
+    dados = {
+        "@context": "https://schema.org",
+        "@type": "ResearchOrganization",
+        "@id": f"{SITE_URL}/#laboratorio",
+        "name": inst.get("titulo") or "Laboratório de Modelagem Computacional",
+        "alternateName": ["LabMC", "LabMC UFOPA"],
+        "url": f"{SITE_URL}/",
+        "logo": f"{SITE_URL}/static/assets/logo.webp",
+        "image": f"{SITE_URL}/static/assets/compartilhamento.jpg",
+        "description": "Laboratório de ensino, pesquisa e extensão em dinâmica dos fluidos computacional, "
+                       "computação paralela em GPU e ciência de dados.",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Rua Vera Paz, s/n, Bloco 26, Unidade Tapajós, Salé",
+            "addressLocality": "Santarém",
+            "addressRegion": "PA",
+            "postalCode": "68040-255",
+            "addressCountry": "BR",
+        },
+        "parentOrganization": {
+            "@type": "CollegeOrUniversity",
+            "name": "Universidade Federal do Oeste do Pará",
+            "alternateName": "UFOPA",
+            "url": "https://www.ufopa.edu.br/",
+        },
+        "knowsAbout": ["Dinâmica dos Fluidos Computacional", "Computação paralela em GPU", "Aprendizado de máquina"],
+    }
+    if str(inst.get("instagram") or "").startswith("https://"):
+        dados["sameAs"] = [inst["instagram"]]
+    # "<" escapado para que nenhum texto do painel consiga fechar a tag <script>.
+    return json.dumps(dados, ensure_ascii=False).replace("<", "\\u003c")
+
+
+def metadados() -> str:
+    partes = []
+    if GOOGLE_SITE_VERIFICATION:
+        partes.append(f'<meta name="google-site-verification" content="{html.escape(GOOGLE_SITE_VERIFICATION)}" />')
+    try:
+        partes.append(f'<script type="application/ld+json">{dados_estruturados()}</script>')
+    except (OSError, ValueError, AttributeError) as exc:
+        logger.error("Dados estruturados indisponíveis: %s", type(exc).__name__)
+    return "\n  ".join(partes)
+
+
 def pagina(arquivo: Path) -> HTMLResponse:
-    """Serve o HTML acrescentando a versão (hash do conteúdo) aos arquivos de CSS e imagem."""
+    """Serve o HTML com os metadados e a versão (hash) dos arquivos de CSS e imagem."""
 
     def versionar(m: re.Match) -> str:
         alvo = STATIC_DIR / m.group(1)
@@ -714,15 +771,35 @@ def pagina(arquivo: Path) -> HTMLResponse:
             return m.group(0)
         return f"{m.group(0)}?v={hashlib.sha256(alvo.read_bytes()).hexdigest()[:10]}"
 
-    html = re.sub(r"/static/((?:css|assets)/[\w.-]+)", versionar, arquivo.read_text(encoding="utf-8"))
-    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
+    texto = arquivo.read_text(encoding="utf-8").replace(SITE_PADRAO, SITE_URL)
+    texto = texto.replace("<!-- dados-do-servidor -->", metadados())
+    texto = re.sub(r"/static/((?:css|assets)/[\w.-]+)", versionar, texto)
+    return HTMLResponse(texto, headers={"Cache-Control": "no-cache"})
 
 
 if STATIC_DIR.exists():
     app.mount("/static", ArquivosEstaticos(directory=str(STATIC_DIR)), name="static")
 
 
-@app.get("/")
+@app.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
+async def robots():
+    # /admin e /api usam X-Robots-Tag: bloqueá-los aqui impediria o Google de ler o noindex
+    # e de carregar o conteúdo que a página busca na API.
+    return PlainTextResponse(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
+
+
+@app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
+async def sitemap():
+    enderecos = [f"{SITE_URL}/"]
+    enderecos += [f"{SITE_URL}/static/docs/{quote(f.name)}" for f in sorted(DOCS_DIR.glob("*.pdf"))]
+    urls = "".join(f"<url><loc>{html.escape(u)}</loc></url>" for u in enderecos)
+    return Response(
+        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
+        media_type="application/xml",
+    )
+
+
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 async def serve_index():
     index_file = STATIC_DIR / "index.html"
     if not index_file.exists():
