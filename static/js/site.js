@@ -10,6 +10,14 @@
   });
   let pacote;
 
+  // Legenda de cada cena, usada no início e nas páginas de projeto.
+  window.TEXTOS_CENA = {
+    rio: 'Encontro das águas do Tapajós e do Amazonas. As ondas são calculadas agora, no seu navegador. Toque na água para guiar o barco.',
+    gpu: 'Cada bloco é uma tarefa, e a GPU faz centenas ao mesmo tempo. Toque para disparar um cálculo.',
+    viga: 'Viga presa em uma ponta: as cores quentes mostram onde a tensão é maior. Mova o ponteiro para deslocar a carga.',
+    dados: 'Descida do gradiente: cada esfera procura o ponto de menor erro, como um modelo que aprende. Toque para soltar uma.'
+  };
+
   // Liga uma cena 3D a uma área com <canvas>. O pacote só é baixado quando a área
   // se aproxima da tela; até lá (ou sem WebGL) fica a imagem da própria cena.
   window.ligarCena = (area, nome, { aoAbrir, ...opcoes } = {}) => {

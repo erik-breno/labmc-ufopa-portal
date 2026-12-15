@@ -109,28 +109,46 @@
       "category": "cfd",
       "tag": "DFC / CFD",
       "summary": "Desenvolvimento e validação de modelos numéricos para escoamentos laminares e turbulentos aplicados a problemas de engenharia na região amazônica.",
-      "tools": ["OpenFOAM", "ParaView", "Volumes Finitos"]
+      "tools": ["OpenFOAM", "ParaView", "Volumes Finitos"],
+      "slug": "simulacao-de-escoamentos",
+      "cena": "rio",
+      "producoes": [
+        "Análise Numérica de Escoamentos Internos via Método dos Volumes Finitos no Ambiente OpenFOAM"
+      ]
     },
     {
       "title": "Aceleração de Solvers Numéricos em Arquitetura Paralela NVIDIA CUDA",
       "category": "cuda",
       "tag": "GPU CUDA",
       "summary": "Implementação de algoritmos paralelos em C/C++ utilizando a API CUDA da NVIDIA para redução do tempo computacional em malhas de alta densidade.",
-      "tools": ["C/C++", "NVIDIA CUDA", "Computação Paralela"]
+      "tools": ["C/C++", "NVIDIA CUDA", "Computação Paralela"],
+      "slug": "solvers-em-gpu-cuda",
+      "cena": "gpu",
+      "producoes": [
+        "Parallel GPU Implementation of Navier-Stokes Solvers Using NVIDIA CUDA Architecture",
+        "Otimização de Multiplicação de Matrizes Esparsas em GPU para Sistemas Lineares de Grande Porte"
+      ]
     },
     {
       "title": "Métodos Computacionais Aplicados ao Ensino de Engenharia no PC&T",
       "category": "cfd",
       "tag": "ENSINO & MONITORIA",
       "summary": "Produção de roteiros práticos, códigos-fonte didáticos e suporte computacional às disciplinas de programação e cálculo numérico do IEG.",
-      "tools": ["Python", "NumPy", "SciPy"]
+      "tools": ["Python", "NumPy", "SciPy"],
+      "slug": "ensino-de-engenharia",
+      "cena": "viga",
+      "producoes": [
+        "Apostila Introdutória de Programação Científica e Métodos Numéricos para o PC&T"
+      ]
     },
     {
       "title": "Modelagem Preditiva e Aprendizado de Máquina para Dados Científicos",
       "category": "ml",
       "tag": "MACHINE LEARNING",
       "summary": "Aplicação de técnicas de aprendizado de máquina e redes neurais para análise de séries temporais ambientais e redução de ordem de modelos físicos.",
-      "tools": ["Python", "Scikit-learn", "PyTorch"]
+      "tools": ["Python", "Scikit-learn", "PyTorch"],
+      "slug": "aprendizado-de-maquina",
+      "cena": "dados"
     }
   ],
   "peex": {

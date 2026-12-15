@@ -24,6 +24,7 @@ from sqlalchemy.exc import SQLAlchemyError
 load_dotenv()
 
 import limites  # noqa: E402  (lê variáveis do .env)
+import projetos  # noqa: E402
 import reservas  # noqa: E402
 import storage  # noqa: E402
 
@@ -198,6 +199,8 @@ def limpar_conteudo(dados: Dict[str, Any]) -> Dict[str, Any]:
         limpo["documentos"] = [
             {k: v for k, v in d.items() if k != "disponivel"} if isinstance(d, dict) else d for d in limpo["documentos"]
         ]
+    if isinstance(limpo.get("projetos"), list):
+        limpo["projetos"] = projetos.completar(limpo["projetos"])
     return limpo
 
 
@@ -302,6 +305,7 @@ def load_knowledge_chunks() -> List[dict]:
                 chunks.append({
                     "source": "Projetos de Pesquisa",
                     "text": f"Projeto ({proj.get('tag', '')}): {proj.get('title', '')}. {proj.get('summary', '')} Ferramentas: {', '.join(proj.get('tools', []))}."
+                            f" {proj.get('problema') or ''} {proj.get('metodo') or ''} {' '.join(proj.get('resultados') or [])}"
                 })
             peex = data.get("peex") or {}
             if peex.get("visivel"):
@@ -780,8 +784,11 @@ def metadados() -> str:
     return "\n  ".join(partes)
 
 
-def pagina(arquivo: Path) -> HTMLResponse:
-    """Serve o HTML com os metadados e a versão (hash) dos arquivos de CSS, script e imagem."""
+def pagina(arquivo: Path, campos: Optional[Dict[str, str]] = None, status: int = 200) -> HTMLResponse:
+    """Serve o HTML com os metadados e a versão (hash) dos arquivos de CSS, script e imagem.
+
+    `campos` preenche as marcas {{nome}} da página, sempre com o texto escapado.
+    """
 
     def versionar(m: re.Match) -> str:
         alvo = STATIC_DIR / m.group(1)
@@ -791,8 +798,12 @@ def pagina(arquivo: Path) -> HTMLResponse:
 
     texto = arquivo.read_text(encoding="utf-8").replace(SITE_PADRAO, SITE_URL)
     texto = texto.replace("<!-- dados-do-servidor -->", metadados())
+    # Antes do versionamento, porque a imagem da cena é um dos campos; uma passada só, para que
+    # um texto do painel nunca seja lido como outra marca.
+    if campos:
+        texto = re.sub(r"\{\{(\w+)\}\}", lambda m: html.escape(campos[m.group(1)]), texto)
     texto = re.sub(r"/static/((?:css|js|assets)/[\w./-]+)", versionar, texto)
-    return HTMLResponse(texto, headers={"Cache-Control": "no-cache"})
+    return HTMLResponse(texto, status_code=status, headers={"Cache-Control": "no-cache"})
 
 
 if STATIC_DIR.exists():
@@ -811,6 +822,7 @@ async def sitemap():
     enderecos = [f"{SITE_URL}/"]
     if peex_publicado():
         enderecos.append(f"{SITE_URL}/peex")
+    enderecos += [f"{SITE_URL}/projetos/{p['slug']}" for p in listar_projetos()]
     enderecos += [f"{SITE_URL}/static/docs/{quote(f.name)}" for f in sorted(DOCS_DIR.glob("*.pdf"))]
     urls = "".join(f"<url><loc>{html.escape(u)}</loc></url>" for u in enderecos)
     return Response(
@@ -840,6 +852,36 @@ async def serve_peex():
     if not peex_publicado():
         return RedirectResponse("/", status_code=302)
     return pagina(STATIC_DIR / "peex.html")
+
+
+def listar_projetos() -> List[dict]:
+    try:
+        lista = json.loads(DATA_FILE.read_text(encoding="utf-8-sig")).get("projetos") or []
+        return [p for p in projetos.completar(lista) if isinstance(p, dict) and p.get("title")]
+    except (OSError, ValueError, AttributeError, TypeError):
+        return []
+
+
+@app.api_route("/projetos", methods=["GET", "HEAD"], include_in_schema=False)
+async def serve_projetos():
+    return RedirectResponse("/#projetos", status_code=302)
+
+
+@app.api_route("/projetos/{slug}", methods=["GET", "HEAD"], include_in_schema=False)
+async def serve_projeto(slug: str):
+    projeto = next((p for p in listar_projetos() if p["slug"] == slug), None)
+    if not projeto:
+        return pagina(STATIC_DIR / "projeto.html", {
+            "titulo": "Projeto não encontrado", "cena": "rio", "endereco": f"{SITE_URL}/#projetos", "robots": "noindex",
+            "resumo": "Este endereço não corresponde a nenhum projeto publicado. Veja abaixo os projetos do laboratório.",
+            "descricao": "Projetos do LabMC, na UFOPA.",
+        }, status=404)
+    resumo = " ".join(str(projeto.get("summary") or "").split())
+    return pagina(STATIC_DIR / "projeto.html", {
+        "titulo": str(projeto["title"]), "resumo": resumo, "cena": projeto["cena"], "robots": "index, follow",
+        "endereco": f"{SITE_URL}/projetos/{slug}",
+        "descricao": resumo if len(resumo) <= 160 else resumo[:157].rpartition(" ")[0] + "...",
+    })
 
 
 @app.get("/admin")
