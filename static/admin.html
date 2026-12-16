@@ -341,9 +341,11 @@
               <textarea id="projLinks" rows="2" maxlength="6000" placeholder="Ex: Código no GitHub | https://github.com/..." class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs"></textarea>
             </div>
             <div>
-              <label for="projFotos" class="block text-xs font-medium mb-1">Fotos (uma por linha: Endereço | Legenda)</label>
-              <textarea id="projFotos" rows="2" maxlength="6000" placeholder="Ex: https://.../malha.webp | Malha usada na simulação" class="w-full px-3 py-2 bg-lab-paper border border-lab-borderStrong rounded-[2px] text-xs"></textarea>
-              <p class="text-[11px] text-zinc-600 mt-1">O endereço começa com /static/assets/ ou https://. Use só fotos autorizadas.</p>
+              <p id="projFotosRotulo" class="text-xs font-medium mb-1">Fotos</p>
+              <ul id="projFotosLista" aria-labelledby="projFotosRotulo" class="divide-y divide-lab-border border border-lab-border rounded-[2px] empty:hidden mb-2"></ul>
+              <label for="projFotosArquivo" class="block text-[11px] text-zinc-600 mb-1">Adicionar fotos (JPG, PNG ou WebP)</label>
+              <input id="projFotosArquivo" type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="escolherFotos('proj', this)" class="w-full text-xs" />
+              <p class="text-[11px] text-zinc-600 mt-1">Só publique fotos com autorização de quem aparece nelas. Fotos grandes são reduzidas, e a localização gravada pelo celular é retirada.</p>
             </div>
             <div>
               <p id="projPubsRotulo" class="text-xs font-medium mb-1">Produções relacionadas</p>
@@ -453,6 +455,17 @@
           <h4 class="text-xs font-mono font-semibold text-zinc-600 mb-2">TABELA DE INFRAESTRUTURA ATUAL:</h4>
           <div id="infraAdminList" class="divide-y divide-lab-border border border-lab-border rounded-[2px] text-xs"></div>
         </div>
+
+        <form onsubmit="salvarFotosLab(event)" class="pt-4 border-t border-lab-border space-y-3">
+          <div>
+              <p id="labFotosRotulo" class="text-xs font-medium mb-1">Fotos do laboratório (aparecem em "Conheça o LabMC")</p>
+              <ul id="labFotosLista" aria-labelledby="labFotosRotulo" class="divide-y divide-lab-border border border-lab-border rounded-[2px] empty:hidden mb-2"></ul>
+              <label for="labFotosArquivo" class="block text-[11px] text-zinc-600 mb-1">Adicionar fotos (JPG, PNG ou WebP)</label>
+              <input id="labFotosArquivo" type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="escolherFotos('lab', this)" class="w-full text-xs" />
+              <p class="text-[11px] text-zinc-600 mt-1">Só publique fotos com autorização de quem aparece nelas. Fotos grandes são reduzidas, e a localização gravada pelo celular é retirada.</p>
+          </div>
+          <button type="submit" id="labFotosSalvar" class="px-4 py-2 bg-lab-green hover:bg-lab-greenDark text-white text-xs font-medium rounded-[2px]">Salvar Fotos</button>
+        </form>
       </div>
 
       <!-- Agenda Semanal -->
@@ -892,6 +905,9 @@
         </div>
       `).join('');
 
+      // Fotos do laboratório (sem apagar o que ainda não foi salvo)
+      if (!fotosLabAlteradas) definirFotos('lab', portalData.fotos_laboratorio);
+
       // Projeto PEEx
       const peex = portalData.peex || {};
       document.getElementById('peexVisivel').checked = Boolean(peex.visivel);
@@ -1040,9 +1056,162 @@
     }
 
     /* Handlers Aba 3 */
+    /* Fotos: escolhidas e reduzidas no navegador; só são enviadas ao salvar */
+    const LADO_MAXIMO = 1600;
+    const fotosDe = { proj: [], lab: [] };
+    let fotosLabAlteradas = false;
+
+    // Redesenhar a imagem também descarta os dados ocultos do arquivo, como a localização do celular.
+    async function reduzirFoto(file) {
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      try {
+        await img.decode();
+        const escala = Math.min(1, LADO_MAXIMO / Math.max(img.naturalWidth, img.naturalHeight));
+        const tela = document.createElement('canvas');
+        tela.width = Math.max(1, Math.round(img.naturalWidth * escala));
+        tela.height = Math.max(1, Math.round(img.naturalHeight * escala));
+        const ctx = tela.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, tela.width, tela.height);
+        ctx.drawImage(img, 0, 0, tela.width, tela.height);
+        const gerar = tipo => new Promise(ok => tela.toBlob(ok, tipo, 0.82));
+        let blob = await gerar('image/webp');
+        // Safari não grava WebP e devolve PNG.
+        if (!blob || blob.type !== 'image/webp') blob = await gerar('image/jpeg');
+        if (!blob) throw new Error('sem imagem');
+        return blob;
+      } catch (e) {
+        throw new Error(`Não foi possível abrir "${file.name}". Use uma foto em JPG, PNG ou WebP.`);
+      } finally {
+        URL.revokeObjectURL(img.src);
+      }
+    }
+
+    function definirFotos(grupo, lista) {
+      fotosDe[grupo].forEach(f => f.previa && URL.revokeObjectURL(f.previa));
+      fotosDe[grupo] = (lista || []).map(f => ({ arquivo: f.arquivo, legenda: f.legenda || '' }));
+      desenharFotos(grupo);
+    }
+
+    function desenharFotos(grupo) {
+      document.getElementById(`${grupo}FotosLista`).innerHTML = fotosDe[grupo].map((f, i) => `
+        <li class="flex items-center gap-3 p-2 bg-lab-paper">
+          <img src="${escapeHtml(f.previa || f.arquivo)}" alt="" class="w-16 h-12 object-cover shrink-0 bg-white" />
+          <div class="flex-1 min-w-0">
+            <label for="${grupo}Legenda${i}" class="block text-[11px] text-zinc-600">Legenda da foto ${i + 1}${f.blob ? ' (será enviada ao salvar)' : ''}</label>
+            <input id="${grupo}Legenda${i}" type="text" maxlength="200" value="${escapeHtml(f.legenda)}" oninput="mudarLegenda('${grupo}', ${i}, this.value)" class="w-full px-2 py-1.5 bg-white border border-lab-borderStrong rounded-[2px] text-xs" />
+          </div>
+          <div class="flex flex-col items-end gap-1 shrink-0 text-xs">
+            ${i ? `<button type="button" onclick="subirFoto('${grupo}', ${i})" class="hover:underline" aria-label="Subir a foto ${i + 1}">Subir</button>` : ''}
+            <button type="button" onclick="tirarFoto('${grupo}', ${i})" class="text-red-700 hover:underline" aria-label="Remover a foto ${i + 1}">Remover</button>
+          </div>
+        </li>`).join('');
+    }
+
+    function marcarAlteracao(grupo) {
+      if (grupo === 'lab') fotosLabAlteradas = true;
+    }
+
+    function mudarLegenda(grupo, i, valor) {
+      fotosDe[grupo][i].legenda = valor;
+      marcarAlteracao(grupo);
+    }
+
+    function subirFoto(grupo, i) {
+      const lista = fotosDe[grupo];
+      [lista[i - 1], lista[i]] = [lista[i], lista[i - 1]];
+      marcarAlteracao(grupo);
+      desenharFotos(grupo);
+    }
+
+    function tirarFoto(grupo, i) {
+      const [f] = fotosDe[grupo].splice(i, 1);
+      if (f.previa) URL.revokeObjectURL(f.previa);
+      marcarAlteracao(grupo);
+      desenharFotos(grupo);
+    }
+
+    async function escolherFotos(grupo, campo) {
+      const arquivos = [...campo.files];
+      campo.value = '';
+      const erros = [];
+      marcarAlteracao(grupo);
+      const destino = fotosDe[grupo];
+      for (const file of arquivos) {
+        try {
+          const blob = await reduzirFoto(file);
+          // O formulário pode ter sido trocado enquanto a foto era reduzida.
+          if (fotosDe[grupo] !== destino) return;
+          destino.push({ arquivo: '', legenda: '', blob, previa: URL.createObjectURL(blob) });
+        } catch (err) { erros.push(err.message); }
+      }
+      desenharFotos(grupo);
+      if (erros.length) alert(erros.join('\n'));
+    }
+
+    function conferirLegendas(grupo) {
+      const i = fotosDe[grupo].findIndex(f => !f.legenda.trim());
+      if (i < 0) return;
+      document.getElementById(`${grupo}Legenda${i}`).focus();
+      throw new Error(`Escreva a legenda da foto ${i + 1}. Ela também descreve a imagem para quem usa leitor de tela.`);
+    }
+
+    // Uma por vez: cada envio é um registro no GitHub.
+    async function enviarFotos(grupo) {
+      for (const f of fotosDe[grupo]) {
+        if (!f.blob) continue;
+        const dados = new FormData();
+        dados.append('file', f.blob, 'foto');
+        const res = await fetch('/api/admin/fotos', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: dados });
+        if (!res.ok) throw new Error(await mensagemDeErro(res, 'Não foi possível enviar a foto. Tente novamente.'));
+        f.arquivo = (await res.json()).arquivo;
+        delete f.blob;
+      }
+      return fotosDe[grupo].map(f => ({ arquivo: f.arquivo, legenda: f.legenda.trim() }));
+    }
+
+    // Tira do site os arquivos que deixaram de ser usados. O servidor recusa os que ainda aparecem em outro lugar.
+    async function apagarFotos(antes, depois = []) {
+      const mantidas = depois.map(f => f.arquivo);
+      const nomes = (antes || []).map(f => f.arquivo).filter(a => /assets\/fotos\/[^/]+$/.test(a) && !mantidas.includes(a)).map(a => a.split('/').pop());
+      let falhou = false;
+      for (const nome of nomes) {
+        const res = await fetch(`/api/admin/fotos/${encodeURIComponent(nome)}`, { method: 'DELETE', headers: { 'X-Admin-Token': adminToken } });
+        if (!res.ok && res.status !== 409) falhou = true;
+      }
+      if (falhou) alert('A foto saiu da página, mas o arquivo não pôde ser apagado do GitHub. Avise quem cuida do repositório.');
+    }
+
+    async function comBotaoOcupado(botao, tarefa) {
+      const texto = botao.textContent;
+      botao.disabled = true;
+      botao.textContent = 'Salvando...';
+      try { return await tarefa(); }
+      catch (err) { alert(err instanceof TypeError ? 'Sem conexão com o servidor. Tente novamente.' : err.message); return false; }
+      finally {
+        botao.disabled = false;
+        if (botao.textContent === 'Salvando...') botao.textContent = texto;
+      }
+    }
+
+    async function salvarFotosLab(e) {
+      e.preventDefault();
+      await comBotaoOcupado(document.getElementById('labFotosSalvar'), async () => {
+        conferirLegendas('lab');
+        const novas = await enviarFotos('lab');
+        const anteriores = portalData.fotos_laboratorio || [];
+        portalData.fotos_laboratorio = novas;
+        fotosLabAlteradas = false;
+        if (await savePortalData('chore(admin): atualiza fotos do laboratorio')) return apagarFotos(anteriores, novas);
+        portalData.fotos_laboratorio = anteriores;
+        fotosLabAlteradas = true;
+      });
+    }
+
     let projetoEmEdicao = null; // endereço (slug) do projeto aberto no formulário
     const TEXTOS_PROJETO = { projTitle: 'title', projCategory: 'category', projTag: 'tag', projSummary: 'summary', projCena: 'cena', projProblema: 'problema', projMetodo: 'metodo' };
-    const PARES_PROJETO = { projEquipe: ['equipe', 'nome', 'papel'], projLinks: ['links', 'texto', 'url'], projFotos: ['fotos', 'arquivo', 'legenda'] };
+    const PARES_PROJETO = { projEquipe: ['equipe', 'nome', 'papel'], projLinks: ['links', 'texto', 'url'] };
     const campoProj = id => document.getElementById(id);
     const linhasDe = id => campoProj(id).value.split('\n').map(s => s.trim()).filter(Boolean);
 
@@ -1064,6 +1233,7 @@
     function limparProjeto() {
       campoProj('projForm').reset();
       marcarProducoes([]);
+      definirFotos('proj', []);
       modoDoProjeto(null);
     }
 
@@ -1077,6 +1247,7 @@
         campoProj(id).value = (p[chave] || []).map(x => [x[a], x[b]].filter(Boolean).join(' | ')).join('\n');
       }
       marcarProducoes(p.producoes || []);
+      definirFotos('proj', p.fotos);
       modoDoProjeto(slug);
       campoProj('projFormTitulo').scrollIntoView({ block: 'center' });
       campoProj('projTitle').focus({ preventScroll: true });
@@ -1097,31 +1268,41 @@
       novo.producoes = producoesMarcadas();
       const linkRuim = novo.links.find(l => !l.texto || !/^https?:\/\/\S+$/i.test(l.url));
       if (linkRuim) throw new Error(`Confira o link "${linkRuim.texto || linkRuim.url}". Use o formato: Texto | https://endereço`);
-      const fotoRuim = novo.fotos.find(f => !/^(https:\/\/|\/static\/assets\/)\S+$/i.test(f.arquivo));
-      if (fotoRuim) throw new Error(`Confira a foto "${fotoRuim.arquivo}". O endereço deve começar com /static/assets/ ou https://.`);
       if (novo.equipe.some(m => !m.nome)) throw new Error('Na equipe, informe o nome antes da barra: Nome | Função.');
       return novo;
     }
 
     async function saveProject(e) {
       e.preventDefault();
-      let novo;
-      try { novo = lerProjeto(); } catch (err) { return alert(err.message); }
-      const anteriores = portalData.projetos || [];
-      const editando = projetoEmEdicao;
-      portalData.projetos = editando
-        ? anteriores.map(p => p.slug === editando ? { ...p, ...novo } : p)
-        : [novo, ...anteriores];
-      if (await savePortalData(editando ? 'chore(admin): atualiza projeto de pesquisa' : 'feat(admin): adiciona projeto de pesquisa')) limparProjeto();
-      else portalData.projetos = anteriores;
+      await comBotaoOcupado(campoProj('projEnviar'), async () => {
+        const editando = projetoEmEdicao;
+        const novo = lerProjeto();
+        conferirLegendas('proj');
+        novo.fotos = await enviarFotos('proj');
+        const anteriores = portalData.projetos || [];
+        const fotosAntes = editando ? anteriores.find(p => p.slug === editando)?.fotos : [];
+        portalData.projetos = editando
+          ? anteriores.map(p => p.slug === editando ? { ...p, ...novo } : p)
+          : [novo, ...anteriores];
+        if (!await savePortalData(editando ? 'chore(admin): atualiza projeto de pesquisa' : 'feat(admin): adiciona projeto de pesquisa')) {
+          portalData.projetos = anteriores;
+          return;
+        }
+        limparProjeto();
+        await apagarFotos(fotosAntes, novo.fotos);
+      });
     }
 
     async function excluirProjeto(slug) {
       if (!confirm('Excluir este projeto? A página dele também sai do ar.')) return;
       const anteriores = portalData.projetos;
       portalData.projetos = anteriores.filter(p => p.slug !== slug);
-      if (!await savePortalData('chore(admin): remove projeto')) portalData.projetos = anteriores;
-      else if (projetoEmEdicao === slug) limparProjeto();
+      if (!await savePortalData('chore(admin): remove projeto')) {
+        portalData.projetos = anteriores;
+        return;
+      }
+      if (projetoEmEdicao === slug) limparProjeto();
+      await apagarFotos(anteriores.find(p => p.slug === slug)?.fotos);
     }
 
     async function addPublication(e) {

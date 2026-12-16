@@ -4,6 +4,7 @@ import hmac
 import html
 import json
 import logging
+import mimetypes
 import os
 import re
 import secrets
@@ -29,6 +30,8 @@ import reservas  # noqa: E402
 import storage  # noqa: E402
 
 logger = logging.getLogger("labmc")
+# Alguns sistemas não conhecem o tipo WebP e o serviriam como texto.
+mimetypes.add_type("image/webp", ".webp")
 
 app = FastAPI(
     title="Portal Institucional LabMC - UFOPA",
@@ -58,6 +61,8 @@ async def banco_indisponivel(request: Request, exc: SQLAlchemyError):
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 DOCS_DIR = STATIC_DIR / "docs"
+FOTOS_DIR = STATIC_DIR / "assets" / "fotos"
+FOTO_MAX_BYTES = 3 * 1024 * 1024
 DATA_FILE = BASE_DIR / "data" / "portal_content.json"
 
 DOCS_DIR.mkdir(parents=True, exist_ok=True)
@@ -652,6 +657,63 @@ async def admin_delete_doc(filename: str):
             pass
 
     return {"status": "deleted", "filename": safe_name, "github_synced": synced_del}
+
+
+def tipo_da_foto(conteudo: bytes) -> Optional[str]:
+    """Extensão conforme o conteúdo do arquivo, e não o nome enviado."""
+    if conteudo[:4] == b"RIFF" and conteudo[8:12] == b"WEBP":
+        return "webp"
+    if conteudo[:3] == b"\xff\xd8\xff":
+        return "jpg"
+    return None
+
+
+@app.post("/api/admin/fotos", dependencies=[Depends(verify_admin)])
+async def admin_upload_foto(file: UploadFile = File(...)):
+    """Guarda uma foto já reduzida pelo painel e devolve o endereço dela."""
+    conteudo = await file.read(FOTO_MAX_BYTES + 1)
+    if len(conteudo) > FOTO_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Foto grande demais. O limite é 3 MB.")
+    extensao = tipo_da_foto(conteudo)
+    if not extensao:
+        raise HTTPException(status_code=400, detail="Formato não suportado. Envie uma foto em JPG ou WebP.")
+
+    # O nome vem do conteúdo: a mesma foto nunca é gravada duas vezes nem substitui outra.
+    nome = f"{hashlib.sha256(conteudo).hexdigest()[:20]}.{extensao}"
+    try:
+        # A publicação fica por conta do salvamento do conteúdo, logo em seguida.
+        sincronizada = await github_upsert_file(
+            repo_path=f"static/assets/fotos/{nome}",
+            content_bytes=conteudo,
+            commit_message=f"chore(admin): adiciona foto {nome} [skip render]",
+        )
+    except httpx.HTTPError:
+        sincronizada = False
+    if GITHUB_TOKEN and not sincronizada:
+        # Só no disco, a foto sumiria no próximo reinício do servidor.
+        raise HTTPException(status_code=502, detail="Não foi possível guardar a foto no GitHub. Tente novamente.")
+
+    FOTOS_DIR.mkdir(parents=True, exist_ok=True)
+    (FOTOS_DIR / nome).write_bytes(conteudo)
+    return {"status": "ok", "arquivo": f"/static/assets/fotos/{nome}", "github_synced": sincronizada}
+
+
+@app.delete("/api/admin/fotos/{nome}", dependencies=[Depends(verify_admin)])
+async def admin_delete_foto(nome: str):
+    if not re.fullmatch(r"[0-9a-f]{20}\.(?:webp|jpg)", nome):
+        raise HTTPException(status_code=404, detail="Foto não encontrada.")
+    if DATA_FILE.exists() and nome in DATA_FILE.read_text(encoding="utf-8-sig"):
+        raise HTTPException(status_code=409, detail="Esta foto ainda aparece no site.")
+    (FOTOS_DIR / nome).unlink(missing_ok=True)
+    try:
+        sincronizada = await github_delete_file(
+            repo_path=f"static/assets/fotos/{nome}", commit_message=f"chore(admin): remove foto {nome}"
+        )
+    except httpx.HTTPError:
+        sincronizada = False
+    if GITHUB_TOKEN and not sincronizada:
+        raise HTTPException(status_code=502, detail="Não foi possível apagar a foto no GitHub.")
+    return {"status": "ok"}
 
 
 @app.post("/api/chat", response_model=ChatResponse)
