@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="motion-safe:scroll-smooth scroll-pt-20">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de escoamento | LabMC UFOPA</title>
+  <meta name="description" content="Desenhe um obstáculo na corrente e veja o fluido se desviar dele, em uma simulação calculada no seu navegador." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://labmc-ufopa-portal.onrender.com/simulador" />
+  <meta name="theme-color" content="#38761d" />
+  <link rel="icon" type="image/png" href="/static/assets/favicon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="LabMC UFOPA" />
+  <meta property="og:url" content="https://labmc-ufopa-portal.onrender.com/simulador" />
+  <meta property="og:title" content="Simulador de escoamento | LabMC UFOPA" />
+  <meta property="og:description" content="Desenhe um obstáculo na corrente e veja o fluido se desviar dele, em uma simulação calculada no seu navegador." />
+  <meta property="og:image" content="https://labmc-ufopa-portal.onrender.com/static/assets/compartilhamento.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/css/site.css" />
+</head>
+<body class="site antialiased selection:bg-lab-green selection:text-white min-h-screen flex flex-col">
+
+  <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:text-sm focus:font-medium">Pular para o conteúdo</a>
+
+  <!-- Barra Institucional Superior -->
+  <div role="region" aria-label="Barra institucional" class="escuro bg-lab-tinta text-white text-[13px]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between">
+      <div class="flex items-center gap-3 truncate">
+        <span class="text-[#dcebea]"><span class="sm:hidden">UFOPA, Santarém</span><span class="hidden sm:inline">Universidade Federal do Oeste do Pará (UFOPA)</span></span>
+        <span class="hidden sm:inline text-white/40">|</span>
+        <span class="hidden sm:inline text-[#b9d3cf]">IEG / PC&amp;T</span>
+      </div>
+      <div class="flex items-center gap-4 shrink-0">
+        <span id="topBarLocation" class="text-[#b9d3cf] hidden md:inline">Unidade Tapajós, Bloco 26</span>
+        <a href="https://www.instagram.com/labmc.ufopa" target="_blank" rel="noopener noreferrer" class="text-white hover:text-zinc-300 underline underline-offset-2">
+          @labmc.ufopa
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navegação Principal -->
+  <header id="navbar" class="sticky top-0 z-40 bg-white border-b border-lab-border transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-3 group py-1" title="LabMC - Laboratório de Modelagem Computacional">
+        <picture>
+          <source srcset="/static/assets/logo.webp" media="(prefers-reduced-motion: reduce)" />
+          <img
+            src="/static/assets/logo-animada.webp"
+            alt="LabMC - Modelagem Computacional"
+            width="170"
+            height="96"
+            class="h-11 sm:h-12 w-auto object-contain logo"
+          />
+        </picture>
+      </a>
+
+      <nav aria-label="Principal" class="hidden xl:flex items-center gap-6 text-[15px] font-medium text-zinc-700">
+        <a href="/" class="nav-link hover:text-lab-tinta transition-colors">Início</a>
+        <a href="/#sobre" class="nav-link hover:text-lab-tinta transition-colors">O Laboratório</a>
+        <a href="/#infraestrutura" class="nav-link hover:text-lab-tinta transition-colors">Infraestrutura &amp; Agendamentos</a>
+        <a href="/#equipe" class="nav-link hover:text-lab-tinta transition-colors">Equipe</a>
+        <a href="/#projetos" class="nav-link ativo hover:text-lab-tinta transition-colors">Projetos</a>
+        <a href="/peex" data-peex hidden class="nav-link hover:text-lab-tinta transition-colors">PEEx</a>
+        <a href="/#producoes" class="nav-link hover:text-lab-tinta transition-colors">Produções</a>
+        <a href="/#eventos" class="nav-link hover:text-lab-tinta transition-colors">Eventos &amp; Agenda</a>
+      </nav>
+
+      <div class="hidden sm:flex items-center gap-3 ml-auto mr-3 xl:mx-0">
+        <a href="/#agendar" class="px-4 py-2 text-[13px] font-medium text-white bg-lab-green hover:bg-lab-greenDark rounded-lg transition-colors">
+          Agendar Máquina / Espaço
+        </a>
+      </div>
+
+      <button id="mobileMenuBtn" class="xl:hidden p-2 text-lab-tinta border border-lab-border rounded-lg" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg>
+      </button>
+    </div>
+
+    <nav id="mobileMenu" aria-label="Menu" class="hidden xl:hidden bg-white border-b border-lab-border px-4 py-4 space-y-2 text-sm">
+      <a href="/" class="block py-1.5 font-medium text-lab-tinta">Início</a>
+      <a href="/#sobre" class="block py-1.5 text-zinc-700">O Laboratório (Bloco 26)</a>
+      <a href="/#infraestrutura" class="block py-1.5 text-zinc-700">Infraestrutura, Agendamentos &amp; Documentos</a>
+      <a href="/#equipe" class="block py-1.5 text-zinc-700">Equipe</a>
+      <a href="/#projetos" class="block py-1.5 text-zinc-700">Projetos</a>
+      <a href="/peex" data-peex hidden class="block py-1.5 text-zinc-700">Projeto PEEx</a>
+      <a href="/#producoes" class="block py-1.5 text-zinc-700">Produções</a>
+      <a href="/#eventos" class="block py-1.5 text-zinc-700">Eventos &amp; Agenda</a>
+      <a href="/#contato" class="block py-2 mt-2 text-center font-medium text-white bg-lab-green rounded-lg">Contato &amp; Acesso</a>
+    </nav>
+  </header>
+
+  <main id="conteudo" tabindex="-1" class="focus:outline-none flex-1 bg-white">
+    <section class="inicio">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 lg:pt-10 pb-8">
+        <nav aria-label="Você está em" class="text-[15px] text-zinc-700">
+          <a href="/" class="text-lab-green underline underline-offset-4 hover:text-lab-greenDark">Início</a>
+          <span aria-hidden="true" class="mx-1.5">/</span>
+          <a href="/projetos/simulacao-de-escoamentos" class="text-lab-green underline underline-offset-4 hover:text-lab-greenDark">Simulação de escoamentos</a>
+        </nav>
+        <div class="grid lg:grid-cols-12 gap-x-10 gap-y-4 items-end mt-5">
+          <h1 class="lg:col-span-7" style="font-size:clamp(1.9rem,1.2rem + 2.4vw,3.2rem);line-height:1.04">Simulador de escoamento</h1>
+          <p class="lg:col-span-5 text-[17px] text-zinc-800 leading-relaxed">Desenhe um obstáculo na corrente e veja o fluido se desviar dele. Para mudar um obstáculo de lugar, arraste-o.</p>
+        </div>
+      </div>
+
+      <div id="palcoFluido" class="palco-fluido">
+        <canvas id="telaFluido" tabindex="0" role="application" aria-label="Corrente de fluido da esquerda para a direita. Use as setas para mover o último obstáculo e Delete para apagá-lo" aria-describedby="legendaFluido"></canvas>
+      </div>
+
+      <div class="escuro bg-lab-tinta text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid lg:grid-cols-12 gap-x-10 gap-y-6">
+          <div class="lg:col-span-8 space-y-5">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <div role="group" aria-label="Obstáculos prontos" class="seletor">
+                <button type="button" data-forma="cilindro">Cilindro</button>
+                <button type="button" data-forma="asa">Asa</button>
+                <button type="button" data-forma="placa">Placa</button>
+                <button type="button" data-forma="pilares">Pilares de ponte</button>
+              </div>
+              <button type="button" id="desfazer" class="min-h-[44px] text-[15px] font-semibold text-lab-ocre underline underline-offset-4">Desfazer</button>
+              <button type="button" id="limpar" class="min-h-[44px] text-[15px] font-semibold text-lab-ocre underline underline-offset-4">Limpar</button>
+              <button type="button" id="pausar" class="min-h-[44px] text-[15px] font-semibold text-lab-ocre underline underline-offset-4">Pausar</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+              <div role="group" aria-label="O que as cores mostram" class="seletor">
+                <button type="button" data-vista="velocidade" aria-pressed="true">Velocidade</button>
+                <button type="button" data-vista="giro" aria-pressed="false">Redemoinhos</button>
+              </div>
+              <div class="flex-1 min-w-[15rem] max-w-sm">
+                <label for="fluido" class="block text-[15px] font-semibold">Viscosidade do fluido</label>
+                <input id="fluido" type="range" min="0" max="100" value="72" class="w-full mt-2 accent-lab-ocre" aria-describedby="fluidoPontas" />
+                <span id="fluidoPontas" class="flex justify-between text-sm text-[#b9d3cf]"><span>Mais grosso</span> <span>Mais fino</span></span>
+              </div>
+            </div>
+            <p id="legendaFluido" class="text-[15px] leading-relaxed text-[#dcebea]"></p>
+          </div>
+          <dl class="lg:col-span-4 grid grid-cols-2 gap-6 content-start">
+            <div><dt class="text-[15px] text-[#b9d3cf]">Número de Reynolds</dt><dd id="valorReynolds" class="numero text-4xl mt-2">0</dd></div>
+            <div><dt class="text-[15px] text-[#b9d3cf]">Coeficiente de arrasto</dt><dd id="valorArrasto" class="numero text-4xl mt-2">–</dd></div>
+          </dl>
+        </div>
+      </div>
+      <p id="avisoFluido" role="status" class="sr-only"></p>
+    </section>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-24 space-y-16 lg:space-y-20">
+      <section class="grid lg:grid-cols-12 gap-x-10 gap-y-6">
+        <h2 class="titulo lg:col-span-4" style="font-size:clamp(1.75rem,1.3rem + 1.5vw,2.5rem)">Para experimentar</h2>
+        <ul class="lg:col-span-8 border-y border-lab-borderStrong divide-y divide-lab-borderStrong text-[17px] text-zinc-700 leading-relaxed">
+          <li class="py-5"><strong class="block text-lg text-lab-tinta">Faça os redemoinhos sumirem</strong> Com o cilindro na corrente, leve a viscosidade até "Mais grosso". A esteira para de balançar. Ao voltar para "Mais fino", os redemoinhos se soltam ora de um lado, ora do outro.</li>
+          <li class="py-5"><strong class="block text-lg text-lab-tinta">Compare a placa com a asa</strong> A placa abre uma esteira larga atrás de si. A asa tem formato para o fluido acompanhar a superfície, e a esteira fica estreita.</li>
+          <li class="py-5"><strong class="block text-lg text-lab-tinta">Aperte a passagem</strong> Desenhe duas paredes com um vão entre elas. O fluido acelera no vão, porque a mesma quantidade precisa passar por um espaço menor.</li>
+        </ul>
+      </section>
+
+      <section class="grid lg:grid-cols-12 gap-x-10 gap-y-6">
+        <h2 class="titulo lg:col-span-4" style="font-size:clamp(1.75rem,1.3rem + 1.5vw,2.5rem)">O que os números dizem</h2>
+        <div class="lg:col-span-8 space-y-4 text-[17px] text-zinc-700 leading-relaxed max-w-[42rem]">
+          <p>O <strong class="text-lab-tinta">número de Reynolds</strong> compara o impulso do fluido com a sua viscosidade. Baixo, a corrente contorna o obstáculo com calma. Para um cilindro em corrente livre, a esteira começa a oscilar perto de 47.</p>
+          <p>O <strong class="text-lab-tinta">coeficiente de arrasto</strong> mede a força com que a corrente empurra o obstáculo, descontados o tamanho e a velocidade. Quanto menor, mais fácil é para o fluido passar.</p>
+        </div>
+      </section>
+
+      <section class="grid lg:grid-cols-12 gap-x-10 gap-y-6">
+        <h2 class="titulo lg:col-span-4" style="font-size:clamp(1.75rem,1.3rem + 1.5vw,2.5rem)">Como o cálculo é feito</h2>
+        <div class="lg:col-span-8 space-y-4 text-[17px] text-zinc-700 leading-relaxed max-w-[42rem]">
+          <p>Nada aqui é vídeo. O seu navegador divide a corrente em milhares de células e calcula, centenas de vezes por segundo, como o fluido passa de uma para a outra. O método se chama Lattice Boltzmann.</p>
+          <p>É uma simulação didática, em duas dimensões e com malha pequena. Ela reproduz o comportamento do escoamento, mas os valores são aproximados e não servem para projeto de engenharia.</p>
+          <p><a href="/projetos/simulacao-de-escoamentos" class="font-semibold text-lab-green underline underline-offset-4 hover:text-lab-greenDark">Conhecer o projeto de simulação do laboratório</a></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="escuro bg-lab-tinta text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div class="bg-white px-3 py-1.5 rounded-lg">
+          <img src="/static/assets/logo.webp" alt="LabMC UFOPA" class="h-10 w-auto object-contain" />
+        </div>
+        <div>
+          <div class="font-bold text-sm tracking-tight text-white">Laboratório de Modelagem Computacional</div>
+          <p class="text-sm text-[#b9d3cf] mt-1">
+            Programa de Ciência e Tecnologia (PC&amp;T) • Instituto de Engenharia e Geociências (IEG) • UFOPA
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-col sm:items-end gap-1.5 text-sm text-[#b9d3cf]">
+        <span>Bloco 26, Unidade Tapajós • Santarém, PA</span>
+      </div>
+    </div>
+  </footer>
+
+  <noscript><p class="p-4">O simulador precisa de JavaScript ligado no navegador.</p></noscript>
+  <script src="/static/js/site.js" data-cenas="/static/js/cenas3d.js"></script>
+  <script>
+    const menuBtn = document.getElementById('mobileMenuBtn');
+    const menu = document.getElementById('mobileMenu');
+    function abrirMenu(aberto) {
+      menu.classList.toggle('hidden', !aberto);
+      menuBtn.setAttribute('aria-expanded', String(aberto));
+    }
+    menuBtn.addEventListener('click', () => abrirMenu(menu.classList.contains('hidden')));
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || menu.classList.contains('hidden')) return;
+      abrirMenu(false);
+      menuBtn.focus();
+    });
+
+    // O PEEx só aparece no menu quando está publicado.
+    fetch('/api/content').then(r => r.json()).then(({ peex }) => {
+      document.querySelectorAll('[data-peex]').forEach(el => { el.hidden = !(peex?.visivel && peex.titulo); });
+    }).catch(() => {});
+  </script>
+  <script type="module">
+    import { Escoamento } from '/static/js/fluido.js';
+
+    const $ = id => document.getElementById(id);
+    const tela = $('telaFluido');
+    const ctx = tela.getContext('2d');
+    const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const PASSOS_POR_SEGUNDO = 360;
+    const PINCEL = 2.2; // raio do traço, em células
+    const MAX_OBSTACULOS = 40;
+    const LEGENDAS = {
+      velocidade: 'Cores: do verde-escuro, onde o fluido está quase parado, ao amarelo, onde ele é mais rápido. Os riscos claros acompanham a corrente.',
+      giro: 'Cores: amarelo e verde mostram redemoinhos girando em sentidos opostos. Onde está claro, o fluido não gira.'
+    };
+
+    let fluido, nx, ny, campo, imagem, ctxImagem, largura, altura, escala;
+    let obstaculos = [];
+    let formaAtual = 'cilindro';
+    let vista = 'velocidade';
+    let rodando = !parado;
+    let visivel = true;
+    let mudou = false;
+    let pronto = false;
+    let arrastoMedio = 0;
+
+    /* Obstáculos: pontos em células. Aberto é um traço com espessura; fechado é um polígono. */
+    const traco = (pontos, r) => ({ pontos, r, fechado: false });
+    const FORMAS = {
+      cilindro: () => [traco([[nx * 0.27, ny / 2]], ny * 0.1)],
+      placa: () => [traco([[nx * 0.27, ny * 0.39], [nx * 0.27, ny * 0.61]], 1.6)],
+      pilares: () => [0.2, 0.5, 0.8].map(y => traco([[nx * 0.27, ny * y]], ny * 0.055)),
+      asa: () => {
+        // Perfil NACA 0018 inclinado 8 graus.
+        const corda = Math.min(ny * 0.62, nx * 0.4);
+        const lado = s => Array.from({ length: 21 }, (_, i) => {
+          const x = (i / 20) ** 2;
+          const e = 0.9 * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x ** 2 + 0.2843 * x ** 3 - 0.1036 * x ** 4);
+          return [x, s * e];
+        });
+        const a = 8 * Math.PI / 180;
+        const pontos = [...lado(-1), ...lado(1).reverse()].map(([x, y]) => [
+          nx * 0.2 + corda * (x * Math.cos(a) - y * Math.sin(a)),
+          ny * 0.45 + corda * (x * Math.sin(a) + y * Math.cos(a))
+        ]);
+        return [{ pontos, r: 0.4, fechado: true }];
+      }
+    };
+
+    function distancia(x, y, [ax, ay], [bx, by]) {
+      const dx = bx - ax, dy = by - ay;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+    }
+
+    function contem(o, x, y, folga = 0) {
+      const r = o.r + folga;
+      const [x0, y0, x1, y1] = o.caixa;
+      if (x < x0 - r || x > x1 + r || y < y0 - r || y > y1 + r) return false;
+      const p = o.pontos;
+      let dentro = false;
+      for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+        if ((i || o.fechado || p.length === 1) && distancia(x, y, p[j], p[i]) <= r) return true;
+        if (o.fechado && (p[i][1] > y) !== (p[j][1] > y) &&
+          x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) dentro = !dentro;
+      }
+      return dentro;
+    }
+
+    function medir(o) {
+      const xs = o.pontos.map(p => p[0]), ys = o.pontos.map(p => p[1]);
+      o.caixa = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      return o;
+    }
+
+    function aplicarObstaculos() {
+      fluido.definirObstaculos((x, y) => obstaculos.some(o => contem(o, x, y)));
+      arrastoMedio = null;
+      mudou = false;
+      mostrarNumeros();
+    }
+
+    function usarForma(nome) {
+      formaAtual = nome;
+      obstaculos = FORMAS[nome]().map(medir);
+      mudou = true;
+      marcarForma();
+    }
+
+    function marcarForma() {
+      document.querySelectorAll('[data-forma]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.forma === formaAtual)));
+    }
+
+    function desenhoLivre() {
+      formaAtual = null;
+      marcarForma();
+      mudou = true;
+    }
+
+    function mover(o, dx, dy) {
+      // O centro não sai da tela, para o obstáculo nunca se perder.
+      const [x0, y0, x1, y1] = o.caixa;
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      dx = Math.max(4, Math.min(nx - 6, cx + dx)) - cx;
+      dy = Math.max(0, Math.min(ny, cy + dy)) - cy;
+      o.pontos = o.pontos.map(([x, y]) => [x + dx, y + dy]);
+      medir(o);
+      desenhoLivre();
+    }
+
+    const viscosidade = () => 0.1 * 0.08 ** ($('fluido').value / 100);
+
+    /* Malha e tela */
+    function dimensionar() {
+      const r = tela.getBoundingClientRect();
+      if (!r.width) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      tela.width = Math.round(r.width * dpr);
+      tela.height = Math.round(r.height * dpr);
+      const celulas = r.width < 640 ? 11000 : 16500;
+      const novoNy = Math.round(Math.sqrt(celulas * r.height / r.width));
+      const novoNx = Math.round(novoNy * r.width / r.height);
+      if (fluido && Math.abs(novoNx / nx - 1) < 0.08 && Math.abs(novoNy / ny - 1) < 0.08) {
+        largura = tela.width; altura = tela.height; escala = altura / ny;
+        return;
+      }
+      const [ax, ay] = [novoNx / (nx || novoNx), novoNy / (ny || novoNy)];
+      nx = novoNx; ny = novoNy;
+      largura = tela.width; altura = tela.height; escala = altura / ny;
+      fluido = new Escoamento(nx, ny, { velocidade: 0.1, viscosidade: viscosidade() });
+      campo = document.createElement('canvas');
+      campo.width = nx; campo.height = ny;
+      ctxImagem = campo.getContext('2d');
+      imagem = ctxImagem.createImageData(nx, ny);
+      if (formaAtual) usarForma(formaAtual);
+      else obstaculos.forEach(o => { o.pontos = o.pontos.map(([x, y]) => [x * ax, y * ay]); medir(o); });
+      aplicarObstaculos();
+      fluido.reiniciar();
+      semearParticulas();
+    }
+
+    /* Cores */
+    function rampa(cores) {
+      const t = new Uint8ClampedArray(256 * 3);
+      for (let i = 0; i < 256; i++) {
+        const p = (i / 255) * (cores.length - 1), k = Math.min(Math.floor(p), cores.length - 2);
+        for (let c = 0; c < 3; c++) t[i * 3 + c] = cores[k][c] + (cores[k + 1][c] - cores[k][c]) * (p - k);
+      }
+      return t;
+    }
+    const RAMPAS = {
+      velocidade: rampa([[11, 42, 44], [13, 78, 86], [15, 111, 120], [120, 160, 128], [236, 194, 127], [255, 226, 170]]),
+      giro: rampa([[9, 74, 82], [60, 140, 146], [228, 240, 238], [236, 194, 127], [184, 118, 40]])
+    };
+
+    function pintarCampo() {
+      const { ux, uy, largura: L } = fluido;
+      const cores = RAMPAS[vista];
+      const px = imagem.data;
+      for (let y = 0, p = 0; y < ny; y++) {
+        for (let x = 0; x < nx; x++, p += 4) {
+          const i = x + 1 + (y + 1) * L;
+          let v;
+          if (vista === 'velocidade') v = Math.sqrt(ux[i] * ux[i] + uy[i] * uy[i]) * 1500;
+          else {
+            const a = Math.max(x, 1) + 1 + (y + 1) * L, b = x + 1 + (Math.max(1, Math.min(ny - 2, y)) + 1) * L;
+            v = 128 + (uy[Math.min(a + 1, (y + 1) * L + nx)] - uy[a - 1] - ux[b + L] + ux[b - L]) * 2600;
+          }
+          const c = (v < 0 ? 0 : v > 255 ? 255 : v | 0) * 3;
+          px[p] = cores[c]; px[p + 1] = cores[c + 1]; px[p + 2] = cores[c + 2]; px[p + 3] = 255;
+        }
+      }
+      ctxImagem.putImageData(imagem, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(campo, 0, 0, largura, altura);
+    }
+
+    /* Partículas que acompanham a corrente */
+    let particulas = [];
+    const nova = p => { p.x = Math.random() * nx; p.y = Math.random() * ny; p.vida = 60 + Math.random() * 240; return p; };
+    function semearParticulas() {
+      particulas = Array.from({ length: largura < 900 ? 220 : 420 }, () => nova({}));
+    }
+    function levarParticulas(passos) {
+      ctx.strokeStyle = vista === 'velocidade' ? 'rgba(255,255,255,0.55)' : 'rgba(11,42,44,0.4)';
+      ctx.lineWidth = Math.max(1, escala * 0.22);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (const p of particulas) {
+        if (p.x < 0 || p.x >= nx || p.y < 0 || p.y >= ny || p.vida < 0) nova(p);
+        const i = fluido.indice(Math.floor(p.x), Math.floor(p.y));
+        if (fluido.solido[i]) { p.vida = -1; continue; }
+        const u = fluido.ux[i], v = fluido.uy[i];
+        p.x += u * passos; p.y += v * passos;
+        p.vida -= passos / 6;
+        ctx.moveTo(p.x * escala, p.y * escala);
+        ctx.lineTo((p.x - u * 34) * escala, (p.y - v * 34) * escala);
+      }
+      ctx.stroke();
+    }
+
+    function pintarObstaculos() {
+      ctx.lineJoin = ctx.lineCap = 'round';
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#fff';
+      if (vista === 'giro') ctx.fillStyle = ctx.strokeStyle = '#0b2a2c';
+      for (const o of obstaculos) {
+        ctx.beginPath();
+        o.pontos.forEach(([x, y], i) => (i ? ctx.lineTo(x * escala, y * escala) : ctx.moveTo(x * escala, y * escala)));
+        if (o.pontos.length === 1) ctx.lineTo(o.pontos[0][0] * escala + 0.01, o.pontos[0][1] * escala);
+        ctx.lineWidth = o.r * 2 * escala;
+        if (o.fechado) { ctx.closePath(); ctx.fill(); }
+        ctx.stroke();
+      }
+      if (document.activeElement === tela && tela.matches(':focus-visible') && obstaculos.length) {
+        const o = obstaculos.at(-1), [x0, y0, x1, y1] = o.caixa, m = o.r + 2;
+        ctx.strokeStyle = '#ecc27f';
+        ctx.lineWidth = Math.max(2, escala * 0.4);
+        ctx.strokeRect((x0 - m) * escala, (y0 - m) * escala, (x1 - x0 + 2 * m) * escala, (y1 - y0 + 2 * m) * escala);
+      }
+    }
+
+    function pintar(passos = 0) {
+      if (!pronto) return;
+      pintarCampo();
+      levarParticulas(passos);
+      pintarObstaculos();
+    }
+
+    function mostrarNumeros() {
+      const livre = fluido.altura && fluido.altura < ny * 0.7;
+      $('valorReynolds').textContent = Math.round(fluido.reynolds);
+      $('valorArrasto').textContent = livre && arrastoMedio !== null && fluido.passos > 300 ? Math.max(0, arrastoMedio).toFixed(1).replace('.', ',') : '–';
+    }
+
+    /* Laço: o ritmo é fixo no tempo e cai sozinho em aparelhos lentos */
+    let antes = 0, divida = 0, custo = 0.5, quadro = 0, desdeMudanca = 0;
+    function laco(agora) {
+      requestAnimationFrame(laco);
+      const dt = Math.min(agora - antes, 50);
+      antes = agora;
+      if (!visivel || !pronto) return;
+      if (mudou) { aplicarObstaculos(); desdeMudanca = 0; if (!rodando) pintar(); }
+      if (!rodando) return;
+      divida = Math.min(divida + (dt * PASSOS_POR_SEGUNDO) / 1000, Math.max(1, 9 / custo));
+      const passos = Math.floor(divida);
+      divida -= passos;
+      if (passos) {
+        const t = performance.now();
+        for (let i = 0; i < passos; i++) fluido.passo();
+        custo += ((performance.now() - t) / passos - custo) * 0.1;
+        desdeMudanca += passos;
+        // O empurrão inicial de um obstáculo recém-colocado não conta para a média.
+        if (desdeMudanca > 250) arrastoMedio = arrastoMedio === null ? fluido.arrasto : arrastoMedio + (fluido.arrasto - arrastoMedio) * Math.min(1, passos / 500);
+      }
+      if (quadro++ % 30 === 0 && !fluido.saudavel()) fluido.reiniciar();
+      if (quadro % 12 === 0) mostrarNumeros();
+      pintar(passos);
+    }
+
+    /* Desenhar e arrastar */
+    let gesto = null;
+    const ponto = e => {
+      const r = tela.getBoundingClientRect();
+      return [((e.clientX - r.left) / r.width) * nx, ((e.clientY - r.top) / r.height) * ny];
+    };
+    const sob = ([x, y], folga) => obstaculos.findLast(o => contem(o, x, y, folga));
+    tela.addEventListener('pointerdown', e => {
+      if (gesto || e.button) return;
+      const p = ponto(e);
+      const alvo = sob(p, e.pointerType === 'mouse' ? 0.5 : 2.5);
+      tela.setPointerCapture(e.pointerId);
+      if (alvo) {
+        obstaculos = [...obstaculos.filter(o => o !== alvo), alvo];
+        gesto = { id: e.pointerId, alvo, p };
+      } else {
+        if (obstaculos.length >= MAX_OBSTACULOS) { avisar('Limite de obstáculos. Limpe a corrente para continuar.'); return; }
+        const o = medir(traco([p], PINCEL));
+        obstaculos.push(o);
+        gesto = { id: e.pointerId, novo: o };
+        desenhoLivre();
+      }
+    });
+    tela.addEventListener('pointermove', e => {
+      const p = ponto(e);
+      if (!gesto) { tela.style.cursor = sob(p, 0.5) ? 'grab' : 'crosshair'; return; }
+      if (e.pointerId !== gesto.id) return;
+      if (gesto.alvo) {
+        tela.style.cursor = 'grabbing';
+        mover(gesto.alvo, p[0] - gesto.p[0], p[1] - gesto.p[1]);
+        gesto.p = p;
+      } else {
+        const q = gesto.novo.pontos.at(-1);
+        if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.2 || gesto.novo.pontos.length > 400) return;
+        gesto.novo.pontos.push(p);
+        medir(gesto.novo);
+        mudou = true;
+      }
+    });
+    const soltar = e => { if (gesto?.id === e.pointerId) gesto = null; };
+    tela.addEventListener('pointerup', soltar);
+    tela.addEventListener('pointercancel', soltar);
+
+    tela.addEventListener('keydown', e => {
+      const o = obstaculos.at(-1);
+      const passo = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+      if (!o || (!passo && e.key !== 'Delete')) return;
+      e.preventDefault();
+      if (passo) mover(o, ...passo);
+      else desfazer();
+    });
+    for (const tipo of ['focus', 'blur']) tela.addEventListener(tipo, () => { if (!rodando && fluido) pintar(); });
+
+    /* Controles */
+    const avisar = texto => { $('avisoFluido').textContent = texto; };
+    function desfazer() {
+      if (!obstaculos.length) return;
+      obstaculos.pop();
+      desenhoLivre();
+      avisar(obstaculos.length ? 'Último obstáculo apagado.' : 'Corrente sem obstáculos.');
+    }
+    function definirVista(v) {
+      vista = v;
+      document.querySelectorAll('[data-vista]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vista === v)));
+      $('legendaFluido').textContent = LEGENDAS[v];
+      if (!rodando && fluido) pintar();
+    }
+    function definirRodando(sim) {
+      rodando = sim;
+      $('pausar').textContent = sim ? 'Pausar' : 'Animar';
+    }
+    document.querySelectorAll('[data-forma]').forEach(b => b.addEventListener('click', () => {
+      usarForma(b.dataset.forma);
+      avisar(`${b.textContent} na corrente.`);
+    }));
+    document.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => definirVista(b.dataset.vista)));
+    $('desfazer').addEventListener('click', desfazer);
+    $('limpar').addEventListener('click', () => { obstaculos = []; desenhoLivre(); avisar('Corrente sem obstáculos.'); });
+    $('pausar').addEventListener('click', () => definirRodando(!rodando));
+    $('fluido').addEventListener('input', () => { fluido.viscosidade = viscosidade(); mostrarNumeros(); });
+
+    definirVista(vista);
+    definirRodando(rodando);
+    dimensionar();
+    new ResizeObserver(() => { dimensionar(); if (!rodando && fluido) pintar(); }).observe(tela);
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(tela);
+
+    // Adianta a corrente em pedaços curtos, sem travar a página, e só então a mostra:
+    // já formada e, com movimento reduzido, parada.
+    function adiantar() {
+      if (mudou) aplicarObstaculos();
+      const fim = performance.now() + 25;
+      while (fluido.passos < 900 && performance.now() < fim) fluido.passo();
+      if (fluido.passos < 900) {
+        pintarObstaculos();
+        setTimeout(adiantar);
+        return;
+      }
+      pronto = true;
+      pintar();
+    }
+    mostrarNumeros();
+    adiantar();
+    requestAnimationFrame(t => { antes = t; laco(t); });
+  </script>
+</body>
+</html>

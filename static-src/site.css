@@ -58,6 +58,8 @@
 .palco.pronto canvas { opacity: 1; }
 .palco.pronto img { opacity: 0; transition: opacity 0.35s; }
 .palco-rio { height: clamp(330px, 49vh, 620px); margin-top: -16px; }
+.palco-fluido { height: clamp(340px, 54vh, 620px); background: #0f6f78; }
+.palco-fluido canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 .palco-sala { height: clamp(300px, 38vw, 500px); background: linear-gradient(#f1f7f5, #d8e9e7); border-radius: 14px; cursor: grab; }
 .palco-robo { height: clamp(320px, 48vw, 620px); cursor: grab; }
 

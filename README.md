@@ -18,6 +18,7 @@
 - Apresentação do laboratório, equipe, projetos, produções acadêmicas e agenda.
 - Situação do laboratório em tempo real (`/api/occupancy`): faixa "Agora no laboratório" e ocupação na sala 3D, a partir da agenda fixa e das reservas aprovadas.
 - Cenas 3D interativas (`static-src/3d`, com Three.js). Depois de editar, rode `npm run 3d`; o resultado vai para `static/js/cenas3d.js`.
+- Simulador de escoamento (`/simulador`): o visitante desenha obstáculos e o navegador calcula a corrente (Lattice Boltzmann, `static/js/fluido.js`, testado com `npm test`).
 - Uma página por projeto (`/projetos/<endereço>`), editada na aba 3 do painel; campos vazios não aparecem.
 - Fotos do laboratório e dos projetos, enviadas pelo painel (abas 3 e 4) e guardadas em `static/assets/fotos`.
 - Página do Projeto PEEx (`/peex`), com atividades, edições e equipe editáveis no painel (aba 6).

@@ -2,6 +2,7 @@
   "name": "labmc-ufopa-portal",
   "private": true,
   "scripts": {
+    "test": "node --test tests/js/*.test.mjs",
     "css": "tailwindcss -i ./static-src/site.css -o ./static/css/site.css --minify",
     "3d": "esbuild static-src/3d/index.js --bundle --minify --format=esm --target=es2021 --legal-comments=none --outfile=static/js/cenas3d.js"
   },

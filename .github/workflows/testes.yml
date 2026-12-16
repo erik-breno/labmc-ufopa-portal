@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: "22"
           cache: npm
+      - run: npm test
       - name: Confere se o CSS e as cenas 3D compilados estão atualizados
         run: |
           npm ci

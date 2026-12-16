@@ -220,7 +220,8 @@ def test_robots_e_sitemap(client):
     enderecos = [loc.text for loc in raiz.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
     projetos = [f"{main.SITE_URL}/projetos/{p['slug']}" for p in main.listar_projetos()]
     assert enderecos == [
-        f"{main.SITE_URL}/", f"{main.SITE_URL}/peex", *projetos, f"{main.SITE_URL}/static/docs/regimento.pdf",
+        f"{main.SITE_URL}/", f"{main.SITE_URL}/simulador", f"{main.SITE_URL}/peex", *projetos,
+        f"{main.SITE_URL}/static/docs/regimento.pdf",
     ]
 
 
@@ -231,7 +232,7 @@ def test_so_a_pagina_publica_e_indexada(client):
     assert client.head("/").status_code == 200
 
 
-@pytest.mark.parametrize("rota", ["/", "/peex", "/admin"])
+@pytest.mark.parametrize("rota", ["/", "/peex", "/simulador", "/admin"])
 def test_todo_campo_tem_rotulo(client, rota):
     pagina = client.get(rota).text
     rotulados = set(re.findall(r'<label[^>]*\bfor="([^"]+)"', pagina))
@@ -242,6 +243,14 @@ def test_todo_campo_tem_rotulo(client, rota):
             continue
         m = re.search(r'\bid="([^"]+)"', campo)
         assert m and m.group(1) in rotulados, campo
+
+
+def test_simulador_usa_o_calculo_versionado(client):
+    r = client.get("/simulador")
+    assert r.status_code == 200
+    assert f'<link rel="canonical" href="{main.SITE_URL}/simulador" />' in r.text
+    modulo = re.search(r"from '(/static/js/fluido\.js\?v=\w+)'", r.text).group(1)
+    assert "javascript" in client.get(modulo).headers["content-type"]
 
 
 def test_peex_publicado_aparece_no_assistente(client, admin):
