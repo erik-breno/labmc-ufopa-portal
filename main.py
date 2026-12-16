@@ -881,7 +881,7 @@ async def robots():
 
 @app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
 async def sitemap():
-    enderecos = [f"{SITE_URL}/"]
+    enderecos = [f"{SITE_URL}/", f"{SITE_URL}/simulador"]
     if peex_publicado():
         enderecos.append(f"{SITE_URL}/peex")
     enderecos += [f"{SITE_URL}/projetos/{p['slug']}" for p in listar_projetos()]
@@ -914,6 +914,11 @@ async def serve_peex():
     if not peex_publicado():
         return RedirectResponse("/", status_code=302)
     return pagina(STATIC_DIR / "peex.html")
+
+
+@app.api_route("/simulador", methods=["GET", "HEAD"], include_in_schema=False)
+async def serve_simulador():
+    return pagina(STATIC_DIR / "simulador.html")
 
 
 def listar_projetos() -> List[dict]:

@@ -201,6 +201,8 @@
         : escapeHtml(pub.title);
 
       document.getElementById('projetoConteudo').innerHTML = [
+        p.cena === 'rio' && secao('Experimente', `<p class="text-[17px] text-zinc-700 leading-relaxed max-w-[42rem]">Desenhe um obstáculo na corrente e veja o fluido se desviar dele, calculado no seu navegador.</p>
+          <a href="/simulador" class="inline-block mt-5 px-5 py-3 font-semibold bg-lab-tinta hover:bg-lab-tapajos text-white rounded-lg transition-colors">Abrir o simulador</a>`),
         p.problema && secao('O problema', paragrafos(p.problema)),
         p.metodo && secao('Como é feito', paragrafos(p.metodo)),
         resultados.length && secao('Resultados', linhas(resultados.map(r => `<li class="surge py-5 text-lg font-semibold text-lab-tinta leading-snug">${escapeHtml(r)}</li>`))),
