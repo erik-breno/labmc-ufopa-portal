@@ -196,6 +196,11 @@
         </article>
       </div>
 
+      <div id="fotosLab" class="mt-16" hidden>
+        <h3 class="text-2xl font-bold text-lab-tinta" style="font-stretch:112%">O laboratório em fotos</h3>
+        <ul id="fotosLabLista" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6"></ul>
+      </div>
+
       <div class="grid lg:grid-cols-2 gap-x-16 gap-y-12 mt-16">
         <div class="surge">
           <h3 class="text-2xl font-bold text-lab-tinta" style="font-stretch:112%">O espaço</h3>
@@ -1131,6 +1136,16 @@
       `).join('');
     }
 
+    function renderFotosLab(fotos) {
+      const validas = (Array.isArray(fotos) ? fotos : []).filter(f => /^(https:\/\/|\/static\/)/i.test(f.arquivo));
+      document.getElementById('fotosLab').hidden = !validas.length;
+      document.getElementById('fotosLabLista').innerHTML = validas.map(f => `
+        <li><figure>
+          <img src="${escapeHtml(f.arquivo)}" alt="${escapeHtml(f.legenda)}" loading="lazy" class="w-full aspect-[4/3] object-cover rounded-2xl bg-lab-ceu" />
+          <figcaption aria-hidden="true" class="mt-2 text-[15px] text-zinc-600">${escapeHtml(f.legenda)}</figcaption>
+        </figure></li>`).join('');
+    }
+
     async function loadPortalContent() {
       if (window.location.protocol === 'file:') return;
       try {
@@ -1212,6 +1227,7 @@
         renderPublications();
         renderDocuments();
         renderEvents();
+        renderFotosLab(data.fotos_laboratorio);
         const peexVisivel = Boolean(data.peex && data.peex.visivel && data.peex.titulo);
         document.querySelectorAll('[data-peex]').forEach(el => { el.hidden = !peexVisivel; });
         renderApprovedBookings(data.agendamentos_aprovados || []);

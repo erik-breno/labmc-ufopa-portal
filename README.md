@@ -19,6 +19,7 @@
 - Situação do laboratório em tempo real (`/api/occupancy`): faixa "Agora no laboratório" e ocupação na sala 3D, a partir da agenda fixa e das reservas aprovadas.
 - Cenas 3D interativas (`static-src/3d`, com Three.js). Depois de editar, rode `npm run 3d`; o resultado vai para `static/js/cenas3d.js`.
 - Uma página por projeto (`/projetos/<endereço>`), editada na aba 3 do painel; campos vazios não aparecem.
+- Fotos do laboratório e dos projetos, enviadas pelo painel (abas 3 e 4) e guardadas em `static/assets/fotos`.
 - Página do Projeto PEEx (`/peex`), com atividades, edições e equipe editáveis no painel (aba 6).
 - **Agendamento de máquinas (PCs) e do espaço físico**, com calendário de horários livres e consulta de status por protocolo.
 - **Assistente institucional com RAG:** responde dúvidas com base nos editais e documentos oficiais enviados e explica temas técnicos (CFD, OpenFOAM, CUDA, Python científico).
@@ -46,6 +47,7 @@
 | GET | `/api/admin/bookings` | Lista agendamentos |
 | PUT/DELETE | `/api/admin/bookings/{protocolo}` | Gerencia agendamentos |
 | GET/DELETE | `/api/admin/messages`, `/api/admin/messages/{id}` | Mensagens de contato |
+| POST/DELETE | `/api/admin/fotos`, `/api/admin/fotos/{nome}` | Gerencia fotos |
 | POST/DELETE | `/api/admin/upload-doc`, `/api/admin/docs/{arquivo}` | Gerencia documentos |
 
 ## Tecnologias

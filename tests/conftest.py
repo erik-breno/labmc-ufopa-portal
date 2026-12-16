@@ -29,6 +29,7 @@ def client(tmp_path, monkeypatch):
 
     monkeypatch.setattr(main, "DATA_FILE", dados)
     monkeypatch.setattr(main, "DOCS_DIR", docs)
+    monkeypatch.setattr(main, "FOTOS_DIR", tmp_path / "fotos")
     monkeypatch.setattr(main, "ADMIN_PASSWORD", SENHA)
     monkeypatch.setattr(main, "GITHUB_TOKEN", "")
     monkeypatch.setattr(main, "GEMINI_API_KEY", "")
