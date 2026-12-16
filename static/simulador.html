@@ -334,7 +334,7 @@
     /* Malha e tela */
     function dimensionar() {
       const r = tela.getBoundingClientRect();
-      if (!r.width) return;
+      if (!r.width || !r.height) return;
       const dpr = Math.min(devicePixelRatio || 1, 2);
       tela.width = Math.round(r.width * dpr);
       tela.height = Math.round(r.height * dpr);
@@ -559,12 +559,10 @@
     $('desfazer').addEventListener('click', desfazer);
     $('limpar').addEventListener('click', () => { obstaculos = []; desenhoLivre(); avisar('Corrente sem obstáculos.'); });
     $('pausar').addEventListener('click', () => definirRodando(!rodando));
-    $('fluido').addEventListener('input', () => { fluido.viscosidade = viscosidade(); mostrarNumeros(); });
+    $('fluido').addEventListener('input', () => { if (!fluido) return; fluido.viscosidade = viscosidade(); mostrarNumeros(); });
 
     definirVista(vista);
     definirRodando(rodando);
-    dimensionar();
-    new ResizeObserver(() => { dimensionar(); if (!rodando && fluido) pintar(); }).observe(tela);
     new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(tela);
 
     // Adianta a corrente em pedaços curtos, sem travar a página, e só então a mostra:
@@ -581,8 +579,16 @@
       pronto = true;
       pintar();
     }
-    mostrarNumeros();
-    adiantar();
+    // Em aba ou painel escondido a tela pode não ter tamanho: começa quando ela aparecer.
+    function ajustar() {
+      const primeira = !fluido;
+      dimensionar();
+      if (!fluido) return;
+      if (primeira) adiantar();
+      else if (!rodando) pintar();
+    }
+    ajustar();
+    new ResizeObserver(ajustar).observe(tela);
     requestAnimationFrame(t => { antes = t; laco(t); });
   </script>
 </body>
