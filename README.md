@@ -10,7 +10,7 @@
 
 > Hospedado no plano gratuito do Render: depois de um tempo sem visitas, a primeira abertura pode levar até 1 minuto.
 
-![Página inicial do portal do LabMC](docs/img/labmc-home.jpg)
+![Página inicial do portal do LabMC, com a cena 3D do encontro das águas](docs/img/labmc-home.jpg)
 
 ## Funcionalidades
 
@@ -24,6 +24,8 @@
 - Página do Projeto PEEx (`/peex`), com atividades, edições e equipe editáveis no painel (aba 6).
 - **Agendamento de máquinas (PCs) e do espaço físico**, com calendário de horários livres e consulta de status por protocolo.
 - **Assistente institucional com RAG:** responde dúvidas com base nos editais e documentos oficiais enviados e explica temas técnicos (CFD, OpenFOAM, CUDA, Python científico).
+
+![Simulador de escoamento: o visitante desenha obstáculos e vê a corrente se desviar](docs/img/labmc-simulador.jpg)
 
 **Para a coordenação (painel `/admin`)**
 - Edição de todo o conteúdo do site (CMS em JSON), sem mexer no código.
